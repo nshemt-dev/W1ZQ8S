@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Subtext Lite</title>
+<meta name="theme-color" content="#0b0f19">
+<meta name="description" content="Subtext Lite: your quotes on your phone, offline.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Subtext Lite">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{--bg:#0b0f19;--card:#111a2e;--card2:#16213a;--line:rgba(255,255,255,.14);--txt:#e2e8f0;--mut:#94a3b8;--acc:#2dd4bf;--accTxt:#04201c;--danger:#fb7185;color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#f4f6fb;--card:#ffffff;--card2:#eef2f9;--line:rgba(15,23,42,.16);--txt:#0f172a;--mut:#5b6678;--acc:#0d9488;--accTxt:#ffffff;--danger:#e11d48;color-scheme:light}}
+:root[data-theme=light]{--bg:#f4f6fb;--card:#ffffff;--card2:#eef2f9;--line:rgba(15,23,42,.16);--txt:#0f172a;--mut:#5b6678;--acc:#0d9488;--accTxt:#ffffff;--danger:#e11d48;color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--txt);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
+#app{height:100%;display:flex;flex-direction:column;max-width:640px;margin:0 auto;position:relative}
+.top{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 16px 8px}
+.top h1{margin:0;font-size:17px;flex:1}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.view{flex:1;overflow-y:auto;overflow-x:hidden;padding:8px 16px 16px;-webkit-overflow-scrolling:touch}
+.view[hidden]{display:none}
+#tabs{display:flex;border-top:1px solid var(--line);background:var(--card);padding-bottom:env(safe-area-inset-bottom)}
+#tabs button{flex:1;background:none;border:0;color:var(--mut);padding:8px 4px 6px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:54px}
+#tabs button[aria-current=true]{color:var(--acc);font-weight:700}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.i.fill{fill:currentColor}
+button{font:inherit;color:inherit}
+.btn{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:10px 16px;font-size:14px;min-height:44px;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn.go{background:var(--acc);color:var(--accTxt);border-color:var(--acc);font-weight:700}
+.btn.danger{color:var(--danger)}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:13px}
+.ic{width:48px;height:48px;border-radius:50%;background:var(--card2);border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;color:var(--txt);padding:0}
+.ic.on{color:#f43f5e}
+.ic.sm{width:40px;height:40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.mut{color:var(--mut);font-size:13px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+input,textarea,select{width:100%;background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;font-size:16px;min-height:44px}
+textarea{min-height:120px;resize:vertical}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
+/* stage */
+#v-stage{display:flex;flex-direction:column;touch-action:pan-y}
+.stageBody{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:8px 4px;min-height:240px}
+#sq{font-weight:800;line-height:1.3;word-break:break-word;margin:0}
+#sq.s1{font-size:30px}#sq.s2{font-size:24px}#sq.s3{font-size:19px}#sq.s4{font-size:16px}
+#sa{color:var(--mut);margin-top:14px;font-size:15px}
+#sx{color:var(--mut);margin-top:6px;font-size:12px}
+.actions{display:flex;justify-content:center;gap:14px;padding:6px 0 10px}
+.src{align-self:center;margin-bottom:6px}
+.banner{background:var(--card2);border:1px solid var(--acc);border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:8px;display:flex;gap:8px;align-items:center}
+/* library */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;font-size:13px;white-space:nowrap;min-height:36px}
+.chip[aria-pressed=true]{background:var(--acc);color:var(--accTxt);border-color:var(--acc);font-weight:700}
+.q{padding:12px 4px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:flex-start}
+.q .t{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.q .a{color:var(--mut);font-size:13px;margin-top:2px}
+.q .tap{flex:1;min-width:0;text-align:start;background:none;border:0;padding:0}
+.q .ic{width:40px;height:40px;background:none;border:0}
+.sel2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+/* sheet + toast */
+#sheetBg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:20}
+#sheetBg.on{display:flex}
+#sheet{background:var(--card);border-radius:20px 20px 0 0;border:1px solid var(--line);width:100%;max-width:640px;max-height:88%;overflow-y:auto;padding:14px 16px calc(env(safe-area-inset-bottom) + 16px)}
+#sheet h3{margin:4px 0 10px;font-size:16px}
+.srow{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:14px 4px;text-align:start;min-height:48px;font-size:15px}
+.srow:last-child{border-bottom:0}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 74px);background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:10px 16px;font-size:14px;z-index:30;display:none;gap:12px;align-items:center;max-width:92%}
+#toast.on{display:flex}
+#toast button{background:none;border:0;color:var(--acc);font-weight:700;padding:4px 6px}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{flex:1;background:var(--card);border:0;padding:9px 6px;font-size:13px;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--accTxt);font-weight:700}
+.mrow{padding:14px 0;border-bottom:1px solid var(--line)}
+.mrow b{display:block;font-size:15px}
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="v-stage" class="view">
+    <div class="top" style="padding-left:0;padding-right:0"><span class="dot"></span><h1>Subtext Lite</h1></div>
+    <div id="banner"></div>
+    <button id="srcBtn" class="btn sm src" type="button"></button>
+    <div class="stageBody" id="stageBody"><p id="sq" dir="auto"></p><div id="sa" dir="auto"></div><div id="sx"></div></div>
+    <div class="actions" id="stageActions"></div>
+    <div class="mut" style="text-align:center">Swipe left for the next quote, right to go back</div>
+  </section>
+
+  <section id="v-lib" class="view" hidden>
+    <div class="top" style="padding-left:0;padding-right:0"><span class="dot"></span><h1>Library</h1><span class="mut" id="libCount"></span></div>
+    <input id="libSearch" type="search" placeholder="Search quotes, authors, topics" autocomplete="off">
+    <div class="chips" id="libChips"></div>
+    <div class="sel2" id="libSel"></div>
+    <div id="libBody"></div>
+  </section>
+
+  <section id="v-add" class="view" hidden>
+    <div class="top" style="padding-left:0;padding-right:0"><span class="dot"></span><h1 id="addTitle">Add a quote</h1></div>
+    <label for="fText">Quote</label><textarea id="fText" dir="auto" placeholder="Type or paste the quote"></textarea>
+    <label for="fAuth">Author</label><input id="fAuth" dir="auto" list="authList" placeholder="Who said it" autocomplete="off"><datalist id="authList"></datalist>
+    <label for="fTags">Topics (separate with commas)</label><input id="fTags" dir="auto" placeholder="life, courage" autocomplete="off">
+    <div class="row" style="margin-top:16px"><button id="fSave" class="btn go grow" type="button">Save quote</button><button id="fCancel" class="btn" type="button">Clear</button></div>
+  </section>
+
+  <section id="v-more" class="view" hidden>
+    <div class="top" style="padding-left:0;padding-right:0"><span class="dot"></span><h1>More</h1></div>
+    <div class="mrow"><b>Import quotes</b><div class="mut">From a Subtext JSON file. It merges: nothing you have is overwritten.</div><div style="margin-top:8px"><label class="btn" for="impFile" style="margin:0;color:var(--txt)">Choose a file</label><input id="impFile" type="file" accept=".json,application/json,text/plain" style="display:none"></div></div>
+    <div class="mrow"><b>Export / backup</b><div class="mut" id="bkStatus"></div><div class="row" style="margin-top:8px"><button id="exDl" class="btn go" type="button">Download file</button><button id="exSh" class="btn" type="button">Share file</button></div></div>
+    <div class="mrow"><b>Theme</b><div class="seg" style="margin-top:8px" id="themeSeg"><button type="button" data-th="auto">Auto</button><button type="button" data-th="dark">Dark</button><button type="button" data-th="light">Light</button></div></div>
+    <div class="mrow"><b>Install on the home screen</b><div class="mut" id="instTxt"></div><div style="margin-top:8px"><button id="instBtn" class="btn" type="button" hidden>Install</button></div></div>
+    <div class="mrow"><b>Clear all my quotes</b><div class="mut">Removes every quote and list from this phone. You can undo right after.</div><div style="margin-top:8px"><button id="clrBtn" class="btn danger" type="button">Clear everything...</button></div></div>
+    <div class="mrow" style="border:0"><b>About</b><div class="mut" id="aboutTxt"></div></div>
+  </section>
+
+  <nav id="tabs" aria-label="Main">
+    <button type="button" data-v="stage" aria-current="true"><span data-ic="play"></span>Stage</button>
+    <button type="button" data-v="lib"><span data-ic="book"></span>Library</button>
+    <button type="button" data-v="add"><span data-ic="plus"></span>Add</button>
+    <button type="button" data-v="more"><span data-ic="menu"></span>More</button>
+  </nav>
+</div>
+<div id="sheetBg"><div id="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="toast" role="status"></div>
+
+<script>
+(function () {
+  'use strict';
+  var VERSION = '0.1.0';
+  var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1' };
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function norm(s) { return String(s || '').toLowerCase().replace(/[^\w\s֐-׿؀-ۿ]|_/g, '').replace(/\s+/g, ' ').trim(); }
+  function hasRtl(t) { return /[֐-׿؀-ۿ]/.test(t || ''); }
+  function uid() { return 'lite-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+  // ---------- icons (flat line icons) ----------
+  var P = {
+    heart: 'M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z',
+    speaker: 'M11 5L6 9H2v6h4l5 4V5zM19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07',
+    share: 'M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13',
+    shuffle: 'M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5',
+    globe: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20',
+    play: 'M5 3l14 9-14 9V3z',
+    book: 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5A2.5 2.5 0 0 0 6.5 22H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15z',
+    plus: 'M12 5v14M5 12h14',
+    menu: 'M3 6h18M3 12h18M3 18h18',
+    edit: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z',
+    trash: 'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6',
+    list: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
+    copy: 'M9 9h11v11H9zM5 15H4V4h11v1',
+    image: 'M3 3h18v18H3zM8.5 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3M21 15l-5-5L5 21',
+    back: 'M19 12H5M12 19l-7-7 7-7',
+    text: 'M4 7V4h16v3M9 20h6M12 4v16',
+    stop: 'M6 6h12v12H6z'
+  };
+  function ic(n, fill) { return '<svg class="i' + (fill ? ' fill' : '') + '" viewBox="0 0 24 24" aria-hidden="true"><path d="' + P[n] + '"/></svg>'; }
+
+  // ---------- storage (falls back to memory if the browser blocks it) ----------
+  var mem = {}, storageOk = true;
+  function sget(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (_) { return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : d; } }
+  function sset(k, v) { mem[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (_) { storageOk = false; return false; } }
+
+  var SEED = [
+    ['Price is what you pay. Value is what you get.', 'Warren Buffett', 'money,wisdom'],
+    ['Stay hungry. Stay foolish.', 'Steve Jobs', 'life,courage'],
+    ['The unexamined life is not worth living.', 'Socrates', 'philosophy,life'],
+    ['Appear weak when you are strong, and strong when you are weak.', 'Sun Tzu', 'strategy'],
+    ['What stands in the way becomes the way.', 'Marcus Aurelius', 'stoicism,courage'],
+    ['We suffer more often in imagination than in reality.', 'Seneca', 'stoicism,mind'],
+    ['Well done is better than well said.', 'Benjamin Franklin', 'action'],
+    ['A journey of a thousand miles begins with a single step.', 'Lao Tzu', 'action,life'],
+    ['Nothing in life is as important as you think it is, while you are thinking about it.', 'Daniel Kahneman', 'mind,attention'],
+    ['We are all in the gutter, but some of us are looking at the stars.', 'Oscar Wilde', 'hope,life'],
+    ['The only thing we have to fear is fear itself.', 'Franklin D. Roosevelt', 'courage'],
+    ['Know thyself.', 'Socrates', 'philosophy']
+  ];
+  var HILLEL = { text: 'אם אין אני לי, מי לי? וכשאני לעצמי, מה אני? ואם לא עכשיו, אימתי?', attribution: 'Hillel the Elder', tags: ['wisdom', 'action'], originLang: 'he', translations: [{ lang: 'en', text: 'If I am not for myself, who will be for me? And if I am only for myself, what am I? And if not now, when?', source: 'manual' }] };
+
+  var S = { quotes: [], lists: [], set: { theme: 'auto', tr: false, changes: 0, lastExport: 0, snooze: 0, src: { t: 'all', id: '' } } };
+  function mkSeed() {
+    var a = SEED.map(function (r, i) { return { id: 'lite-seed-' + (i + 1), text: r[0], attribution: r[1], tags: r[2].split(','), favorite: false, origin: 'seed', originLang: 'en', translations: [], added: 0 }; });
+    var h = Object.assign({ id: 'lite-seed-he', favorite: false, origin: 'seed', added: 0 }, HILLEL);
+    a.push(h); return a;
+  }
+  function load() {
+    var q = sget(K.q, null);
+    S.quotes = Array.isArray(q) ? q : mkSeed();
+    var l = sget(K.l, []); S.lists = Array.isArray(l) ? l : [];
+    var s = sget(K.s, {}); S.set = Object.assign(S.set, s || {});
+    if (!S.set.src || typeof S.set.src !== 'object') S.set.src = { t: 'all', id: '' };
+    if (q == null) save();
+  }
+  function save() { sset(K.q, S.quotes); sset(K.l, S.lists); sset(K.s, S.set); }
+  function touch(n) { S.set.changes = (S.set.changes || 0) + (n || 1); }
+
+  // ---------- toast, sheet, undo ----------
+  var toastT = 0;
+  function toast(msg, undo) {
+    var t = $('#toast'); t.innerHTML = '<span></span>'; t.firstChild.textContent = msg;
+    if (undo) { var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Undo'; b.onclick = function () { undo(); t.classList.remove('on'); }; t.appendChild(b); }
+    t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('on'); }, undo ? 6000 : 3000);
+  }
+  function sheet(html, mount) {
+    var bg = $('#sheetBg'), sh = $('#sheet'); sh.innerHTML = html; bg.classList.add('on');
+    if (mount) mount(sh);
+  }
+  function closeSheet() { $('#sheetBg').classList.remove('on'); $('#sheet').innerHTML = ''; }
+  function act(msg, fn) {
+    var snap = JSON.stringify([S.quotes, S.lists, S.set.changes]);
+    fn(); save(); renderAll();
+    toast(msg, function () { var r = JSON.parse(snap); S.quotes = r[0]; S.lists = r[1]; S.set.changes = r[2]; save(); renderAll(); });
+  }
+
+  // ---------- helpers ----------
+  function byId(id) { for (var i = 0; i < S.quotes.length; i++) if (S.quotes[i].id === id) return S.quotes[i]; return null; }
+  function listById(id) { for (var i = 0; i < S.lists.length; i++) if (S.lists[i].id === id) return S.lists[i]; return null; }
+  function listByName(n) { var k = norm(n); for (var i = 0; i < S.lists.length; i++) if (norm(S.lists[i].name) === k) return S.lists[i]; return null; }
+  function findText(t, exceptId) { var k = norm(t); for (var i = 0; i < S.quotes.length; i++) if (S.quotes[i].id !== exceptId && norm(S.quotes[i].text) === k) return S.quotes[i]; return null; }
+  function parseTags(s) { return String(s || '').split(/[,;\n]/).map(function (x) { return x.trim().toLowerCase().replace(/^#/, ''); }).filter(function (x, i, a) { return x && a.indexOf(x) === i; }); }
+  function authors() { var m = {}; S.quotes.forEach(function (q) { var a = q.attribution || 'Unknown'; m[a] = (m[a] || 0) + 1; }); return Object.keys(m).sort(function (a, b) { return a.localeCompare(b); }).map(function (a) { return [a, m[a]]; }); }
+  function topics() { var m = {}; S.quotes.forEach(function (q) { (q.tags || []).forEach(function (t) { m[t] = (m[t] || 0) + 1; }); }); return Object.keys(m).sort().map(function (t) { return [t, m[t]]; }); }
+  function plain(q) { return '"' + q.text + '" - ' + (q.attribution || 'Unknown'); }
+
+  // ---------- views / tabs ----------
+  var cur = 'stage';
+  function show(v) {
+    cur = v;
+    $$('.view').forEach(function (e) { e.hidden = e.id !== 'v-' + v; });
+    $$('#tabs button').forEach(function (b) { b.setAttribute('aria-current', b.dataset.v === v ? 'true' : 'false'); });
+    if (v === 'lib') renderLib(); if (v === 'more') renderMore(); if (v === 'stage') renderStage();
+    if (v === 'add') renderAdd();
+  }
+
+  // ---------- Stage ----------
+  var stageId = null, hist = [];
+  function pool() {
+    var s = S.set.src, a = S.quotes;
+    if (s.t === 'fav') a = a.filter(function (q) { return q.favorite; });
+    else if (s.t === 'list') { var l = listById(s.id), ids = {}; (l ? l.ids : []).forEach(function (i) { ids[i] = 1; }); a = a.filter(function (q) { return ids[q.id]; }); }
+    return a;
+  }
+  function srcName() {
+    var s = S.set.src; if (s.t === 'fav') return 'Favorites'; if (s.t === 'list') { var l = listById(s.id); return l ? l.name : 'All quotes'; } return 'All quotes';
+  }
+  function pick(excludeId) {
+    var p = pool(); if (!p.length) return null;
+    var ex = {}; if (excludeId) ex[excludeId] = 1;
+    hist.slice(-3).forEach(function (i) { if (p.length > 5) ex[i] = 1; });
+    var c = p.filter(function (q) { return !ex[q.id]; }); if (!c.length) c = p;
+    return c[Math.floor(Math.random() * c.length)];
+  }
+  function next() { var q = pick(stageId); if (stageId) hist.push(stageId); if (hist.length > 50) hist.shift(); stageId = q ? q.id : null; renderStage(); }
+  function prev() { var id = hist.pop(); if (id && byId(id)) { stageId = id; renderStage(); } else toast('No earlier quote'); }
+  function showOnStage(id) { if (stageId) hist.push(stageId); stageId = id; show('stage'); }
+  function sizeCls(t) { var n = String(t || '').length; return n < 60 ? 's1' : n < 130 ? 's2' : n < 260 ? 's3' : 's4'; }
+  function shownText(q) { if (S.set.tr && q.translations && q.translations.length) return q.translations[0].text; return q.text; }
+  function renderStage() {
+    var q = stageId ? byId(stageId) : null;
+    if (!q || (pool().indexOf(q) < 0)) { q = pick(null); stageId = q ? q.id : null; }
+    $('#srcBtn').textContent = 'Playing: ' + srcName() + ' (' + pool().length + ')';
+    var sq = $('#sq'), sa = $('#sa'), sx = $('#sx'), acts = $('#stageActions');
+    if (!q) {
+      sq.className = 's3'; sq.textContent = 'No quotes here yet.'; sa.textContent = 'Add a quote, import a file, or change what is playing.'; sx.textContent = ''; acts.innerHTML = ''; renderBanner(); return;
+    }
+    var t = shownText(q); sq.className = sizeCls(t); sq.textContent = t; sq.dir = 'auto';
+    sa.textContent = q.attribution || 'Unknown';
+    sx.textContent = (S.set.tr && q.translations && q.translations.length) ? 'Translation' : '';
+    var hasTr = q.translations && q.translations.length;
+    acts.innerHTML = '<button class="ic' + (q.favorite ? ' on' : '') + '" id="aFav" type="button" aria-label="Favorite" aria-pressed="' + !!q.favorite + '">' + ic('heart', q.favorite) + '</button>' +
+      '<button class="ic" id="aListen" type="button" aria-label="Listen">' + ic('speaker') + '</button>' +
+      '<button class="ic" id="aShare" type="button" aria-label="Share">' + ic('share') + '</button>' +
+      (hasTr ? '<button class="ic" id="aTr" type="button" aria-label="Show translation">' + ic('globe') + '</button>' : '') +
+      '<button class="ic" id="aNext" type="button" aria-label="Next quote">' + ic('shuffle') + '</button>';
+    $('#aFav').onclick = function () { toggleFav(q.id); };
+    $('#aListen').onclick = function () { listen(q); };
+    $('#aShare').onclick = function () { shareSheet(q); };
+    if (hasTr) $('#aTr').onclick = function () { S.set.tr = !S.set.tr; save(); renderStage(); };
+    $('#aNext').onclick = next;
+    renderBanner();
+  }
+  function toggleFav(id) { var q = byId(id); if (!q) return; q.favorite = !q.favorite; touch(); save(); renderAll(); }
+  var speaking = false;
+  function listen(q) {
+    var ss = window.speechSynthesis; if (!ss || typeof SpeechSynthesisUtterance === 'undefined') { toast('Listening is not available on this phone'); return; }
+    if (ss.speaking) { ss.cancel(); return; }
+    var u = new SpeechSynthesisUtterance(shownText(q) + '. ' + (q.attribution || '')); u.lang = hasRtl(shownText(q)) ? 'he-IL' : 'en-US'; ss.speak(u);
+  }
+  function srcSheet() {
+    var h = '<h3>What plays on the Stage</h3><button class="srow" data-s="all">' + ic('shuffle') + ' All quotes (' + S.quotes.length + ')</button>' +
+      '<button class="srow" data-s="fav">' + ic('heart') + ' Favorites (' + S.quotes.filter(function (q) { return q.favorite; }).length + ')</button>';
+    S.lists.forEach(function (l) { h += '<button class="srow" data-s="list" data-id="' + esc(l.id) + '">' + ic('list') + ' ' + esc(l.name) + ' (' + l.ids.length + ')</button>'; });
+    sheet(h, function (sh) { $$('.srow', sh).forEach(function (b) { b.onclick = function () { S.set.src = { t: b.dataset.s, id: b.dataset.id || '' }; save(); closeSheet(); stageId = null; hist = []; renderStage(); }; }); });
+  }
+  // swipe
+  (function () {
+    var x0 = 0, y0 = 0, t0 = 0, el = null;
+    function start(e) { var t = e.touches ? e.touches[0] : e; x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); }
+    function end(e) {
+      var t = e.changedTouches ? e.changedTouches[0] : e; var dx = t.clientX - x0, dy = t.clientY - y0;
+      if (Date.now() - t0 < 700 && Math.abs(dx) > 55 && Math.abs(dy) < 70) { if (dx < 0) next(); else prev(); }
+    }
+    el = $('#v-stage'); el.addEventListener('touchstart', start, { passive: true }); el.addEventListener('touchend', end, { passive: true });
+    document.addEventListener('keydown', function (e) { if (cur !== 'stage' || /INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || '')) return; if (e.key === 'ArrowRight') next(); else if (e.key === 'ArrowLeft') prev(); });
+  })();
+
+  // ---------- backup reminder ----------
+  function daysSince(ts) { return ts ? Math.floor((Date.now() - ts) / 86400000) : null; }
+  function needsBackup() {
+    var ch = S.set.changes || 0; if (!ch) return false; if (Date.now() < (S.set.snooze || 0)) return false;
+    var d = daysSince(S.set.lastExport); return ch >= 5 && (d === null || d >= 3) || (d !== null && d >= 14);
+  }
+  function renderBanner() {
+    var b = $('#banner');
+    if (!storageOk) { b.innerHTML = '<div class="banner">This browser is not keeping your data (private mode?). Export a file to keep it.</div>'; return; }
+    if (!needsBackup()) { b.innerHTML = ''; return; }
+    b.innerHTML = '<div class="banner"><span class="grow">You changed ' + S.set.changes + ' thing(s) since your last backup.</span><button class="btn sm go" id="bnGo" type="button">Back up</button><button class="btn sm" id="bnLater" type="button">Later</button></div>';
+    $('#bnGo').onclick = function () { show('more'); }; $('#bnLater').onclick = function () { S.set.snooze = Date.now() + 7 * 86400000; save(); renderBanner(); };
+  }
+
+  // ---------- Library ----------
+  var L = { filter: 'all', q: '', author: '', tag: '', list: '', limit: 60 };
+  function libItems() {
+    var a = S.quotes;
+    if (L.filter === 'fav') a = a.filter(function (q) { return q.favorite; });
+    if (L.filter === 'lists' && L.list) { var l = listById(L.list), ids = {}; (l ? l.ids : []).forEach(function (i) { ids[i] = 1; }); a = a.filter(function (q) { return ids[q.id]; }); }
+    if (L.author) a = a.filter(function (q) { return (q.attribution || 'Unknown') === L.author; });
+    if (L.tag) a = a.filter(function (q) { return (q.tags || []).indexOf(L.tag) >= 0; });
+    if (L.q) { var n = norm(L.q); a = a.filter(function (q) { return norm(q.text + ' ' + q.attribution + ' ' + (q.tags || []).join(' ')).indexOf(n) >= 0; }); }
+    return a;
+  }
+  function renderLib() {
+    var favN = S.quotes.filter(function (q) { return q.favorite; }).length;
+    $('#libCount').textContent = S.quotes.length + ' quotes';
+    $('#libChips').innerHTML = [['all', 'All'], ['fav', 'Favorites ' + favN], ['lists', 'Lists ' + S.lists.length]].map(function (c) { return '<button class="chip" type="button" data-f="' + c[0] + '" aria-pressed="' + (L.filter === c[0]) + '">' + c[1] + '</button>'; }).join('');
+    $$('#libChips .chip').forEach(function (b) { b.onclick = function () { L.filter = b.dataset.f; L.list = ''; L.limit = 60; renderLib(); }; });
+    var showFilters = !(L.filter === 'lists' && !L.list);
+    $('#libSel').style.display = showFilters ? '' : 'none';
+    $('#libSearch').style.display = showFilters ? '' : 'none';
+    if (showFilters) {
+      $('#libSel').innerHTML = '<select id="selAuth" aria-label="Author"><option value="">All authors</option>' + authors().map(function (a) { return '<option value="' + esc(a[0]) + '"' + (L.author === a[0] ? ' selected' : '') + '>' + esc(a[0]) + ' (' + a[1] + ')</option>'; }).join('') + '</select>' +
+        '<select id="selTag" aria-label="Topic"><option value="">All topics</option>' + topics().map(function (a) { return '<option value="' + esc(a[0]) + '"' + (L.tag === a[0] ? ' selected' : '') + '>' + esc(a[0]) + ' (' + a[1] + ')</option>'; }).join('') + '</select>';
+      $('#selAuth').onchange = function (e) { L.author = e.target.value; L.limit = 60; renderLib(); };
+      $('#selTag').onchange = function (e) { L.tag = e.target.value; L.limit = 60; renderLib(); };
+    }
+    var body = $('#libBody');
+    if (L.filter === 'lists' && !L.list) {
+      var h = '<div class="row" style="margin-bottom:8px"><button class="btn sm go" id="newList" type="button">' + ic('plus') + ' New list</button></div>';
+      if (!S.lists.length) h += '<p class="mut">No lists yet. A list is a private set of quotes you can play on the Stage.</p>';
+      S.lists.forEach(function (l) { h += '<button class="srow" data-l="' + esc(l.id) + '">' + ic('list') + '<span class="grow">' + esc(l.name) + '</span><span class="mut">' + l.ids.length + '</span></button>'; });
+      body.innerHTML = h;
+      $('#newList').onclick = function () { askName('New list', '', function (n) { var l = createList(n); if (l) { save(); renderAll(); } }); };
+      $$('[data-l]', body).forEach(function (b) { b.onclick = function () { L.list = b.dataset.l; L.limit = 60; renderLib(); }; });
+      return;
+    }
+    var items = libItems(), h2 = '';
+    if (L.filter === 'lists' && L.list) {
+      var ls = listById(L.list);
+      h2 += '<div class="row" style="margin-bottom:6px"><button class="btn sm" id="lBack" type="button">' + ic('back') + ' Lists</button><b class="grow">' + esc(ls ? ls.name : '') + '</b><button class="btn sm go" id="lPlay" type="button">' + ic('play') + ' Play</button><button class="btn sm" id="lMore" type="button">...</button></div>';
+    }
+    items.slice(0, L.limit).forEach(function (q) {
+      h2 += '<div class="q"><button class="tap" type="button" data-id="' + esc(q.id) + '"><div class="t" dir="auto">' + esc(q.text) + '</div><div class="a">' + esc(q.attribution || 'Unknown') + '</div></button><button class="ic" type="button" data-fav="' + esc(q.id) + '" aria-label="Favorite" aria-pressed="' + !!q.favorite + '"' + (q.favorite ? ' style="color:#f43f5e"' : '') + '>' + ic('heart', q.favorite) + '</button></div>';
+    });
+    if (!items.length) h2 += '<p class="mut" style="padding:16px 0">Nothing matches. Clear the search or the filters.</p>';
+    if (items.length > L.limit) h2 += '<div style="text-align:center;padding:12px"><button class="btn" id="moreBtn" type="button">Show more (' + (items.length - L.limit) + ' left)</button></div>';
+    body.innerHTML = h2;
+    $$('[data-id]', body).forEach(function (b) { b.onclick = function () { quoteSheet(b.dataset.id); }; });
+    $$('[data-fav]', body).forEach(function (b) { b.onclick = function () { toggleFav(b.dataset.fav); }; });
+    var mb = $('#moreBtn'); if (mb) mb.onclick = function () { L.limit += 60; renderLib(); };
+    if (L.filter === 'lists' && L.list) {
+      $('#lBack').onclick = function () { L.list = ''; renderLib(); };
+      $('#lPlay').onclick = function () { S.set.src = { t: 'list', id: L.list }; save(); stageId = null; hist = []; show('stage'); };
+      $('#lMore').onclick = function () { listSheet(L.list); };
+    }
+  }
+  $('#libSearch').addEventListener('input', function (e) { L.q = e.target.value; L.limit = 60; renderLib(); });
+
+  function quoteSheet(id) {
+    var q = byId(id); if (!q) return;
+    sheet('<h3 dir="auto">' + esc(q.text.length > 120 ? q.text.slice(0, 117) + '...' : q.text) + '</h3><div class="mut" style="margin-bottom:6px">' + esc(q.attribution || 'Unknown') + '</div>' +
+      '<button class="srow" data-a="stage">' + ic('play') + ' Show on Stage</button>' +
+      '<button class="srow" data-a="fav">' + ic('heart', q.favorite) + ' ' + (q.favorite ? 'Remove from favorites' : 'Add to favorites') + '</button>' +
+      '<button class="srow" data-a="list">' + ic('list') + ' Add to list...</button>' +
+      '<button class="srow" data-a="share">' + ic('share') + ' Share...</button>' +
+      '<button class="srow" data-a="edit">' + ic('edit') + ' Edit</button>' +
+      '<button class="srow" data-a="del" style="color:var(--danger)">' + ic('trash') + ' Delete</button>',
+      function (sh) {
+        $$('.srow', sh).forEach(function (b) {
+          b.onclick = function () {
+            var a = b.dataset.a; closeSheet();
+            if (a === 'stage') showOnStage(id); else if (a === 'fav') toggleFav(id); else if (a === 'list') listPicker(id);
+            else if (a === 'share') shareSheet(q); else if (a === 'edit') openEdit(id); else if (a === 'del') delQuote(id);
+          };
+        });
+      });
+  }
+  function delQuote(id) { act('Quote deleted', function () { S.quotes = S.quotes.filter(function (q) { return q.id !== id; }); S.lists.forEach(function (l) { l.ids = l.ids.filter(function (i) { return i !== id; }); }); touch(); }); }
+
+  // ---------- lists ----------
+  function createList(name) {
+    name = String(name || '').trim(); if (!name) return null;
+    var ex = listByName(name); if (ex) return ex;
+    var l = { id: 'l-' + uid(), name: name, ids: [] }; S.lists.push(l); touch(); return l;
+  }
+  function addToList(lid, qid) { var l = listById(lid); if (!l || l.ids.indexOf(qid) >= 0) return false; l.ids.push(qid); touch(); return true; }
+  function removeFromList(lid, qid) { var l = listById(lid); if (!l) return false; var n = l.ids.length; l.ids = l.ids.filter(function (i) { return i !== qid; }); if (l.ids.length !== n) { touch(); return true; } return false; }
+  function askName(title, val, ok) {
+    sheet('<h3>' + esc(title) + '</h3><input id="nmIn" dir="auto" maxlength="60" value="' + esc(val) + '" placeholder="Name"><div class="row" style="margin-top:12px"><button class="btn go grow" id="nmOk" type="button">Save</button><button class="btn" id="nmNo" type="button">Cancel</button></div>', function () {
+      var i = $('#nmIn'); setTimeout(function () { try { i.focus(); } catch (_) {} }, 50);
+      $('#nmOk').onclick = function () { var v = i.value.trim(); if (!v) return; closeSheet(); ok(v); }; $('#nmNo').onclick = closeSheet;
+    });
+  }
+  function listPicker(qid) {
+    function draw() {
+      var h = '<h3>Add to a list</h3>';
+      S.lists.forEach(function (l) { var on = l.ids.indexOf(qid) >= 0; h += '<button class="srow" data-l="' + esc(l.id) + '">' + ic('list') + '<span class="grow">' + esc(l.name) + '</span><span class="mut">' + (on ? 'In list' : l.ids.length) + '</span></button>'; });
+      h += '<button class="srow" id="plNew">' + ic('plus') + ' New list...</button><div style="margin-top:10px"><button class="btn go" id="plDone" type="button">Done</button></div>';
+      sheet(h, function (sh) {
+        $$('[data-l]', sh).forEach(function (b) { b.onclick = function () { var l = listById(b.dataset.l); if (l.ids.indexOf(qid) >= 0) removeFromList(l.id, qid); else addToList(l.id, qid); save(); renderAll(); draw(); }; });
+        $('#plNew').onclick = function () { askName('New list', '', function (n) { var l = createList(n); addToList(l.id, qid); save(); renderAll(); draw(); }); };
+        $('#plDone').onclick = closeSheet;
+      });
+    }
+    draw();
+  }
+  function listSheet(lid) {
+    var l = listById(lid); if (!l) return;
+    sheet('<h3>' + esc(l.name) + '</h3><button class="srow" data-a="ren">' + ic('edit') + ' Rename</button><button class="srow" data-a="rm">' + ic('trash') + ' Remove a quote from this list</button><button class="srow" data-a="del" style="color:var(--danger)">' + ic('trash') + ' Delete this list</button>', function (sh) {
+      $$('.srow', sh).forEach(function (b) { b.onclick = function () {
+        var a = b.dataset.a; closeSheet();
+        if (a === 'ren') askName('Rename list', l.name, function (n) { if (listByName(n) && listByName(n) !== l) { toast('A list with that name exists'); return; } l.name = n; touch(); save(); renderAll(); });
+        else if (a === 'del') act('List deleted', function () { S.lists = S.lists.filter(function (x) { return x.id !== lid; }); if (S.set.src.t === 'list' && S.set.src.id === lid) S.set.src = { t: 'all', id: '' }; L.list = ''; touch(); });
+        else toast('Open a quote in this list and choose "Add to list..." to remove it');
+      }; });
+    });
+  }
+
+  // ---------- Add / Edit ----------
+  var E = { id: null };
+  function renderAdd() {
+    $('#addTitle').textContent = E.id ? 'Edit quote' : 'Add a quote';
+    $('#fSave').textContent = E.id ? 'Save changes' : 'Save quote'; $('#fCancel').textContent = E.id ? 'Cancel' : 'Clear';
+    $('#authList').innerHTML = authors().map(function (a) { return '<option value="' + esc(a[0]) + '">'; }).join('');
+  }
+  function openEdit(id) {
+    var q = byId(id); if (!q) return; E.id = id;
+    $('#fText').value = q.text; $('#fAuth').value = q.attribution || ''; $('#fTags').value = (q.tags || []).join(', '); show('add');
+  }
+  function clearForm() { E.id = null; $('#fText').value = ''; $('#fAuth').value = ''; $('#fTags').value = ''; }
+  function saveForm() {
+    var text = $('#fText').value.trim(), auth = $('#fAuth').value.trim() || 'Unknown', tags = parseTags($('#fTags').value);
+    if (!text) { toast('Type the quote first'); return false; }
+    var d = findText(text, E.id); if (d) { toast('Already in your library (' + (d.attribution || 'Unknown') + ')'); return false; }
+    if (E.id) {
+      var q = byId(E.id); if (q) { q.text = text; q.attribution = auth; q.tags = tags; if (hasRtl(text)) q.originLang = 'he'; }
+      touch(); save(); clearForm(); renderAll(); show('lib'); toast('Saved'); return true;
+    }
+    var n = { id: uid(), text: text, attribution: auth, tags: tags, favorite: false, origin: 'local', addedByMe: true, originLang: hasRtl(text) ? 'he' : 'en', translations: [], added: Date.now() };
+    S.quotes.unshift(n); touch(); save(); clearForm(); renderAll(); toast('Quote added'); return true;
+  }
+  $('#fSave').onclick = saveForm;
+  $('#fCancel').onclick = function () { var was = E.id; clearForm(); if (was) show('lib'); };
+
+  // ---------- Import / Export ----------
+  function cleanQuote(x) {
+    var q = {}; Object.keys(x).forEach(function (k) { if (k !== 'art' && k !== 'images') q[k] = x[k]; });
+    q.text = String(x.text).trim(); q.attribution = String(x.attribution || x.author || 'Unknown').trim() || 'Unknown';
+    q.tags = Array.isArray(x.tags) ? x.tags.map(function (t) { return String(t).toLowerCase().replace(/^#/, ''); }) : [];
+    q.favorite = !!x.favorite; q.translations = Array.isArray(x.translations) ? x.translations.filter(function (t) { return t && t.text; }) : [];
+    if (!q.id || typeof q.id !== 'string') q.id = uid();
+    if (!q.originLang) q.originLang = hasRtl(q.text) ? 'he' : 'en';
+    if (!q.origin) q.origin = 'import'; q.added = q.added || Date.now();
+    return q;
+  }
+  function importData(data) {
+    var arr = Array.isArray(data) ? data : (data && Array.isArray(data.quotes) ? data.quotes : null);
+    if (!arr) return null;
+    var res = { added: 0, skipped: 0, bad: 0, lists: 0, placed: 0 };
+    var ids = {}, texts = {}; S.quotes.forEach(function (q) { ids[q.id] = q.id; texts[norm(q.text)] = q.id; });
+    var added = [];
+    arr.forEach(function (x) {
+      if (!x || typeof x.text !== 'string' || !x.text.trim()) { res.bad++; return; }
+      var q = cleanQuote(x), nt = norm(q.text);
+      if (ids[q.id] || texts[nt]) { res.skipped++; return; }
+      ids[q.id] = q.id; texts[nt] = q.id; added.push(q); res.added++;
+    });
+    S.quotes = added.concat(S.quotes);
+    if (data && !Array.isArray(data) && Array.isArray(data.lists)) {
+      data.lists.forEach(function (d) {
+        if (!d || !String(d.name || '').trim()) return;
+        var had = listByName(d.name), l = createList(d.name); if (!had) res.lists++;
+        (Array.isArray(d.quotes) ? d.quotes : []).forEach(function (r) {
+          var id = r && (ids[r.id] ? r.id : texts[norm(r.text)]); if (id && addToList(l.id, id)) res.placed++;
+        });
+      });
+    }
+    if (res.added || res.lists || res.placed) { touch(res.added + res.lists); }
+    save(); renderAll(); return res;
+  }
+  function importText(text) {
+    var data; try { data = JSON.parse(String(text).replace(/^﻿/, '')); } catch (_) { toast('That file is not a Subtext JSON file'); return null; }
+    var r = importData(data); if (!r) { toast('No quotes found in that file'); return null; }
+    toast('Added ' + r.added + ', skipped ' + r.skipped + ' already here' + (r.lists ? ', ' + r.lists + ' list(s)' : '') + (r.bad ? ', ' + r.bad + ' unreadable' : ''));
+    return r;
+  }
+  $('#impFile').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0]; if (!f) return;
+    var rd = new FileReader(); rd.onload = function () { importText(rd.result); }; rd.onerror = function () { toast('Could not read that file'); }; rd.readAsText(f); e.target.value = '';
+  });
+  function buildExport() {
+    var quotes = S.quotes.map(function (q) { return Object.assign({}, q); });
+    var lists = S.lists.map(function (l) { return { name: l.name, quotes: l.ids.map(byId).filter(Boolean).map(function (q) { return { id: q.id, text: q.text }; }) }; });
+    if (!lists.length) return quotes;
+    return { format: 'subtext-library', v: 2, exported: new Date().toISOString(), source: 'subtext-lite-' + VERSION, quotes: quotes, lists: lists };
+  }
+  function exportName() { var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; }; return 'subtext-lite-' + d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '.json'; }
+  function markExported() { S.set.lastExport = Date.now(); S.set.changes = 0; save(); renderBanner(); renderMore(); }
+  function download(blob, name) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
+  function exportDownload() { var b = new Blob([JSON.stringify(buildExport(), null, 1)], { type: 'application/json' }); download(b, exportName()); markExported(); toast('Backup file saved'); }
+  function exportShare() {
+    var f; try { f = new File([JSON.stringify(buildExport(), null, 1)], exportName(), { type: 'application/json' }); } catch (_) { return exportDownload(); }
+    if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], title: 'Subtext Lite backup' }).then(markExported, function () {}); else { toast('Sharing files is not available here, downloading instead'); exportDownload(); }
+  }
+
+  // ---------- Share as image / text ----------
+  function wrapLines(measure, text, maxW) {
+    var words = String(text).split(/\s+/), lines = [], line = '';
+    words.forEach(function (w) { var t = line ? line + ' ' + w : w; if (measure(t) <= maxW || !line) line = t; else { lines.push(line); line = w; } });
+    if (line) lines.push(line); return lines;
+  }
+  function makeImage(q, cb) {
+    var c = document.createElement('canvas'), W = 1080, H = 1350; c.width = W; c.height = H;
+    var x = c.getContext && c.getContext('2d'); if (!x || !c.toBlob) { cb(null); return; }
+    var light = document.documentElement.dataset.theme === 'light' || (document.documentElement.dataset.theme !== 'dark' && window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches);
+    var bg = light ? '#f4f6fb' : '#0b0f19', fg = light ? '#0f172a' : '#e2e8f0', mu = light ? '#5b6678' : '#94a3b8', ac = light ? '#0d9488' : '#2dd4bf';
+    x.fillStyle = bg; x.fillRect(0, 0, W, H); x.fillStyle = ac; x.fillRect(90, 140, 120, 10);
+    var rtl = hasRtl(q.text), text = q.text, size = 84, lines, lh;
+    x.direction = rtl ? 'rtl' : 'ltr'; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+    for (; size >= 34; size -= 4) { x.font = '800 ' + size + 'px system-ui, sans-serif'; lh = size * 1.3; lines = wrapLines(function (t) { return x.measureText(t).width; }, text, W - 200); if (lines.length * lh <= H - 520) break; }
+    var y = 300 + Math.max(0, (H - 520 - lines.length * lh) / 2); x.fillStyle = fg;
+    lines.forEach(function (ln) { y += lh; x.fillText(ln, W / 2, y); });
+    x.direction = hasRtl(q.attribution) ? 'rtl' : 'ltr'; x.font = '600 44px system-ui, sans-serif'; x.fillStyle = mu; x.fillText(q.attribution || 'Unknown', W / 2, y + 90);
+    x.direction = 'ltr'; x.font = '600 30px system-ui, sans-serif'; x.fillStyle = ac; x.fillText('Subtext Lite', W / 2, H - 90);
+    c.toBlob(function (b) { cb(b); }, 'image/png');
+  }
+  function shareImage(q) {
+    makeImage(q, function (b) {
+      if (!b) { toast('Pictures are not available here, sharing text'); return shareText(q); }
+      var f; try { f = new File([b], 'quote.png', { type: 'image/png' }); } catch (_) { download(b, 'quote.png'); return; }
+      if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], text: plain(q) }).catch(function () {}); else { download(b, 'quote.png'); toast('Picture saved'); }
+    });
+  }
+  function shareText(q) { if (navigator.share) navigator.share({ text: plain(q) }).catch(function () {}); else copyText(q); }
+  function copyText(q) { var t = plain(q); if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { toast('Copied'); }, function () { toast('Could not copy'); }); else toast('Copy is not available here'); }
+  function shareSheet(q) {
+    sheet('<h3>Share this quote</h3><button class="srow" data-a="img">' + ic('image') + ' As a picture</button><button class="srow" data-a="txt">' + ic('text') + ' As text</button><button class="srow" data-a="cp">' + ic('copy') + ' Copy text</button>', function (sh) {
+      $$('.srow', sh).forEach(function (b) { b.onclick = function () { var a = b.dataset.a; closeSheet(); if (a === 'img') shareImage(q); else if (a === 'txt') shareText(q); else copyText(q); }; });
+    });
+  }
+
+  // ---------- More ----------
+  var deferred = null;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; renderMore(); });
+  window.addEventListener('appinstalled', function () { deferred = null; renderMore(); });
+  function standalone() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
+  function isIos() { return /iphone|ipad|ipod/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+  function applyTheme() { var t = S.set.theme; if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t); else document.documentElement.removeAttribute('data-theme'); var m = $('meta[name=theme-color]'); if (m) m.content = (t === 'light') ? '#f4f6fb' : '#0b0f19'; }
+  function renderMore() {
+    var d = daysSince(S.set.lastExport);
+    $('#bkStatus').textContent = (d === null ? 'No backup yet. ' : 'Last backup: ' + (d === 0 ? 'today' : d + ' day(s) ago') + '. ') + (S.set.changes ? S.set.changes + ' change(s) since.' : 'Nothing new since.');
+    $$('#themeSeg button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.th === S.set.theme); });
+    var it = $('#instTxt'), ib = $('#instBtn');
+    if (standalone()) { it.textContent = 'Installed. It works offline.'; ib.hidden = true; }
+    else if (deferred) { it.textContent = 'Install it like an app. It then works offline.'; ib.hidden = false; }
+    else if (isIos()) { it.textContent = 'In Safari tap the Share button, then Add to Home Screen. It then works offline. (Use Safari, other iPhone browsers cannot install it.)'; ib.hidden = true; }
+    else { it.textContent = 'In Chrome open the menu (three dots) and choose Install app or Add to Home screen.'; ib.hidden = true; }
+    $('#aboutTxt').textContent = 'Subtext Lite ' + VERSION + '. Your quotes stay on this phone. ' + S.quotes.length + ' quotes, ' + S.lists.length + ' list(s).';
+  }
+  $$('#themeSeg button').forEach(function (b) { b.onclick = function () { S.set.theme = b.dataset.th; save(); applyTheme(); renderMore(); }; });
+  $('#instBtn').onclick = function () { if (deferred) { deferred.prompt(); deferred = null; renderMore(); } };
+  $('#exDl').onclick = exportDownload; $('#exSh').onclick = exportShare;
+  $('#clrBtn').onclick = function () {
+    sheet('<h3>Clear everything?</h3><p class="mut">This removes all ' + S.quotes.length + ' quotes and ' + S.lists.length + ' list(s) from this phone. Export a backup first if you want to keep them. You can undo right after.</p><div class="row"><button class="btn danger grow" id="clrYes" type="button">Clear everything</button><button class="btn" id="clrNo" type="button">Cancel</button></div>', function () {
+      $('#clrNo').onclick = closeSheet; $('#clrYes').onclick = function () { closeSheet(); act('Everything cleared', function () { S.quotes = []; S.lists = []; S.set.src = { t: 'all', id: '' }; stageId = null; hist = []; touch(); }); };
+    });
+  };
+
+  // ---------- boot ----------
+  function renderAll() { renderBanner(); if (cur === 'stage') renderStage(); else if (cur === 'lib') renderLib(); else if (cur === 'more') renderMore(); else if (cur === 'add') renderAdd(); }
+  $$('[data-ic]').forEach(function (e) { e.innerHTML = ic(e.dataset.ic); });
+  $$('#tabs button').forEach(function (b) { b.onclick = function () { if (b.dataset.v !== 'add' && E.id) clearForm(); show(b.dataset.v); }; });
+  $('#srcBtn').onclick = srcSheet;
+  $('#sheetBg').addEventListener('click', function (e) { if (e.target.id === 'sheetBg') closeSheet(); });
+  load(); applyTheme(); show('stage');
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) {}
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
+
+  window.Lite = { version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, makeImage: makeImage, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
+})();
+</script>
+</body>
+</html>
