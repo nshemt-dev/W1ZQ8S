@@ -144,6 +144,7 @@ body.disp #v-stage{cursor:pointer}
     <div class="mrow"><b>Import quotes</b><div class="mut">From a Subtext JSON file. It merges: nothing you have is overwritten.</div><div style="margin-top:8px"><label class="btn" for="impFile" style="margin:0;color:var(--txt)">Choose a file</label><input id="impFile" type="file" accept=".json,application/json,text/plain" style="display:none"></div></div>
     <div class="mrow"><b>Export / backup</b><div class="mut" id="bkStatus"></div><div class="row" style="margin-top:8px"><button id="exDl" class="btn go" type="button">Download file</button><button id="exSh" class="btn" type="button">Share file</button></div></div>
     <div class="mrow"><b>Theme</b><div class="seg" style="margin-top:8px" id="themeSeg"><button type="button" data-th="auto">Auto</button><button type="button" data-th="dark">Dark</button><button type="button" data-th="light">Light</button></div></div>
+    <div class="mrow"><b>Stage look</b><div class="mut">Auto-play, animation, colours, background and picture. Reset gives the plain original Stage. Your quotes are not touched, and you can undo.</div><div style="margin-top:8px"><button id="rstBtn" class="btn" type="button">Reset to the plain original look</button></div></div>
     <div class="mrow"><b>Install on the home screen</b><div class="mut" id="instTxt"></div><div style="margin-top:8px"><button id="instBtn" class="btn" type="button" hidden>Install</button></div></div>
     <div class="mrow"><b>Clear all my quotes</b><div class="mut">Removes every quote and list from this phone. You can undo right after.</div><div style="margin-top:8px"><button id="clrBtn" class="btn danger" type="button">Clear everything...</button></div></div>
     <div class="mrow" style="border:0"><b>About</b><div class="mut" id="aboutTxt"></div></div>
@@ -163,7 +164,7 @@ body.disp #v-stage{cursor:pointer}
 <script>
 (function () {
   'use strict';
-  var VERSION = '0.3.0';
+  var VERSION = '0.3.1';
   var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1' };
   var bgPic = '';
   function $(s, r) { return (r || document).querySelector(s); }
@@ -320,10 +321,10 @@ body.disp #v-stage{cursor:pointer}
   function effAnim() { var m = S.set.anim; if (ANIMS.indexOf(m) < 0) m = 'fade'; return reduced() ? 'none' : m; }
   function effShift() { var v = +S.set.shift || 0; if (v < 0 || v > 2) v = 0; return (reduced() || S.set.tcol === 'plain') ? 0 : v; }
   function clearAnim() { animT.forEach(function (t) { clearTimeout(t); clearInterval(t); }); animT = []; }
-  // the quote as word spans: like the full app, the first 45% of the words are cream and the rest use the aurora gradient
+  // the quote as word spans: like the full app, the first 45% of the words (at most 5, so long quotes are mostly coloured) are cream and the rest use the aurora gradient
   function paintWords(el, text) {
     el.textContent = '';
-    var ws = String(text).trim().split(/\s+/).filter(Boolean), aur = S.set.tcol !== 'plain', split = Math.max(1, Math.floor(ws.length * 0.45)), sh = effShift();
+    var ws = String(text).trim().split(/\s+/).filter(Boolean), aur = S.set.tcol !== 'plain', split = Math.max(1, Math.min(5, Math.floor(ws.length * 0.45))), sh = effShift();
     ws.forEach(function (w, i) {
       var sp = document.createElement('span'), grad = aur && ws.length > 1 && i >= split;
       sp.className = 'w ' + (aur ? (grad ? 'wa' : 'wc') : 'wp'); sp.textContent = w;
@@ -359,6 +360,18 @@ body.disp #v-stage{cursor:pointer}
     bgPic = url; S.set.bg = 'photo'; save(); applyLook(); return true;
   }
   function removePicture() { bgPic = ''; try { localStorage.removeItem(K.bg); } catch (_) {} if (S.set.bg === 'photo') S.set.bg = 'default'; save(); applyLook(); }
+  // back to the plain original Stage (as in version 0.1): no timer, no animation, plain text, default background. Quotes, lists and favorites are never touched.
+  function resetLook() {
+    var snap = { set: JSON.parse(JSON.stringify(S.set)), pic: bgPic };
+    var keep = { src: S.set.src, tr: S.set.tr, theme: S.set.theme, changes: S.set.changes, lastExport: S.set.lastExport, snooze: S.set.snooze };
+    Object.assign(S.set, { timer: 0, timerLast: 10, anim: 'none', speak: false, awake: true, size: 1, bg: 'default', tcol: 'plain', shift: 0, pat: true, dim: 45, blur: 0 }, keep);
+    bgPic = ''; try { localStorage.removeItem(K.bg); } catch (_) {}
+    tm.paused = false; tm.left = 0; shownKey = ''; save(); setDisp(false); applyLook(); timerSync(); if (cur === 'stage') renderStage();
+    toast('Stage reset to the plain original look', function () {
+      S.set = snap.set; bgPic = snap.pic; try { if (bgPic) localStorage.setItem(K.bg, JSON.stringify(bgPic)); } catch (_) {}
+      tm.left = (S.set.timer || 0) * 1000; shownKey = ''; save(); applyLook(); timerSync(); renderAll();
+    });
+  }
   function loadPictureFile(f) {
     if (!f) return; var rd = new FileReader();
     rd.onerror = function () { toast('Could not read that picture'); };
@@ -503,6 +516,7 @@ body.disp #v-stage{cursor:pointer}
         '<div class="mut">Faint dot pattern on the colours</div>' + pills('pat', [[1, 'On'], [0, 'Off']], s.pat !== false ? 1 : 0) +
         '<div class="mut">Your picture (stays on this phone, not in the export file)</div><div class="row"><button class="btn sm" id="bgPick" type="button">Choose from my phone...</button>' + (bgPic ? '<button class="btn sm danger" id="bgRem" type="button">Remove</button>' : '') + '</div>' +
         (bgPic ? '<div class="mut" style="margin-top:8px">Dim the picture so the words stay readable</div><input id="dimR" type="range" min="0" max="80" step="5" value="' + (isNaN(+s.dim) ? 45 : +s.dim) + '"><div class="mut">Blur</div>' + pills('blur', [[0, 'None'], [1, 'Soft'], [2, 'Strong']], s.blur) : '') +
+        '<div class="mut" style="margin-top:12px">Not happy with the look?</div><button class="btn sm" id="psReset" type="button">Reset to the plain original look</button>' +
         '<div style="margin-top:12px"><button class="btn go" id="psDone" type="button">Done</button></div>';
       sheet(h, function (sh) {
         $$('.chip', sh).forEach(function (b) { b.onclick = function () {
@@ -516,6 +530,7 @@ body.disp #v-stage{cursor:pointer}
         var pk = $('#bgPick'); if (pk) pk.onclick = function () { $('#bgFile').click(); };
         var rm = $('#bgRem'); if (rm) rm.onclick = function () { removePicture(); draw(); };
         var dr = $('#dimR'); if (dr) { dr.oninput = function () { S.set.dim = +dr.value; applyLook(); }; dr.onchange = save; }
+        $('#psReset').onclick = function () { closeSheet(); resetLook(); };
         $('#psDone').onclick = closeSheet;
       });
     }
@@ -831,6 +846,7 @@ body.disp #v-stage{cursor:pointer}
     $('#aboutTxt').textContent = 'Subtext Lite ' + VERSION + '. Your quotes stay on this phone. ' + S.quotes.length + ' quotes, ' + S.lists.length + ' list(s).';
   }
   $$('#themeSeg button').forEach(function (b) { b.onclick = function () { S.set.theme = b.dataset.th; save(); applyTheme(); renderMore(); }; });
+  $('#rstBtn').onclick = resetLook;
   $('#instBtn').onclick = function () { if (deferred) { deferred.prompt(); deferred = null; renderMore(); } };
   $('#exDl').onclick = exportDownload; $('#exSh').onclick = exportShare;
   $('#clrBtn').onclick = function () {
@@ -852,7 +868,7 @@ body.disp #v-stage{cursor:pointer}
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) {}
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
 
-  window.Lite = { bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, makeImage: makeImage, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
+  window.Lite = { resetLook: resetLook, bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, makeImage: makeImage, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
 })();
 </script>
 </body>
