@@ -164,7 +164,7 @@ body.disp #v-stage{cursor:pointer}
 <script>
 (function () {
   'use strict';
-  var VERSION = '0.3.1';
+  var VERSION = '0.3.2';
   var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1' };
   var bgPic = '';
   function $(s, r) { return (r || document).querySelector(s); }
@@ -324,9 +324,9 @@ body.disp #v-stage{cursor:pointer}
   // the quote as word spans: like the full app, the first 45% of the words (at most 5, so long quotes are mostly coloured) are cream and the rest use the aurora gradient
   function paintWords(el, text) {
     el.textContent = '';
-    var ws = String(text).trim().split(/\s+/).filter(Boolean), aur = S.set.tcol !== 'plain', split = Math.max(1, Math.min(5, Math.floor(ws.length * 0.45))), sh = effShift();
+    var ws = String(text).trim().split(/\s+/).filter(Boolean), aur = S.set.tcol !== 'plain', full = S.set.tcol === 'full', split = full ? 0 : Math.max(1, Math.min(5, Math.floor(ws.length * 0.45))), sh = effShift();
     ws.forEach(function (w, i) {
-      var sp = document.createElement('span'), grad = aur && ws.length > 1 && i >= split;
+      var sp = document.createElement('span'), grad = aur && (full || (ws.length > 1 && i >= split));
       sp.className = 'w ' + (aur ? (grad ? 'wa' : 'wc') : 'wp'); sp.textContent = w;
       if (sh && grad) sp.style.animationDelay = (-(i * 0.9)) + 's';
       el.appendChild(sp); if (i < ws.length - 1) el.appendChild(document.createTextNode(' '));
@@ -507,7 +507,7 @@ body.disp #v-stage{cursor:pointer}
     function draw() {
       var s = S.set, h = '<h3>Auto-play and look</h3><div class="mut">Change quote every</div>' + pills('timer', [[0, 'Off'], [5, '5 s'], [10, '10 s'], [20, '20 s'], [60, '1 min']], s.timer) +
         '<div class="mut">Animation</div>' + pills('anim', [['none', 'None'], ['fade', 'Fade'], ['words', 'Word by word'], ['type', 'Typewriter'], ['spot', 'Spotlight'], ['wave', 'Aurora wave']], s.anim) +
-        '<div class="mut">Text colours</div>' + pills('tcol', [['aurora', 'Aurora (like the full app)'], ['plain', 'Plain']], s.tcol === 'plain' ? 'plain' : 'aurora') +
+        '<div class="mut">Text colours</div>' + pills('tcol', [['aurora', 'Aurora, first words cream'], ['full', 'Aurora, all coloured'], ['plain', 'Plain']], s.tcol === 'plain' ? 'plain' : (s.tcol === 'full' ? 'full' : 'aurora')) +
         '<div class="mut">Colour shift (Aurora text only, uses a little more battery)</div>' + pills('shift', [[0, 'Off'], [1, 'Slow'], [2, 'Medium']], s.shift) +
         '<div class="mut">Read each new quote aloud</div>' + pills('speak', [[1, 'On'], [0, 'Off']], s.speak ? 1 : 0) +
         '<div class="mut">Keep the screen awake while auto-play runs</div>' + pills('awake', [[1, 'On'], [0, 'Off']], s.awake !== false ? 1 : 0) +
