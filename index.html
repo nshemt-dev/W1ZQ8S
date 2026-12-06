@@ -57,6 +57,10 @@ label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
 #v-stage[data-shift="2"] .wa{animation:hue 10s linear infinite}
 @keyframes hue{to{filter:hue-rotate(360deg)}}
 .a-wave .w{display:inline-block;opacity:.15;transform:translateY(8px);transition:opacity .6s ease,transform .6s ease}.a-wave.in .w{opacity:1;transform:none}
+.tag{display:inline-block;font-size:10px;border:1px solid var(--line);border-radius:99px;padding:0 6px;margin-left:6px;color:var(--mut)}
+.gcard{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;text-align:start;display:block}.gcard[aria-pressed=true]{border:2px solid var(--acc)}
+.prog{height:6px;background:var(--line);border-radius:3px}.prog i{display:block;height:6px;width:0;background:var(--acc);border-radius:3px}
+#spCanvas{width:100%;max-height:40vh;object-fit:contain;border-radius:12px;display:block;margin:0 auto 8px;background:var(--card2)}
 .swgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 4px}
 .chip.swb{height:46px;min-height:46px;border-radius:12px;padding:0;font-size:11px;border:2px solid var(--line);display:flex;align-items:flex-end;justify-content:center;overflow:hidden;background-size:cover}
 .chip.swb[aria-pressed=true]{outline:3px solid var(--acc);outline-offset:1px}
@@ -144,6 +148,7 @@ body.disp #v-stage{cursor:pointer}
     <div class="mrow"><b>Import quotes</b><div class="mut">From a Subtext JSON file. It merges: nothing you have is overwritten.</div><div style="margin-top:8px"><label class="btn" for="impFile" style="margin:0;color:var(--txt)">Choose a file</label><input id="impFile" type="file" accept=".json,application/json,text/plain" style="display:none"></div></div>
     <div class="mrow"><b>Export / backup</b><div class="mut" id="bkStatus"></div><div class="row" style="margin-top:8px"><button id="exDl" class="btn go" type="button">Download file</button><button id="exSh" class="btn" type="button">Share file</button></div></div>
     <div class="mrow"><b>Theme</b><div class="seg" style="margin-top:8px" id="themeSeg"><button type="button" data-th="auto">Auto</button><button type="button" data-th="dark">Dark</button><button type="button" data-th="light">Light</button></div></div>
+    <div class="mrow"><b>Find duplicates</b><div class="mut">Finds copies and near-copies of a quote. You review each group and choose which to keep.</div><div style="margin-top:8px"><button id="dupBtn" class="btn" type="button">Find duplicates...</button></div></div>
     <div class="mrow"><b>Stage look</b><div class="mut">Auto-play, animation, colours, background and picture. Reset gives the plain original Stage. Your quotes are not touched, and you can undo.</div><div style="margin-top:8px"><button id="rstBtn" class="btn" type="button">Reset to the plain original look</button></div></div>
     <div class="mrow"><b>Install on the home screen</b><div class="mut" id="instTxt"></div><div style="margin-top:8px"><button id="instBtn" class="btn" type="button" hidden>Install</button></div></div>
     <div class="mrow"><b>Clear all my quotes</b><div class="mut">Removes every quote and list from this phone. You can undo right after.</div><div style="margin-top:8px"><button id="clrBtn" class="btn danger" type="button">Clear everything...</button></div></div>
@@ -164,7 +169,7 @@ body.disp #v-stage{cursor:pointer}
 <script>
 (function () {
   'use strict';
-  var VERSION = '0.3.2';
+  var VERSION = '0.4.0';
   var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1' };
   var bgPic = '';
   function $(s, r) { return (r || document).querySelector(s); }
@@ -220,7 +225,7 @@ body.disp #v-stage{cursor:pointer}
   ];
   var HILLEL = { text: 'אם אין אני לי, מי לי? וכשאני לעצמי, מה אני? ואם לא עכשיו, אימתי?', attribution: 'Hillel the Elder', tags: ['wisdom', 'action'], originLang: 'he', translations: [{ lang: 'en', text: 'If I am not for myself, who will be for me? And if I am only for myself, what am I? And if not now, when?', source: 'manual' }] };
 
-  var S = { quotes: [], lists: [], set: { theme: 'auto', tr: false, changes: 0, lastExport: 0, snooze: 0, src: { t: 'all', id: '' }, timer: 0, timerLast: 10, anim: 'fade', speak: false, awake: true, size: 1, bg: 'default', tcol: 'aurora', shift: 0, pat: true, dim: 45, blur: 0 } };
+  var S = { quotes: [], lists: [], set: { theme: 'auto', tr: false, changes: 0, lastExport: 0, snooze: 0, src: { t: 'all', id: '' }, timer: 0, timerLast: 10, anim: 'fade', speak: false, awake: true, size: 1, bg: 'default', tcol: 'aurora', shift: 0, pat: true, dim: 45, blur: 0, sh: { style: 'stage', shape: 'sq', author: true, tag: true }, notDup: [] } };
   function mkSeed() {
     var a = SEED.map(function (r, i) { return { id: 'lite-seed-' + (i + 1), text: r[0], attribution: r[1], tags: r[2].split(','), favorite: false, origin: 'seed', originLang: 'en', translations: [], added: 0 }; });
     var h = Object.assign({ id: 'lite-seed-he', favorite: false, origin: 'seed', added: 0 }, HILLEL);
@@ -315,7 +320,8 @@ body.disp #v-stage{cursor:pointer}
   function prev() { var id = hist.pop(); if (id && byId(id)) { stageId = id; renderStage(); tm.left = S.set.timer * 1000; speakQ(byId(id)); } else toast('No earlier quote'); }
   function showOnStage(id) { if (stageId) hist.push(stageId); stageId = id; show('stage'); }
   function sizeCls(t) { var n = String(t || '').length; return n < 60 ? 's1' : n < 130 ? 's2' : n < 260 ? 's3' : 's4'; }
-  function shownText(q) { if (S.set.tr && q.translations && q.translations.length) return q.translations[0].text; return q.text; }
+  function trIdx(q) { var n = (q.translations || []).length, i = +S.set.tr || 0; return n ? Math.min(Math.max(i, 0), n) : 0; }
+  function shownText(q) { var i = trIdx(q); return i > 0 ? q.translations[i - 1].text : q.text; }
   // animation of the quote text (none, fade, words, type, spot, wave); phones set to "reduce motion" always get none
   function reduced() { try { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (_) { return false; } }
   function effAnim() { var m = S.set.anim; if (ANIMS.indexOf(m) < 0) m = 'fade'; return reduced() ? 'none' : m; }
@@ -413,11 +419,11 @@ body.disp #v-stage{cursor:pointer}
     if (!q) {
       shownKey = ''; setQuoteText(sq, 'No quotes here yet.', 'none'); sq.className = 's3'; sa.textContent = 'Add a quote, import a file, or change what is playing.'; sx.textContent = ''; acts.innerHTML = ''; renderBanner(); updateBar(); return;
     }
-    var t = shownText(q), key = q.id + '|' + !!S.set.tr, fresh = key !== shownKey; shownKey = key;
+    var t = shownText(q), key = q.id + '|' + trIdx(q), fresh = key !== shownKey; shownKey = key;
     sq.className = sizeCls(t); sq.dir = 'auto'; setQuoteText(sq, t, fresh ? effAnim() : 'none');
     sa.textContent = q.attribution || 'Unknown';
     var timerOn = S.set.timer > 0;
-    sx.textContent = (timerOn && tm.paused) ? 'Paused. Tap the quote to continue.' : ((S.set.tr && q.translations && q.translations.length) ? 'Translation' : '');
+    sx.textContent = (timerOn && tm.paused) ? 'Paused. Tap the quote to continue.' : (trIdx(q) > 0 ? 'Translation: ' + trName(q.translations[trIdx(q) - 1].lang) : '');
     var hasTr = q.translations && q.translations.length, running = timerOn && !tm.paused;
     acts.innerHTML = '<button class="ic' + (q.favorite ? ' on' : '') + '" id="aFav" type="button" aria-label="Favorite" aria-pressed="' + !!q.favorite + '">' + ic('heart', q.favorite) + '</button>' +
       '<button class="ic" id="aPlay" type="button" aria-label="' + (running ? 'Pause auto-play' : 'Start auto-play') + '">' + ic(running ? 'pause' : 'play') + '</button>' +
@@ -429,7 +435,7 @@ body.disp #v-stage{cursor:pointer}
     $('#aPlay').onclick = togglePlay;
     $('#aListen').onclick = function () { listen(q); };
     $('#aShare').onclick = function () { shareSheet(q); };
-    if (hasTr) $('#aTr').onclick = function () { S.set.tr = !S.set.tr; save(); renderStage(); };
+    if (hasTr) $('#aTr').onclick = function () { S.set.tr = (trIdx(q) + 1) % (q.translations.length + 1); save(); renderStage(); };
     $('#aNext').onclick = next;
     renderBanner(); updateBar();
   }
@@ -570,6 +576,7 @@ body.disp #v-stage{cursor:pointer}
   function libItems() {
     var a = S.quotes;
     if (L.filter === 'fav') a = a.filter(function (q) { return q.favorite; });
+    if (L.filter === 'tr') a = a.filter(function (q) { return trList(q).length; });
     if (L.filter === 'lists' && L.list) { var l = listById(L.list), ids = {}; (l ? l.ids : []).forEach(function (i) { ids[i] = 1; }); a = a.filter(function (q) { return ids[q.id]; }); }
     if (L.author) a = a.filter(function (q) { return (q.attribution || 'Unknown') === L.author; });
     if (L.tag) a = a.filter(function (q) { return (q.tags || []).indexOf(L.tag) >= 0; });
@@ -579,7 +586,7 @@ body.disp #v-stage{cursor:pointer}
   function renderLib() {
     var favN = S.quotes.filter(function (q) { return q.favorite; }).length;
     $('#libCount').textContent = S.quotes.length + ' quotes';
-    $('#libChips').innerHTML = [['all', 'All'], ['fav', 'Favorites ' + favN], ['lists', 'Lists ' + S.lists.length]].map(function (c) { return '<button class="chip" type="button" data-f="' + c[0] + '" aria-pressed="' + (L.filter === c[0]) + '">' + c[1] + '</button>'; }).join('');
+    $('#libChips').innerHTML = [['all', 'All'], ['fav', 'Favorites ' + favN], ['lists', 'Lists ' + S.lists.length], ['tr', 'Translated ' + S.quotes.filter(function (q) { return trList(q).length; }).length]].map(function (c) { return '<button class="chip" type="button" data-f="' + c[0] + '" aria-pressed="' + (L.filter === c[0]) + '">' + c[1] + '</button>'; }).join('');
     $$('#libChips .chip').forEach(function (b) { b.onclick = function () { L.filter = b.dataset.f; L.list = ''; L.limit = 60; renderLib(); }; });
     var showFilters = !(L.filter === 'lists' && !L.list);
     $('#libSel').style.display = showFilters ? '' : 'none';
@@ -606,7 +613,7 @@ body.disp #v-stage{cursor:pointer}
       h2 += '<div class="row" style="margin-bottom:6px"><button class="btn sm" id="lBack" type="button">' + ic('back') + ' Lists</button><b class="grow">' + esc(ls ? ls.name : '') + '</b><button class="btn sm go" id="lPlay" type="button">' + ic('play') + ' Play</button><button class="btn sm" id="lMore" type="button">...</button></div>';
     }
     items.slice(0, L.limit).forEach(function (q) {
-      h2 += '<div class="q"><button class="tap" type="button" data-id="' + esc(q.id) + '"><div class="t" dir="auto">' + esc(q.text) + '</div><div class="a">' + esc(q.attribution || 'Unknown') + '</div></button><button class="ic" type="button" data-fav="' + esc(q.id) + '" aria-label="Favorite" aria-pressed="' + !!q.favorite + '"' + (q.favorite ? ' style="color:#f43f5e"' : '') + '>' + ic('heart', q.favorite) + '</button></div>';
+      h2 += '<div class="q"><button class="tap" type="button" data-id="' + esc(q.id) + '"><div class="t" dir="auto">' + esc(q.text) + '</div><div class="a">' + esc(q.attribution || 'Unknown') + trTags(q) + '</div></button><button class="ic" type="button" data-fav="' + esc(q.id) + '" aria-label="Favorite" aria-pressed="' + !!q.favorite + '"' + (q.favorite ? ' style="color:#f43f5e"' : '') + '>' + ic('heart', q.favorite) + '</button></div>';
     });
     if (!items.length) h2 += '<p class="mut" style="padding:16px 0">Nothing matches. Clear the search or the filters.</p>';
     if (items.length > L.limit) h2 += '<div style="text-align:center;padding:12px"><button class="btn" id="moreBtn" type="button">Show more (' + (items.length - L.limit) + ' left)</button></div>';
@@ -628,6 +635,7 @@ body.disp #v-stage{cursor:pointer}
       '<button class="srow" data-a="stage">' + ic('play') + ' Show on Stage</button>' +
       '<button class="srow" data-a="fav">' + ic('heart', q.favorite) + ' ' + (q.favorite ? 'Remove from favorites' : 'Add to favorites') + '</button>' +
       '<button class="srow" data-a="list">' + ic('list') + ' Add to list...</button>' +
+      '<button class="srow" data-a="tr">' + ic('globe') + ' Translation...' + (trList(q).length ? ' (' + trList(q).length + ')' : '') + '</button>' +
       '<button class="srow" data-a="share">' + ic('share') + ' Share...</button>' +
       '<button class="srow" data-a="edit">' + ic('edit') + ' Edit</button>' +
       '<button class="srow" data-a="del" style="color:var(--danger)">' + ic('trash') + ' Delete</button>',
@@ -636,7 +644,7 @@ body.disp #v-stage{cursor:pointer}
           b.onclick = function () {
             var a = b.dataset.a; closeSheet();
             if (a === 'stage') showOnStage(id); else if (a === 'fav') toggleFav(id); else if (a === 'list') listPicker(id);
-            else if (a === 'share') shareSheet(q); else if (a === 'edit') openEdit(id); else if (a === 'del') delQuote(id);
+            else if (a === 'tr') trSheet(id); else if (a === 'share') shareSheet(q); else if (a === 'edit') openEdit(id); else if (a === 'del') delQuote(id);
           };
         });
       });
@@ -730,6 +738,173 @@ body.disp #v-stage{cursor:pointer}
   $('#fSave').onclick = saveForm;
   $('#fCancel').onclick = function () { var was = E.id; clearForm(); if (was) show('lib'); };
 
+  // ---------- Translations on the phone (SV-240) ----------
+  var LANGS = { he: 'Hebrew', en: 'English', ar: 'Arabic', fr: 'French', es: 'Spanish', de: 'German', ru: 'Russian', it: 'Italian', pt: 'Portuguese' };
+  function trName(c) { c = String(c || '').toLowerCase(); return LANGS[c] || (c ? c.toUpperCase() : '?'); }
+  function trList(q) { return Array.isArray(q.translations) ? q.translations : []; }
+  function trTags(q) { return trList(q).map(function (t) { return '<span class="tag">' + esc(String(t.lang || '?').toUpperCase()) + '</span>'; }).join(''); }
+  function trSave(id, lang, text) {
+    var q = byId(id), t = String(text || '').trim(), l = String(lang || '').trim().toLowerCase().replace(/[^a-z-]/g, '').slice(0, 8);
+    if (!q || !t || !l) return false;
+    if (!Array.isArray(q.translations)) q.translations = [];
+    var ex = q.translations.filter(function (x) { return x.lang === l; })[0];
+    if (ex) { ex.text = t; ex.source = 'manual'; } else q.translations.push({ lang: l, text: t, source: 'manual' });
+    touch(); save(); renderAll(); return true;
+  }
+  function trRemove(id, lang) {
+    var q = byId(id); if (!q) return false; var n = trList(q).length;
+    q.translations = trList(q).filter(function (x) { return x.lang !== lang; }); if (q.translations.length === n) return false;
+    if ((+S.set.tr || 0) > q.translations.length) S.set.tr = 0;
+    touch(); save(); renderAll(); return true;
+  }
+  function trSheet(id) {
+    var q = byId(id); if (!q) return; var list = trList(q);
+    var h = '<h3>Translations</h3><div class="mut" dir="auto" style="margin-bottom:6px">' + esc(q.text.length > 90 ? q.text.slice(0, 87) + '...' : q.text) + '</div>';
+    list.forEach(function (t) { h += '<button class="srow" data-e="' + esc(t.lang) + '"><span class="grow"><b>' + esc(trName(t.lang)) + '</b><div class="mut" dir="auto">' + esc(t.text.length > 70 ? t.text.slice(0, 67) + '...' : t.text) + '</div></span>' + ic('edit') + '</button>'; });
+    if (!list.length) h += '<p class="mut">No translation yet.</p>';
+    h += '<button class="srow" id="trAdd">' + ic('plus') + ' Add a translation</button>';
+    sheet(h, function (sh) {
+      $$('[data-e]', sh).forEach(function (b) { b.onclick = function () { trForm(id, b.dataset.e); }; });
+      $('#trAdd').onclick = function () { trForm(id, ''); };
+    });
+  }
+  function trForm(id, lang) {
+    var q = byId(id); if (!q) return; var ex = lang ? trList(q).filter(function (x) { return x.lang === lang; })[0] : null;
+    var cur = { lang: ex ? ex.lang : (hasRtl(q.text) ? 'en' : 'he') }, known = ['he', 'en'];
+    function draw() {
+      var keep = ($('#trText') || {}).value;
+      var h = '<h3>' + (ex ? 'Edit translation' : 'Add a translation') + '</h3><div class="mut">Language</div><div class="chips" style="flex-wrap:wrap">' +
+        [['he', 'Hebrew'], ['en', 'English']].map(function (p) { return '<button class="chip" type="button" data-l="' + p[0] + '" aria-pressed="' + (cur.lang === p[0]) + '">' + p[1] + '</button>'; }).join('') +
+        '<input id="trOther" placeholder="Other: a code like fr" maxlength="8" style="width:160px" value="' + esc(known.indexOf(cur.lang) < 0 ? cur.lang : '') + '"></div>' +
+        '<div class="mut" style="margin-top:8px">Translation</div><textarea id="trText" dir="auto">' + esc(ex ? ex.text : '') + '</textarea>' +
+        '<div class="row" style="margin-top:10px"><button class="btn go grow" id="trSave" type="button">Save</button>' + (ex ? '<button class="btn danger" id="trDel" type="button">Remove</button>' : '') + '<button class="btn" id="trNo" type="button">Cancel</button></div>';
+      sheet(h, function (sh) {
+        if (keep != null) $('#trText').value = keep;
+        $$('[data-l]', sh).forEach(function (b) { b.onclick = function () { cur.lang = b.dataset.l; draw(); }; });
+        $('#trOther').oninput = function () { var v = this.value.trim().toLowerCase(); if (v) { cur.lang = v; $$('[data-l]', sh).forEach(function (b) { b.setAttribute('aria-pressed', 'false'); }); } };
+        $('#trSave').onclick = function () {
+          var old = ex && ex.lang; if (!trSave(id, cur.lang, $('#trText').value)) { toast('Write the translation and choose a language'); return; }
+          if (old && old !== cur.lang) trRemove(id, old); closeSheet(); toast('Translation saved');
+        };
+        if (ex) $('#trDel').onclick = function () { trRemove(id, ex.lang); closeSheet(); toast('Translation removed'); };
+        $('#trNo').onclick = function () { trSheet(id); };
+      });
+    }
+    draw();
+  }
+
+  // ---------- Find duplicates (SV-241) ----------
+  var DUPMODE = { exact: 1, close: 0.85, loose: 0.65 };
+  function pairKey(a, b) { return a < b ? a + '|' + b : b + '|' + a; }
+  function dupSig(q) { var w = norm(q.text).split(' ').filter(Boolean), u = {}, a = []; w.forEach(function (x) { if (!u[x]) { u[x] = 1; a.push(x); } }); return { id: q.id, n: norm(q.text), w: a, set: u }; }
+  function jaccard(a, b) { var i = 0; a.w.forEach(function (x) { if (b.set[x]) i++; }); var un = a.w.length + b.w.length - i; return un ? i / un : 0; }
+  // a scan job: work(n) compares n more quotes and returns true when finished; groups() lists the quotes that belong together.
+  // Exact copies are grouped first; close and loose then compare quotes that share a word and have a similar length.
+  function dupJob(mode) {
+    var thr = DUPMODE[mode] || DUPMODE.close, sigs = S.quotes.map(dupSig), skip = {}, parent = {};
+    (S.set.notDup || []).forEach(function (k) { skip[k] = 1; }); sigs.forEach(function (s) { parent[s.id] = s.id; });
+    function find(x) { while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x; }
+    function join(a, b) { if (skip[pairKey(a, b)]) return; var ra = find(a), rb = find(b); if (ra !== rb) parent[ra] = rb; }
+    var byNorm = {}; sigs.forEach(function (s) { if (s.n) (byNorm[s.n] = byNorm[s.n] || []).push(s.id); });
+    Object.keys(byNorm).forEach(function (k) { var g = byNorm[k]; for (var i = 1; i < g.length; i++) join(g[0], g[i]); });
+    var post = {}; sigs.forEach(function (s, i) { s.w.forEach(function (w) { if (w.length >= 3) (post[w] = post[w] || []).push(i); }); });
+    var cap = Math.max(40, sigs.length * 0.08), pos = 0, total = sigs.length;
+    function work(budget) {
+      var end = Math.min(total, pos + budget);
+      for (; pos < end; pos++) {
+        if (thr >= 1) continue;
+        var a = sigs[pos], seen = {};
+        a.w.forEach(function (w) {
+          var p = post[w]; if (!p || p.length > cap) return;
+          for (var k = 0; k < p.length; k++) {
+            var j = p[k]; if (j <= pos || seen[j]) continue; seen[j] = 1;
+            var b = sigs[j], lo = Math.min(a.w.length, b.w.length), hi = Math.max(a.w.length, b.w.length);
+            if (hi && lo / hi < thr) continue;
+            if (jaccard(a, b) >= thr) join(a.id, b.id);
+          }
+        });
+      }
+      return pos >= total;
+    }
+    function groups() {
+      var g = {}; sigs.forEach(function (s) { var r = find(s.id); (g[r] = g[r] || []).push(s.id); });
+      return Object.keys(g).map(function (k) { return g[k]; }).filter(function (x) { return x.length > 1; });
+    }
+    return { work: work, groups: groups, total: total, done: function () { return pos; } };
+  }
+  function findDupGroups(mode) { var j = dupJob(mode); j.work(1e9); return j.groups(); }
+  function listCount(id) { var n = 0; S.lists.forEach(function (l) { if (l.ids.indexOf(id) >= 0) n++; }); return n; }
+  function dupScore(q) { return (q.favorite ? 100 : 0) + listCount(q.id) * 10 + trList(q).length * 3 + (q.addedByMe ? 1 : 0) + Math.min(5, String(q.text).length / 100); }
+  function dupBest(ids) { var best = null, bs = -1; ids.forEach(function (id) { var q = byId(id); if (q && dupScore(q) > bs) { bs = dupScore(q); best = id; } }); return best; }
+  // merge: the kept quote gets favorite, topics, missing translations, source fields and list places of the others, which are then removed
+  function dupMerge(ids, keepId) {
+    var keep = byId(keepId); if (!keep) return false;
+    ids.forEach(function (id) {
+      if (id === keepId) return; var o = byId(id); if (!o) return;
+      if (o.favorite) keep.favorite = true;
+      keep.tags = (keep.tags || []).concat((o.tags || []).filter(function (t) { return (keep.tags || []).indexOf(t) < 0; }));
+      trList(o).forEach(function (t) { if (!trList(keep).some(function (x) { return x.lang === t.lang; })) keep.translations = trList(keep).concat([t]); });
+      ['sourceName', 'sourceUrl', 'contextNote'].forEach(function (f) { if (!keep[f] && o[f]) keep[f] = o[f]; });
+      S.lists.forEach(function (l) { var i = l.ids.indexOf(id); if (i >= 0) { l.ids.splice(i, 1); if (l.ids.indexOf(keepId) < 0) l.ids.push(keepId); } });
+      S.quotes = S.quotes.filter(function (q) { return q.id !== id; });
+    });
+    touch(ids.length); return true;
+  }
+  var DS = { mode: 'close', groups: [], i: 0, merged: 0, marked: 0, later: 0, keep: '', token: 0 };
+  function dupSheet() {
+    DS.token++;
+    var h = '<h3>Find duplicates</h3><div class="mut">Strictness</div><div class="chips">' + [['exact', 'Exact'], ['close', 'Close'], ['loose', 'Loose']].map(function (p) { return '<button class="chip" type="button" data-m="' + p[0] + '" aria-pressed="' + (DS.mode === p[0]) + '">' + p[1] + '</button>'; }).join('') + '</div>' +
+      '<p class="mut">Exact: the same words. Close: a few words or the punctuation differ. Loose: also finds quotes that are only similar, so check each one.</p>' +
+      '<div class="row"><button class="btn go grow" id="dsScan" type="button">Scan ' + S.quotes.length + ' quotes</button><button class="btn" id="dsClose" type="button">Close</button></div>';
+    sheet(h, function (sh) {
+      $$('[data-m]', sh).forEach(function (b) { b.onclick = function () { DS.mode = b.dataset.m; dupSheet(); }; });
+      $('#dsScan').onclick = dupScan; $('#dsClose').onclick = closeSheet;
+    });
+  }
+  function dupScan() {
+    var tok = ++DS.token, job = dupJob(DS.mode);
+    sheet('<h3>Scanning...</h3><div class="prog"><i id="dsBar"></i></div><div class="mut" id="dsPct" style="margin-top:6px">0%</div>');
+    (function step() {
+      if (tok !== DS.token || !$('#dsBar')) return;
+      var done = job.work(250), pct = job.total ? Math.round(job.done() / job.total * 100) : 100;
+      $('#dsBar').style.width = pct + '%'; $('#dsPct').textContent = pct + '%';
+      if (done) { DS.groups = job.groups(); DS.i = 0; DS.merged = 0; DS.marked = 0; DS.later = 0; dupGroup(); } else setTimeout(step, 0);
+    })();
+  }
+  function dupGroup() {
+    while (DS.i < DS.groups.length && DS.groups[DS.i].filter(byId).length < 2) DS.i++;
+    if (DS.i >= DS.groups.length) return dupDone();
+    var ids = DS.groups[DS.i].filter(byId); if (ids.indexOf(DS.keep) < 0) DS.keep = dupBest(ids);
+    var h = '<h3>Group ' + (DS.i + 1) + ' of ' + DS.groups.length + '</h3><div class="mut" style="margin-bottom:6px">Tap the quote you want to keep.</div>';
+    ids.forEach(function (id) {
+      var q = byId(id), n = listCount(id), bits = [q.attribution || 'Unknown'];
+      if (n) bits.push('in ' + n + ' list' + (n > 1 ? 's' : '')); if (q.favorite) bits.push('favorite'); if (trList(q).length) bits.push(trList(q).length + ' translation' + (trList(q).length > 1 ? 's' : ''));
+      h += '<button class="gcard" type="button" data-k="' + esc(id) + '" aria-pressed="' + (id === DS.keep) + '" style="width:100%;background:var(--card2)"><div style="font-weight:700" dir="auto">' + esc(q.text) + '</div><div class="mut">' + esc(bits.join(' · ')) + (id === DS.keep ? ' · KEEP' : '') + '</div></button>';
+    });
+    h += '<div class="mut">Merging keeps favorites, list places, topics and translations of all of them.</div><div class="row" style="margin-top:10px"><button class="btn go" id="dgMerge" type="button">Merge</button><button class="btn" id="dgNot" type="button">Not duplicates</button><button class="btn" id="dgLater" type="button">Later</button></div>';
+    sheet(h, function (sh) {
+      $$('[data-k]', sh).forEach(function (b) { b.onclick = function () { DS.keep = b.dataset.k; dupGroup(); }; });
+      $('#dgMerge').onclick = function () {
+        var keep = DS.keep, snap = JSON.stringify([S.quotes, S.lists, S.set.changes]);
+        dupMerge(ids, keep); save(); renderAll(); DS.merged++; DS.i++;
+        toast('Duplicates merged', function () { var r = JSON.parse(snap); S.quotes = r[0]; S.lists = r[1]; S.set.changes = r[2]; DS.merged = Math.max(0, DS.merged - 1); save(); renderAll(); });
+        dupGroup();
+      };
+      $('#dgNot').onclick = function () {
+        S.set.notDup = S.set.notDup || []; for (var a = 0; a < ids.length; a++) for (var b = a + 1; b < ids.length; b++) { var k = pairKey(ids[a], ids[b]); if (S.set.notDup.indexOf(k) < 0) S.set.notDup.push(k); }
+        save(); DS.marked++; DS.i++; dupGroup();
+      };
+      $('#dgLater').onclick = function () { DS.later++; DS.i++; dupGroup(); };
+    });
+  }
+  function dupDone() {
+    var left = DS.later;
+    sheet('<h3>Done</h3><div class="card"><b>' + DS.merged + ' merged, ' + DS.marked + ' marked "not duplicates", ' + left + ' left.</b><div class="mut" style="margin-top:6px">Your library now has ' + S.quotes.length + ' quotes.</div></div><div class="row" style="margin-top:10px"><button class="btn" id="ddAgain" type="button">Scan again</button><button class="btn go" id="ddOk" type="button">Close</button></div>', function () {
+      $('#ddOk').onclick = closeSheet; $('#ddAgain').onclick = dupSheet;
+    });
+  }
+  $('#dupBtn').onclick = dupSheet;
+
   // ---------- Import / Export ----------
   function cleanQuote(x) {
     var q = {}; Object.keys(x).forEach(function (k) { if (k !== 'art' && k !== 'images') q[k] = x[k]; });
@@ -797,36 +972,119 @@ body.disp #v-stage{cursor:pointer}
     words.forEach(function (w) { var t = line ? line + ' ' + w : w; if (measure(t) <= maxW || !line) line = t; else { lines.push(line); line = w; } });
     if (line) lines.push(line); return lines;
   }
-  function makeImage(q, cb) {
-    var c = document.createElement('canvas'), W = 1080, H = 1350; c.width = W; c.height = H;
-    var x = c.getContext && c.getContext('2d'); if (!x || !c.toBlob) { cb(null); return; }
-    var light = document.documentElement.dataset.theme === 'light' || (document.documentElement.dataset.theme !== 'dark' && window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches);
-    var bg = light ? '#f4f6fb' : '#0b0f19', fg = light ? '#0f172a' : '#e2e8f0', mu = light ? '#5b6678' : '#94a3b8', ac = light ? '#0d9488' : '#2dd4bf';
-    x.fillStyle = bg; x.fillRect(0, 0, W, H); x.fillStyle = ac; x.fillRect(90, 140, 120, 10);
-    var rtl = hasRtl(q.text), text = q.text, size = 84, lines, lh;
-    x.direction = rtl ? 'rtl' : 'ltr'; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
-    for (; size >= 34; size -= 4) { x.font = '800 ' + size + 'px system-ui, sans-serif'; lh = size * 1.3; lines = wrapLines(function (t) { return x.measureText(t).width; }, text, W - 200); if (lines.length * lh <= H - 520) break; }
-    var y = 300 + Math.max(0, (H - 520 - lines.length * lh) / 2); x.fillStyle = fg;
-    lines.forEach(function (ln) { y += lh; x.fillText(ln, W / 2, y); });
-    x.direction = hasRtl(q.attribution) ? 'rtl' : 'ltr'; x.font = '600 44px system-ui, sans-serif'; x.fillStyle = mu; x.fillText(q.attribution || 'Unknown', W / 2, y + 90);
-    x.direction = 'ltr'; x.font = '600 30px system-ui, sans-serif'; x.fillStyle = ac; x.fillText('Subtext Lite', W / 2, H - 90);
-    c.toBlob(function (b) { cb(b); }, 'image/png');
-  }
-  function shareImage(q) {
-    makeImage(q, function (b) {
-      if (!b) { toast('Pictures are not available here, sharing text'); return shareText(q); }
-      var f; try { f = new File([b], 'quote.png', { type: 'image/png' }); } catch (_) { download(b, 'quote.png'); return; }
-      if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], text: plain(q) }).catch(function () {}); else { download(b, 'quote.png'); toast('Picture saved'); }
-    });
-  }
   function shareText(q) { if (navigator.share) navigator.share({ text: plain(q) }).catch(function () {}); else copyText(q); }
   function copyText(q) { var t = plain(q); if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { toast('Copied'); }, function () { toast('Could not copy'); }); else toast('Copy is not available here'); }
   function shareSheet(q) {
     sheet('<h3>Share this quote</h3><button class="srow" data-a="img">' + ic('image') + ' As a picture</button><button class="srow" data-a="txt">' + ic('text') + ' As text</button><button class="srow" data-a="cp">' + ic('copy') + ' Copy text</button>', function (sh) {
-      $$('.srow', sh).forEach(function (b) { b.onclick = function () { var a = b.dataset.a; closeSheet(); if (a === 'img') shareImage(q); else if (a === 'txt') shareText(q); else copyText(q); }; });
+      $$('.srow', sh).forEach(function (b) { b.onclick = function () { var a = b.dataset.a; closeSheet(); if (a === 'img') pictureSheet(q); else if (a === 'txt') shareText(q); else copyText(q); }; });
     });
   }
 
+  // ---------- Share a picture in your own style (SV-239) ----------
+  var SHAPES = { sq: [1080, 1080, 'Square'], post: [1080, 1350, 'Post 4:5'], story: [1080, 1920, 'Story 9:16'] };
+  var SHSTYLES = [['stage', 'Match my Stage'], ['dark', 'Dark'], ['light', 'Light'], ['paper', 'Paper']];
+  var PAL = {
+    dark: { c0: '#f5f0e1', c1: '#2dd4bf', c2: '#818cf8', fg: '#f3f6fb', mu: '#b9c4d6', ac: '#2dd4bf', dot: 'rgba(255,255,255,.07)' },
+    light: { c0: '#2a2230', c1: '#0d9488', c2: '#5b4bb0', fg: '#2a2230', mu: '#5d5566', ac: '#0d9488', dot: 'rgba(0,0,0,.06)' }
+  };
+  var picImg = null, picImgFor = '';
+  function shOpts() {
+    var o = Object.assign({ style: 'stage', shape: 'sq', author: true, tag: true }, S.set.sh || {});
+    if (!SHAPES[o.shape]) o.shape = 'sq'; if (!SHSTYLES.some(function (p) { return p[0] === o.style; })) o.style = 'stage';
+    return o;
+  }
+  function themeLight() { var t = document.documentElement.dataset.theme; return t === 'light' || (t !== 'dark' && !!(window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches)); }
+  // what the picture is drawn on: tone (dark or light text set), colour stops, optional dot pattern or your picture
+  function shLook(o) {
+    if (o.style === 'dark') return { tone: 'dark', stops: ['#0b0f19'] };
+    if (o.style === 'light') return { tone: 'light', stops: ['#f4f6fb'] };
+    if (o.style === 'paper') return { tone: 'light', stops: ['#f5efe0'] };
+    var id = lastBg.id || 'default'; if (id === 'photo' && bgPic) return { tone: 'dark', photo: true, stops: ['#0b0f19'] };
+    var d = BGDEF[id] || {}; if (d.g) return { tone: d.d ? 'dark' : 'light', stops: String(d.g).match(/#[0-9a-fA-F]{6}/g) || ['#0b0f19'], pat: S.set.pat !== false };
+    return themeLight() ? { tone: 'light', stops: ['#f4f6fb'] } : { tone: 'dark', stops: ['#0b0f19'] };
+  }
+  function getPic(cb) {
+    if (picImg && picImgFor === bgPic) return cb(picImg);
+    var done = false, img = new Image(); function fin(v) { if (done) return; done = true; if (v) { picImg = v; picImgFor = bgPic; } cb(v); }
+    img.onload = function () { fin(img); }; img.onerror = function () { fin(null); }; setTimeout(function () { fin(null); }, 1500); img.src = bgPic;
+  }
+  function drawBackground(x, W, H, look, img) {
+    if (look.photo && img && x.drawImage) {
+      var k = Math.max(W / img.width, H / img.height), bl = [0, 6, 16][S.set.blur] || 0, a = Math.max(0, Math.min(80, +S.set.dim)); if (isNaN(a)) a = 45;
+      if (bl) {
+        var f = bl === 6 ? 6 : 14, sc = document.createElement('canvas'); sc.width = Math.max(8, Math.round(W / f)); sc.height = Math.max(8, Math.round(H / f)); var sx = sc.getContext && sc.getContext('2d');
+        if (sx && sx.drawImage) { var k2 = Math.max(sc.width / img.width, sc.height / img.height); sx.drawImage(img, (sc.width - img.width * k2) / 2, (sc.height - img.height * k2) / 2, img.width * k2, img.height * k2); x.drawImage(sc, 0, 0, W, H); }
+      } else x.drawImage(img, (W - img.width * k) / 2, (H - img.height * k) / 2, img.width * k, img.height * k);
+      x.fillStyle = 'rgba(0,0,0,' + (a / 100) + ')'; x.fillRect(0, 0, W, H); return;
+    }
+    var st = look.stops;
+    if (st.length > 1 && x.createLinearGradient) { var g = x.createLinearGradient(0, 0, W * 0.35, H); st.forEach(function (c, i) { g.addColorStop(i / (st.length - 1), c); }); x.fillStyle = g; } else x.fillStyle = st[0];
+    x.fillRect(0, 0, W, H);
+    if (look.pat) { x.fillStyle = PAL[look.tone].dot; for (var py = 18; py < H; py += 36) for (var px = 18; px < W; px += 36) x.fillRect(px, py, 4, 4); }
+  }
+  // the quote: like the Stage, words in cream then aurora gradient (or all aurora, or plain), laid out word by word so colours and Hebrew order are right
+  function drawQuote(x, q, o, look, W, H) {
+    var pal = PAL[look.tone], text = String(q.text), words = text.trim().split(/\s+/).filter(Boolean), n = words.length, rtl = hasRtl(text);
+    var mode = S.set.tcol === 'plain' ? 'plain' : (S.set.tcol === 'full' ? 'full' : 'aurora'), split = mode === 'full' ? 0 : Math.max(1, Math.min(5, Math.floor(n * 0.45)));
+    function isG(i) { return mode !== 'plain' && (mode === 'full' || (n > 1 && i >= split)); }
+    var maxW = W - 220, maxH = H - (o.author ? 520 : 380), size, lh, lines, sp;
+    for (size = (H > 1500 ? 120 : 96); size >= 34; size -= 4) {
+      lh = size * 1.3; var fR = '800 ' + size + 'px system-ui, sans-serif'; x.font = fR; sp = x.measureText(' ').width;
+      var ws = words.map(function (w, i) { x.font = (isG(i) ? 'italic ' : '') + fR; return { t: w, g: isG(i), w: x.measureText(w).width }; });
+      lines = []; var cur = [], cw = 0;
+      ws.forEach(function (wd) { var add = (cur.length ? sp : 0) + wd.w; if (cur.length && cw + add > maxW) { lines.push({ ws: cur, w: cw }); cur = [wd]; cw = wd.w; } else { cur.push(wd); cw += add; } });
+      if (cur.length) lines.push({ ws: cur, w: cw });
+      if (lines.length * lh <= maxH) break;
+    }
+    var y0 = (H - (lines.length * lh + (o.author ? 110 : 0))) / 2 + lh * 0.8;
+    x.direction = rtl ? 'rtl' : 'ltr'; x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+    lines.forEach(function (ln, li) {
+      var cx = rtl ? (W + ln.w) / 2 : (W - ln.w) / 2, y = y0 + li * lh;
+      ln.ws.forEach(function (wd) {
+        x.font = (wd.g ? 'italic ' : '') + '800 ' + size + 'px system-ui, sans-serif'; var px = rtl ? cx - wd.w : cx;
+        if (wd.g) { var g = x.createLinearGradient ? x.createLinearGradient(px, 0, px + wd.w, 0) : null; if (g) { g.addColorStop(0, pal.c0); g.addColorStop(0.5, pal.c1); g.addColorStop(1, pal.c2); x.fillStyle = g; } else x.fillStyle = pal.c1; }
+        else x.fillStyle = mode === 'plain' ? pal.fg : pal.c0;
+        x.fillText(wd.t, px, y); cx += rtl ? -(wd.w + sp) : (wd.w + sp);
+      });
+    });
+    x.textAlign = 'center';
+    if (o.author) { x.direction = hasRtl(q.attribution) ? 'rtl' : 'ltr'; x.font = '600 46px system-ui, sans-serif'; x.fillStyle = pal.mu; x.fillText(q.attribution || 'Unknown', W / 2, y0 + (lines.length - 1) * lh + 100); }
+    if (o.tag) { x.direction = 'ltr'; x.font = '600 30px system-ui, sans-serif'; x.fillStyle = pal.ac; x.fillText('Subtext Lite', W / 2, H - 70); }
+  }
+  // opts: style, shape, author, tag (default: saved choices); target: an existing canvas to draw on (preview, no file made)
+  function makeImage(q, cb, opts) {
+    var o = Object.assign(shOpts(), opts || {}), sz = SHAPES[o.shape] || SHAPES.sq, W = sz[0], H = sz[1], c = (opts && opts.target) || document.createElement('canvas'); c.width = W; c.height = H;
+    var x = c.getContext && c.getContext('2d'); if (!x || (!c.toBlob && !(opts && opts.target))) { cb(null, c); return; }
+    var look = shLook(o);
+    function paint(img) { drawBackground(x, W, H, look, img); drawQuote(x, q, o, look, W, H); if (opts && opts.target) cb(null, c); else c.toBlob(function (b) { cb(b, c); }, 'image/png'); }
+    if (look.photo) getPic(paint); else paint(null);
+  }
+  function sharePicture(q, saveOnly) {
+    makeImage(q, function (b) {
+      if (!b) { toast('Pictures are not available here, sharing text'); return shareText(q); }
+      if (saveOnly) { download(b, 'quote.png'); toast('Picture saved'); return; }
+      var f; try { f = new File([b], 'quote.png', { type: 'image/png' }); } catch (_) { download(b, 'quote.png'); return; }
+      if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], text: plain(q) }).catch(function () {}); else { download(b, 'quote.png'); toast('Picture saved'); }
+    });
+  }
+  function pictureSheet(q) {
+    function pills(k, items, cur) { return '<div class="chips" style="flex-wrap:wrap">' + items.map(function (it) { return '<button class="chip" type="button" data-k="' + k + '" data-v="' + it[0] + '" aria-pressed="' + (String(cur) === String(it[0])) + '">' + it[1] + '</button>'; }).join('') + '</div>'; }
+    function draw() {
+      var o = shOpts();
+      var h = '<h3>Share a picture</h3><canvas id="spCanvas" width="360" height="360"></canvas><div class="mut">Style</div>' + pills('style', SHSTYLES, o.style) +
+        '<div class="mut">Shape</div>' + pills('shape', Object.keys(SHAPES).map(function (k) { return [k, SHAPES[k][2]]; }), o.shape) +
+        '<div class="mut">Author</div>' + pills('author', [[1, 'Show'], [0, 'Hide']], o.author ? 1 : 0) + '<div class="mut">Name tag "Subtext Lite"</div>' + pills('tag', [[1, 'On'], [0, 'Off']], o.tag ? 1 : 0) +
+        '<div class="row" style="margin-top:12px"><button class="btn go grow" id="spShare" type="button">Share picture</button><button class="btn" id="spSave" type="button">Save to phone</button></div>';
+      sheet(h, function (sh) {
+        $$('.chip', sh).forEach(function (b) { b.onclick = function () {
+          var k = b.dataset.k, v = b.dataset.v; S.set.sh = Object.assign(shOpts(), {}); S.set.sh[k] = (k === 'author' || k === 'tag') ? v === '1' : v; save(); draw();
+        }; });
+        $('#spShare').onclick = function () { closeSheet(); sharePicture(q, false); }; $('#spSave').onclick = function () { closeSheet(); sharePicture(q, true); };
+        makeImage(q, function () {}, { target: $('#spCanvas') });
+      });
+    }
+    draw();
+  }
   // ---------- More ----------
   var deferred = null;
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; renderMore(); });
@@ -868,7 +1126,7 @@ body.disp #v-stage{cursor:pointer}
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) {}
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
 
-  window.Lite = { resetLook: resetLook, bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, makeImage: makeImage, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
+  window.Lite = { trSave: trSave, trRemove: trRemove, trIdx: trIdx, trSheet: trSheet, findDupGroups: findDupGroups, dupJob: dupJob, dupMerge: dupMerge, dupSheet: dupSheet, DS: DS, shOpts: shOpts, pictureSheet: pictureSheet, SHAPES: SHAPES, resetLook: resetLook, bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, makeImage: makeImage, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
 })();
 </script>
 </body>
