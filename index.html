@@ -14,9 +14,9 @@
 <meta name="apple-mobile-web-app-title" content="Subtext Lite">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
-:root{--bg:#0b0f19;--card:#111a2e;--card2:#16213a;--line:rgba(255,255,255,.14);--txt:#e2e8f0;--mut:#94a3b8;--acc:#2dd4bf;--accTxt:#04201c;--danger:#fb7185;color-scheme:dark}
-@media (prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#f4f6fb;--card:#ffffff;--card2:#eef2f9;--line:rgba(15,23,42,.16);--txt:#0f172a;--mut:#5b6678;--acc:#0d9488;--accTxt:#ffffff;--danger:#e11d48;color-scheme:light}}
-:root[data-theme=light]{--bg:#f4f6fb;--card:#ffffff;--card2:#eef2f9;--line:rgba(15,23,42,.16);--txt:#0f172a;--mut:#5b6678;--acc:#0d9488;--accTxt:#ffffff;--danger:#e11d48;color-scheme:light}
+:root{--bg:#0b0f19;--card:#111a2e;--card2:#16213a;--line:rgba(255,255,255,.14);--txt:#e2e8f0;--mut:#94a3b8;--acc:#2dd4bf;--accTxt:#04201c;--danger:#fb7185;--c0:#f5f0e1;--c1:#2dd4bf;--c2:#818cf8;color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#f4f6fb;--card:#ffffff;--card2:#eef2f9;--line:rgba(15,23,42,.16);--txt:#0f172a;--mut:#5b6678;--acc:#0d9488;--accTxt:#ffffff;--danger:#e11d48;--c0:#1a2236;--c1:#0d9488;--c2:#5b4bb0;color-scheme:light}}
+:root[data-theme=light]{--bg:#f4f6fb;--card:#ffffff;--card2:#eef2f9;--line:rgba(15,23,42,.16);--txt:#0f172a;--mut:#5b6678;--acc:#0d9488;--accTxt:#ffffff;--danger:#e11d48;--c0:#1a2236;--c1:#0d9488;--c2:#5b4bb0;color-scheme:light}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--txt);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
@@ -48,15 +48,24 @@ textarea{min-height:120px;resize:vertical}
 label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
 #tbar{height:3px;background:var(--line);margin:0 -16px;position:sticky;top:0;z-index:4;visibility:hidden}
 #tbar i{display:block;height:3px;width:0;background:var(--acc);transition:width .25s linear}
-#v-stage[data-bg=ocean]{background:#0c2a3d;--txt:#e6f6ff;--mut:#9fc4d9;--card2:rgba(255,255,255,.1);--line:rgba(255,255,255,.28);color:#e6f6ff}
-#v-stage[data-bg=forest]{background:#10261c;--txt:#e7f7ec;--mut:#9cc7aa;--card2:rgba(255,255,255,.1);--line:rgba(255,255,255,.28);color:#e7f7ec}
-#v-stage[data-bg=plum]{background:#2a1230;--txt:#f6e9fb;--mut:#c7a5d3;--card2:rgba(255,255,255,.1);--line:rgba(255,255,255,.28);color:#f6e9fb}
-#v-stage[data-bg=paper]{background:#f5efe0;--txt:#2b2418;--mut:#6b5f48;--card2:rgba(0,0,0,.06);--line:rgba(0,0,0,.22);--acc:#0d9488;color:#2b2418}
+#bgLayer{position:fixed;inset:0;z-index:-1;pointer-events:none;background-position:center;background-size:cover}
+#v-stage[data-tone=dark]{--txt:#f3f6fb;--mut:#b9c4d6;--card2:rgba(255,255,255,.12);--line:rgba(255,255,255,.3);--acc:#2dd4bf;--c0:#f5f0e1;--c1:#2dd4bf;--c2:#818cf8;color:var(--txt)}
+#v-stage[data-tone=light]{--txt:#2a2230;--mut:#5d5566;--card2:rgba(0,0,0,.07);--line:rgba(0,0,0,.22);--acc:#0d9488;--c0:#2a2230;--c1:#0d9488;--c2:#5b4bb0;color:var(--txt)}
+.wc{color:var(--c0)}
+.wa{background:linear-gradient(95deg,var(--c0) 0%,var(--c1) 50%,var(--c2) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-style:italic;padding:.04em .14em .24em .06em;margin:-.04em -.14em -.24em -.06em}
+#v-stage[data-shift="1"] .wa{animation:hue 24s linear infinite}
+#v-stage[data-shift="2"] .wa{animation:hue 10s linear infinite}
+@keyframes hue{to{filter:hue-rotate(360deg)}}
+.a-wave .w{display:inline-block;opacity:.15;transform:translateY(8px);transition:opacity .6s ease,transform .6s ease}.a-wave.in .w{opacity:1;transform:none}
+.swgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 4px}
+.chip.swb{height:46px;min-height:46px;border-radius:12px;padding:0;font-size:11px;border:2px solid var(--line);display:flex;align-items:flex-end;justify-content:center;overflow:hidden;background-size:cover}
+.chip.swb[aria-pressed=true]{outline:3px solid var(--acc);outline-offset:1px}
+.chip.swb span{background:rgba(0,0,0,.45);color:#fff;width:100%;font-size:10px;padding:1px 0}
 .a-fade{transition:opacity .7s ease}
 .a-words .w{opacity:0;transition:opacity .5s ease}.a-words.in .w{opacity:1}
 .a-spot{opacity:0}.a-spot.in{animation:spot 1s ease-out forwards}
 @keyframes spot{from{opacity:0;filter:blur(10px);transform:scale(.95)}to{opacity:1;filter:blur(0);transform:scale(1)}}
-@media (prefers-reduced-motion:reduce){.a-fade,.a-words .w{transition:none}.a-spot.in{animation:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.a-fade,.a-words .w,.a-wave .w{transition:none}.a-spot.in{animation:none;opacity:1}.wa{animation:none!important}}
 body.disp #tabs,body.disp #v-stage .top,body.disp #srcRow,body.disp #stageActions,body.disp #banner,body.disp .hint,body.disp #tbar{display:none}
 body.disp #v-stage{cursor:pointer}
 /* stage */
@@ -101,6 +110,7 @@ body.disp #v-stage{cursor:pointer}
 <body>
 <div id="app">
   <section id="v-stage" class="view">
+    <div id="bgLayer"></div>
     <div id="tbar"><i></i></div>
     <div class="top" style="padding-left:0;padding-right:0"><span class="dot"></span><h1>Subtext Lite</h1></div>
     <div id="banner"></div>
@@ -146,14 +156,16 @@ body.disp #v-stage{cursor:pointer}
     <button type="button" data-v="more"><span data-ic="menu"></span>More</button>
   </nav>
 </div>
+<input id="bgFile" type="file" accept="image/*" style="display:none">
 <div id="sheetBg"><div id="sheet" role="dialog" aria-modal="true"></div></div>
 <div id="toast" role="status"></div>
 
 <script>
 (function () {
   'use strict';
-  var VERSION = '0.2.0';
-  var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1' };
+  var VERSION = '0.3.0';
+  var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1' };
+  var bgPic = '';
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -207,7 +219,7 @@ body.disp #v-stage{cursor:pointer}
   ];
   var HILLEL = { text: 'אם אין אני לי, מי לי? וכשאני לעצמי, מה אני? ואם לא עכשיו, אימתי?', attribution: 'Hillel the Elder', tags: ['wisdom', 'action'], originLang: 'he', translations: [{ lang: 'en', text: 'If I am not for myself, who will be for me? And if I am only for myself, what am I? And if not now, when?', source: 'manual' }] };
 
-  var S = { quotes: [], lists: [], set: { theme: 'auto', tr: false, changes: 0, lastExport: 0, snooze: 0, src: { t: 'all', id: '' }, timer: 0, timerLast: 10, anim: 'fade', speak: false, awake: true, size: 1, bg: 'default' } };
+  var S = { quotes: [], lists: [], set: { theme: 'auto', tr: false, changes: 0, lastExport: 0, snooze: 0, src: { t: 'all', id: '' }, timer: 0, timerLast: 10, anim: 'fade', speak: false, awake: true, size: 1, bg: 'default', tcol: 'aurora', shift: 0, pat: true, dim: 45, blur: 0 } };
   function mkSeed() {
     var a = SEED.map(function (r, i) { return { id: 'lite-seed-' + (i + 1), text: r[0], attribution: r[1], tags: r[2].split(','), favorite: false, origin: 'seed', originLang: 'en', translations: [], added: 0 }; });
     var h = Object.assign({ id: 'lite-seed-he', favorite: false, origin: 'seed', added: 0 }, HILLEL);
@@ -217,7 +229,7 @@ body.disp #v-stage{cursor:pointer}
     var q = sget(K.q, null);
     S.quotes = Array.isArray(q) ? q : mkSeed();
     var l = sget(K.l, []); S.lists = Array.isArray(l) ? l : [];
-    var s = sget(K.s, {}); S.set = Object.assign(S.set, s || {});
+    var s = sget(K.s, {}); S.set = Object.assign(S.set, s || {}); bgPic = sget(K.bg, ''); if (typeof bgPic !== 'string') bgPic = '';
     if (!S.set.src || typeof S.set.src !== 'object') S.set.src = { t: 'all', id: '' };
     if (q == null) save();
   }
@@ -265,7 +277,20 @@ body.disp #v-stage{cursor:pointer}
 
   // ---------- Stage ----------
   var stageId = null, hist = [], shownKey = '', animT = [], tm = { left: 0, paused: false, iv: 0 }, wl = null, wlBusy = false;
-  var SIZES = [0.85, 1, 1.2, 1.45], BGS = ['default', 'ocean', 'forest', 'plum', 'paper'], ANIMS = ['none', 'fade', 'words', 'type', 'spot'], TIMERS = [0, 5, 10, 20, 60];
+  var SIZES = [0.85, 1, 1.2, 1.45], ANIMS = ['none', 'fade', 'words', 'type', 'spot', 'wave'], TIMERS = [0, 5, 10, 20, 60];
+  // stage backgrounds: d = 1 dark, 0 light (text colours follow it); no d = follow the phone theme
+  var BGDEF = {
+    'default': { n: 'Default' },
+    ocean: { n: 'Ocean', d: 1, g: '#0c2a3d' }, forest: { n: 'Forest', d: 1, g: '#10261c' }, plum: { n: 'Plum', d: 1, g: '#2a1230' }, paper: { n: 'Paper', d: 0, g: '#f5efe0' },
+    dusk: { n: 'Dusk', d: 1, g: 'linear-gradient(160deg,#1b2a4a,#3a2c5c 55%,#5a3a62)' }, seaglass: { n: 'Sea glass', d: 1, g: 'linear-gradient(160deg,#0f3d3e,#1f6f6b 60%,#4aa89a)' },
+    roseclay: { n: 'Rose clay', d: 1, g: 'linear-gradient(160deg,#3b1f2b,#7a3b4e 55%,#c0775f)' }, slate: { n: 'Slate blue', d: 1, g: 'linear-gradient(160deg,#16222f,#2b4258 60%,#5b7fa0)' },
+    nightforest: { n: 'Night forest', d: 1, g: 'linear-gradient(160deg,#0d1f17,#173a2b 60%,#2f6b50)' }, ink: { n: 'Ink', d: 1, g: 'linear-gradient(160deg,#0a0c14,#151a2c 60%,#26304d)' },
+    peach: { n: 'Peach', d: 0, g: 'linear-gradient(160deg,#f6e7d4,#efc9b0 60%,#d9a8b8)' }, mint: { n: 'Mint', d: 0, g: 'linear-gradient(160deg,#e6f1ee,#bfe0d6 60%,#9ccbd1)' },
+    lavender: { n: 'Lavender mist', d: 0, g: 'linear-gradient(160deg,#ece6f7,#d3c7ee 60%,#b8c6ee)' }, cloud: { n: 'Cloud', d: 0, g: 'linear-gradient(160deg,#eef0f3,#d9dde4)' },
+    sand: { n: 'Sand', d: 0, g: 'linear-gradient(160deg,#f3ead8,#e6d3b0 60%,#d8bf94)' }, sky: { n: 'Sky', d: 0, g: 'linear-gradient(160deg,#e4f0fb,#bfdcf3 60%,#9cc3ea)' }
+  };
+  var BGORDER = ['default', 'dusk', 'seaglass', 'roseclay', 'slate', 'nightforest', 'ink', 'ocean', 'forest', 'plum', 'peach', 'mint', 'lavender', 'cloud', 'sand', 'sky', 'paper'];
+  var lastBg = {};
   function pool() {
     var s = S.set.src, a = S.quotes;
     if (s.t === 'fav') a = a.filter(function (q) { return q.favorite; });
@@ -290,30 +315,82 @@ body.disp #v-stage{cursor:pointer}
   function showOnStage(id) { if (stageId) hist.push(stageId); stageId = id; show('stage'); }
   function sizeCls(t) { var n = String(t || '').length; return n < 60 ? 's1' : n < 130 ? 's2' : n < 260 ? 's3' : 's4'; }
   function shownText(q) { if (S.set.tr && q.translations && q.translations.length) return q.translations[0].text; return q.text; }
-  // animation of the quote text (none, fade, words, type, spot); phones set to "reduce motion" always get none
-  function effAnim() {
-    var m = S.set.anim; if (ANIMS.indexOf(m) < 0) m = 'fade';
-    try { if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return 'none'; } catch (_) {}
-    return m;
-  }
+  // animation of the quote text (none, fade, words, type, spot, wave); phones set to "reduce motion" always get none
+  function reduced() { try { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (_) { return false; } }
+  function effAnim() { var m = S.set.anim; if (ANIMS.indexOf(m) < 0) m = 'fade'; return reduced() ? 'none' : m; }
+  function effShift() { var v = +S.set.shift || 0; if (v < 0 || v > 2) v = 0; return (reduced() || S.set.tcol === 'plain') ? 0 : v; }
   function clearAnim() { animT.forEach(function (t) { clearTimeout(t); clearInterval(t); }); animT = []; }
+  // the quote as word spans: like the full app, the first 45% of the words are cream and the rest use the aurora gradient
+  function paintWords(el, text) {
+    el.textContent = '';
+    var ws = String(text).trim().split(/\s+/).filter(Boolean), aur = S.set.tcol !== 'plain', split = Math.max(1, Math.floor(ws.length * 0.45)), sh = effShift();
+    ws.forEach(function (w, i) {
+      var sp = document.createElement('span'), grad = aur && ws.length > 1 && i >= split;
+      sp.className = 'w ' + (aur ? (grad ? 'wa' : 'wc') : 'wp'); sp.textContent = w;
+      if (sh && grad) sp.style.animationDelay = (-(i * 0.9)) + 's';
+      el.appendChild(sp); if (i < ws.length - 1) el.appendChild(document.createTextNode(' '));
+    });
+    return el.querySelectorAll('.w');
+  }
   function setQuoteText(el, text, mode) {
-    clearAnim(); el.classList.remove('in', 'a-fade', 'a-words', 'a-type', 'a-spot'); el.style.opacity = ''; el.textContent = text; el.setAttribute('aria-label', text);
+    clearAnim(); el.classList.remove('in', 'a-fade', 'a-words', 'a-type', 'a-spot', 'a-wave'); el.style.opacity = ''; el.setAttribute('aria-label', text);
+    var spans = paintWords(el, text);
     if (!mode || mode === 'none') return;
     el.classList.add('a-' + mode);
     if (mode === 'fade') { el.style.opacity = '0'; void el.offsetWidth; el.style.opacity = '1'; }
     else if (mode === 'spot') { void el.offsetWidth; el.classList.add('in'); }
-    else if (mode === 'words') {
-      el.textContent = ''; var ws = text.split(/\s+/);
-      ws.forEach(function (w, i) { var s = document.createElement('span'); s.className = 'w'; s.textContent = w; s.style.transitionDelay = (i * 0.09) + 's'; el.appendChild(s); if (i < ws.length - 1) el.appendChild(document.createTextNode(' ')); });
+    else if (mode === 'words' || mode === 'wave') {
+      for (var i = 0; i < spans.length; i++) spans[i].style.transitionDelay = (i * (mode === 'wave' ? 0.14 : 0.09)) + 's';
       void el.offsetWidth; el.classList.add('in');
     } else if (mode === 'type') {
-      var i = 0, n = text.length, step = Math.max(1, Math.ceil(n / 90)); el.textContent = '';
-      var iv = setInterval(function () { i += step; if (i >= n) { el.textContent = text; clearInterval(iv); } else el.textContent = text.slice(0, i); }, 30); animT.push(iv);
+      var full = [].map.call(spans, function (x) { return x.textContent; }), total = full.join(' ').length, c = 0, step = Math.max(1, Math.ceil(total / 90));
+      for (var k = 0; k < spans.length; k++) spans[k].textContent = '';
+      var iv = setInterval(function () {
+        c += step; var left = c;
+        for (var j = 0; j < spans.length; j++) { var take = Math.max(0, Math.min(full[j].length, left)); spans[j].textContent = full[j].slice(0, take); left -= full[j].length + 1; }
+        if (c >= total) { for (var q = 0; q < spans.length; q++) spans[q].textContent = full[q]; clearInterval(iv); }
+      }, 30); animT.push(iv);
     }
   }
+  // ---- backgrounds, own picture, text colours, colour shift ----
+  function fitImage(w, h, max) { var k = Math.min(1, max / Math.max(w, h)); return { w: Math.max(1, Math.round(w * k)), h: Math.max(1, Math.round(h * k)) }; }
+  function setPicture(url) {
+    try { localStorage.setItem(K.bg, JSON.stringify(url)); } catch (_) { toast('Could not save the picture (phone storage is full)'); return false; }
+    bgPic = url; S.set.bg = 'photo'; save(); applyLook(); return true;
+  }
+  function removePicture() { bgPic = ''; try { localStorage.removeItem(K.bg); } catch (_) {} if (S.set.bg === 'photo') S.set.bg = 'default'; save(); applyLook(); }
+  function loadPictureFile(f) {
+    if (!f) return; var rd = new FileReader();
+    rd.onerror = function () { toast('Could not read that picture'); };
+    rd.onload = function () {
+      var img = new Image(); img.onerror = function () { toast('That file is not a picture'); };
+      img.onload = function () {
+        try {
+          var d = fitImage(img.naturalWidth || img.width, img.naturalHeight || img.height, 1280), c = document.createElement('canvas'); c.width = d.w; c.height = d.h;
+          c.getContext('2d').drawImage(img, 0, 0, d.w, d.h); if (setPicture(c.toDataURL('image/jpeg', 0.8))) toast('Picture set as the Stage background');
+        } catch (_) { toast('Pictures are not supported here'); }
+      };
+      img.src = rd.result;
+    };
+    rd.readAsDataURL(f);
+  }
   function applyLook() {
-    var st = $('#v-stage'); st.style.setProperty('--qs', SIZES[S.set.size] || 1); st.setAttribute('data-bg', BGS.indexOf(S.set.bg) >= 0 ? S.set.bg : 'default');
+    var st = $('#v-stage'), layer = $('#bgLayer'), id = S.set.bg;
+    if (id === 'photo' ? !bgPic : !BGDEF[id]) id = 'default';
+    var def = BGDEF[id] || {}, dark = id === 'photo' ? 1 : def.d;
+    st.style.setProperty('--qs', SIZES[S.set.size] || 1); st.setAttribute('data-bg', id); st.setAttribute('data-shift', String(effShift()));
+    if (dark === undefined) st.removeAttribute('data-tone'); else st.setAttribute('data-tone', dark ? 'dark' : 'light');
+    var img = [], size = [], filter = 'none', inset = '0';
+    if (id === 'photo') {
+      var a = Math.max(0, Math.min(80, +S.set.dim)); if (isNaN(a)) a = 45; a = a / 100; var bl = [0, 6, 16][S.set.blur] || 0;
+      img = ['linear-gradient(rgba(0,0,0,' + a + '),rgba(0,0,0,' + a + '))', 'url(' + bgPic + ')']; size = ['cover', 'cover']; if (bl) { filter = 'blur(' + bl + 'px)'; inset = '-24px'; }
+    } else if (def.g) {
+      var g = def.g.charAt(0) === '#' ? 'linear-gradient(0deg,' + def.g + ',' + def.g + ')' : def.g;
+      if (S.set.pat !== false) { var dot = dark ? 'rgba(255,255,255,.07)' : 'rgba(0,0,0,.06)'; img.push('radial-gradient(' + dot + ' 1.2px,transparent 1.4px)'); size.push('18px 18px'); }
+      img.push(g); size.push('auto');
+    }
+    lastBg = { id: id, tone: dark === undefined ? 'theme' : (dark ? 'dark' : 'light'), image: img.join(','), size: size.join(','), filter: filter, picture: !!bgPic };
+    layer.style.backgroundImage = img.length ? img.join(',') : 'none'; layer.style.backgroundSize = size.join(',') || 'auto'; layer.style.filter = filter; layer.style.inset = inset;
   }
   function renderStage() {
     var q = stageId ? byId(stageId) : null;
@@ -403,29 +480,48 @@ body.disp #v-stage{cursor:pointer}
     if (!rows.length) h += '<p class="mut">Nothing here yet.</p>';
     sheet(h, function (sh) { $$('.srow', sh).forEach(function (b) { b.onclick = function () { setSrc({ t: kind, id: b.dataset.v }); closeSheet(); }; }); });
   }
-  // ---- play settings sheet: timer, animation, read aloud, awake, text size, background ----
+  // ---- play settings sheet: timer, animation, colours, read aloud, awake, text size, background ----
   function playSheet() {
     function pills(k, items, cur) { return '<div class="chips" style="flex-wrap:wrap">' + items.map(function (it) { return '<button class="chip" type="button" data-k="' + k + '" data-v="' + it[0] + '" aria-pressed="' + (String(cur) === String(it[0])) + '">' + it[1] + '</button>'; }).join('') + '</div>'; }
+    function swatches(cur) {
+      var h = '<div class="swgrid">' + BGORDER.map(function (id) {
+        var d = BGDEF[id], st = id === 'default' ? 'background:var(--card2)' : 'background:' + (d.g.charAt(0) === '#' ? d.g : d.g);
+        return '<button class="chip swb" type="button" data-k="bg" data-v="' + id + '" aria-label="' + esc(d.n) + '" aria-pressed="' + (cur === id) + '" style="' + st + '"><span>' + esc(d.n) + '</span></button>';
+      }).join('');
+      h += '<button class="chip swb" type="button" data-k="bg" data-v="photo" aria-label="My picture" aria-pressed="' + (cur === 'photo') + '" style="' + (bgPic ? 'background-image:url(' + bgPic + ')' : 'background:var(--card2)') + '"><span>My picture</span></button></div>';
+      return h;
+    }
     function draw() {
       var s = S.set, h = '<h3>Auto-play and look</h3><div class="mut">Change quote every</div>' + pills('timer', [[0, 'Off'], [5, '5 s'], [10, '10 s'], [20, '20 s'], [60, '1 min']], s.timer) +
-        '<div class="mut">Animation</div>' + pills('anim', [['none', 'None'], ['fade', 'Fade'], ['words', 'Word by word'], ['type', 'Typewriter'], ['spot', 'Spotlight']], s.anim) +
+        '<div class="mut">Animation</div>' + pills('anim', [['none', 'None'], ['fade', 'Fade'], ['words', 'Word by word'], ['type', 'Typewriter'], ['spot', 'Spotlight'], ['wave', 'Aurora wave']], s.anim) +
+        '<div class="mut">Text colours</div>' + pills('tcol', [['aurora', 'Aurora (like the full app)'], ['plain', 'Plain']], s.tcol === 'plain' ? 'plain' : 'aurora') +
+        '<div class="mut">Colour shift (Aurora text only, uses a little more battery)</div>' + pills('shift', [[0, 'Off'], [1, 'Slow'], [2, 'Medium']], s.shift) +
         '<div class="mut">Read each new quote aloud</div>' + pills('speak', [[1, 'On'], [0, 'Off']], s.speak ? 1 : 0) +
         '<div class="mut">Keep the screen awake while auto-play runs</div>' + pills('awake', [[1, 'On'], [0, 'Off']], s.awake !== false ? 1 : 0) +
         '<div class="mut">Text size</div>' + pills('size', [[0, 'Small'], [1, 'Normal'], [2, 'Large'], [3, 'Huge']], s.size) +
-        '<div class="mut">Stage background</div>' + pills('bg', [['default', 'Default'], ['ocean', 'Ocean'], ['forest', 'Forest'], ['plum', 'Plum'], ['paper', 'Paper']], s.bg) +
-        '<div style="margin-top:10px"><button class="btn go" id="psDone" type="button">Done</button></div>';
+        '<div class="mut">Stage background</div>' + swatches(s.bg) +
+        '<div class="mut">Faint dot pattern on the colours</div>' + pills('pat', [[1, 'On'], [0, 'Off']], s.pat !== false ? 1 : 0) +
+        '<div class="mut">Your picture (stays on this phone, not in the export file)</div><div class="row"><button class="btn sm" id="bgPick" type="button">Choose from my phone...</button>' + (bgPic ? '<button class="btn sm danger" id="bgRem" type="button">Remove</button>' : '') + '</div>' +
+        (bgPic ? '<div class="mut" style="margin-top:8px">Dim the picture so the words stay readable</div><input id="dimR" type="range" min="0" max="80" step="5" value="' + (isNaN(+s.dim) ? 45 : +s.dim) + '"><div class="mut">Blur</div>' + pills('blur', [[0, 'None'], [1, 'Soft'], [2, 'Strong']], s.blur) : '') +
+        '<div style="margin-top:12px"><button class="btn go" id="psDone" type="button">Done</button></div>';
       sheet(h, function (sh) {
         $$('.chip', sh).forEach(function (b) { b.onclick = function () {
           var k = b.dataset.k, v = b.dataset.v;
           if (k === 'timer') setTimer(v); else if (k === 'anim') { S.set.anim = v; shownKey = ''; } else if (k === 'speak') S.set.speak = v === '1'; else if (k === 'awake') { S.set.awake = v === '1'; wakeSync(); }
-          else if (k === 'size') S.set.size = +v; else if (k === 'bg') S.set.bg = v;
-          save(); applyLook(); if (k === 'anim') renderStage(); draw();
+          else if (k === 'size') S.set.size = +v; else if (k === 'tcol') { S.set.tcol = v; shownKey = ''; } else if (k === 'shift') { S.set.shift = +v; shownKey = ''; }
+          else if (k === 'pat') S.set.pat = v === '1'; else if (k === 'blur') S.set.blur = +v;
+          else if (k === 'bg') { if (v === 'photo' && !bgPic) { $('#bgFile').click(); return; } S.set.bg = v; }
+          save(); applyLook(); if (k === 'anim' || k === 'tcol' || k === 'shift') renderStage(); draw();
         }; });
+        var pk = $('#bgPick'); if (pk) pk.onclick = function () { $('#bgFile').click(); };
+        var rm = $('#bgRem'); if (rm) rm.onclick = function () { removePicture(); draw(); };
+        var dr = $('#dimR'); if (dr) { dr.oninput = function () { S.set.dim = +dr.value; applyLook(); }; dr.onchange = save; }
         $('#psDone').onclick = closeSheet;
       });
     }
     draw();
   }
+  $('#bgFile').addEventListener('change', function (e) { var f = e.target.files && e.target.files[0]; e.target.value = ''; loadPictureFile(f); if (f) setTimeout(function () { if ($('#sheetBg').classList.contains('on') && $('#psDone')) playSheet(); }, 600); });
   $('#setBtn').onclick = playSheet; $('#dispBtn').onclick = function (e) { e.stopPropagation(); setDisp(true); };
 
   // swipe
@@ -749,14 +845,14 @@ body.disp #v-stage{cursor:pointer}
   $$('#tabs button').forEach(function (b) { b.onclick = function () { if (b.dataset.v !== 'add' && E.id) clearForm(); show(b.dataset.v); }; });
   $('#srcBtn').onclick = srcSheet;
   $('#sheetBg').addEventListener('click', function (e) { if (e.target.id === 'sheetBg') closeSheet(); });
-  load(); applyTheme(); applyLook(); show('stage');
+  load(); tm.left = (S.set.timer || 0) * 1000; applyTheme(); applyLook(); show('stage');
   document.addEventListener('visibilitychange', timerSync);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.body.classList.contains('disp')) setDisp(false); });
   $('#pasteBtn').onclick = pasteSheet;
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) {}
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
 
-  window.Lite = { setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, makeImage: makeImage, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
+  window.Lite = { bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, makeImage: makeImage, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
 })();
 </script>
 </body>
