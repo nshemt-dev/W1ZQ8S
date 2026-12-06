@@ -147,6 +147,7 @@ body.disp #v-stage{cursor:pointer}
     <div class="top" style="padding-left:0;padding-right:0"><span class="dot"></span><h1>More</h1></div>
     <div class="mrow"><b>Import quotes</b><div class="mut">From a Subtext JSON file. It merges: nothing you have is overwritten.</div><div style="margin-top:8px"><label class="btn" for="impFile" style="margin:0;color:var(--txt)">Choose a file</label><input id="impFile" type="file" accept=".json,application/json,text/plain" style="display:none"></div></div>
     <div class="mrow"><b>Export / backup</b><div class="mut" id="bkStatus"></div><div class="row" style="margin-top:8px"><button id="exDl" class="btn go" type="button">Download file</button><button id="exSh" class="btn" type="button">Share file</button></div></div>
+    <div class="mrow"><b>Sync with the PC app</b><div class="mut" id="syTxt"></div><div class="mut">Moves quotes, lists, favorites and translations both ways. Nothing is deleted or overwritten silently, and you see a preview first.</div><div class="row" style="margin-top:8px"><button id="sySave" class="btn go" type="button">Save sync file</button><label class="btn" for="syFile" style="margin:0;color:var(--txt)">Open sync file</label><input id="syFile" type="file" accept=".json,application/json,text/plain" style="display:none"></div><div id="syFolderRow" class="row" style="margin-top:8px"><button id="syPick" class="btn" type="button">Choose folder</button><button id="syNow" class="btn" type="button">Sync now</button><button id="syAutoB" class="chip" type="button" aria-pressed="false">Auto-save after changes</button><button id="syOpenB" class="chip" type="button" aria-pressed="false">Check on open</button></div></div>
     <div class="mrow"><b>Theme</b><div class="seg" style="margin-top:8px" id="themeSeg"><button type="button" data-th="auto">Auto</button><button type="button" data-th="dark">Dark</button><button type="button" data-th="light">Light</button></div></div>
     <div class="mrow"><b>Find duplicates</b><div class="mut">Finds copies and near-copies of a quote. You review each group and choose which to keep.</div><div style="margin-top:8px"><button id="dupBtn" class="btn" type="button">Find duplicates...</button></div></div>
     <div class="mrow"><b>Stage look</b><div class="mut">Auto-play, animation, colours, background and picture. Reset gives the plain original Stage. Your quotes are not touched, and you can undo.</div><div style="margin-top:8px"><button id="rstBtn" class="btn" type="button">Reset to the plain original look</button></div></div>
@@ -169,7 +170,7 @@ body.disp #v-stage{cursor:pointer}
 <script>
 (function () {
   'use strict';
-  var VERSION = '0.4.1';
+  var VERSION = '0.5.0';
   var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1' };
   var bgPic = '';
   function $(s, r) { return (r || document).querySelector(s); }
@@ -239,7 +240,7 @@ body.disp #v-stage{cursor:pointer}
     if (!S.set.src || typeof S.set.src !== 'object') S.set.src = { t: 'all', id: '' };
     if (q == null) save();
   }
-  function save() { sset(K.q, S.quotes); sset(K.l, S.lists); sset(K.s, S.set); }
+  function save() { try { syncStamp(); } catch (_) {} sset(K.q, S.quotes); sset(K.l, S.lists); sset(K.s, S.set); try { syncAuto(); } catch (_) {} }
   function touch(n) { S.set.changes = (S.set.changes || 0) + (n || 1); }
 
   // ---------- toast, sheet, undo ----------
@@ -905,6 +906,179 @@ body.disp #v-stage{cursor:pointer}
   }
   $('#dupBtn').onclick = dupSheet;
 
+// SYNC-CORE-BEGIN (identical in the full app 22d-sync.js and Lite 35-sync.js; edit both, a test compares them)
+function makeSyncCore(E) {
+  function ts(q) { return +q.updatedAt || +q.added || (q.addedAt ? Date.parse(q.addedAt) : 0) || 0; }
+  function sorted(a) { return (a || []).slice().sort(); }
+  function differ(l, r) {
+    return E.norm(l.text) !== E.norm(r.text) || String(l.attribution || '') !== String(r.attribution || r.author || '') || JSON.stringify(sorted(l.tags)) !== JSON.stringify(sorted(r.tags));
+  }
+  function trOf(q) { return Array.isArray(q.translations) ? q.translations : []; }
+  // dry run: what would merging this file change? Nothing is touched here.
+  function plan(data) {
+    var arr = Array.isArray(data) ? data : (data && Array.isArray(data.quotes) ? data.quotes : null);
+    if (!arr) return null;
+    var items = E.items(), byId = {}, byN = {}, inc = {}, incN = {};
+    items.forEach(function (q) { byId[q.id] = q; byN[E.norm(q.text)] = q; });
+    var p = { add: [], tr: [], fav: [], conf: [], same: 0, bad: 0, newLists: [], places: 0, data: data };
+    arr.forEach(function (r) {
+      if (!r || typeof r.text !== 'string' || !r.text.trim()) { p.bad++; return; }
+      var nt = E.norm(r.text), l = byId[r.id] || byN[nt];
+      if (!l) { if (inc[r.id] || incN[nt]) { p.same++; return; } inc[r.id] = 1; incN[nt] = 1; p.add.push(r); return; }
+      var ch = false;
+      if (r.favorite && !l.favorite) { p.fav.push(l.id); ch = true; }
+      var miss = trOf(r).filter(function (t) { return t && t.lang && t.text && t.lang !== l.originLang && !trOf(l).some(function (x) { return x.lang === t.lang; }); });
+      if (miss.length) { p.tr.push({ id: l.id, list: miss }); ch = true; }
+      if (differ(l, r)) { var theirs = ts(r) > ts(l); p.conf.push({ id: l.id, win: theirs ? 'theirs' : 'yours', remote: r }); if (theirs) ch = true; }
+      if (!ch) p.same++;
+    });
+    var have = {}; E.listState().forEach(function (x) { have[String(x.name).toLowerCase()] = x; });
+    ((data && data.lists) || []).forEach(function (d) {
+      if (!d || !String(d.name || '').trim()) return;
+      var cur = have[String(d.name).toLowerCase()]; if (!cur) p.newLists.push(d.name);
+      (d.quotes || []).forEach(function (r) {
+        var m = byId[r && r.id] || byN[E.norm((r && r.text) || '')] || (r && inc[r.id] ? { id: r.id } : null);
+        if (m && !(cur && cur.ids.indexOf(m.id) >= 0)) p.places++;
+      });
+    });
+    p.total = p.add.length + p.fav.length + p.tr.length + p.conf.filter(function (c) { return c.win === 'theirs'; }).length + p.newLists.length + p.places;
+    return p;
+  }
+  function apply(p) {
+    var byId = {}; E.items().forEach(function (q) { byId[q.id] = q; });
+    E.addItems(p.add);
+    p.fav.forEach(function (id) { if (byId[id]) byId[id].favorite = true; });
+    p.tr.forEach(function (x) { var q = byId[x.id]; if (q) E.setTr(q, trOf(q).concat(x.list.map(function (t) { return { lang: String(t.lang), text: String(t.text), source: t.source || 'synced' }; }))); });
+    p.conf.forEach(function (c) {
+      if (c.win !== 'theirs') return; var q = byId[c.id], r = c.remote; if (!q) return;
+      q.text = String(r.text).trim(); q.attribution = String(r.attribution || r.author || q.attribution || 'Unknown');
+      q.tags = Array.isArray(r.tags) ? r.tags.map(function (t) { return String(t).toLowerCase().replace(/^#/, ''); }) : q.tags; q.updatedAt = ts(r) || Date.now();
+    });
+    var all = {}, byT = {}; E.items().forEach(function (q) { all[q.id] = q; byT[E.norm(q.text)] = q; });
+    var n = E.applyLists((p.data && p.data.lists) || [], function (r) { if (!r) return ''; if (all[r.id]) return r.id; var m = byT[E.norm(r.text || '')]; return m ? m.id : ''; });
+    E.done(); return n;
+  }
+  // updatedAt: stamped when a quote's text, author, topics, translations or favorite change (compared with the last save)
+  var sigs = {};
+  function sig(q) { return JSON.stringify([q.text, q.attribution, q.tags, q.translations, !!q.favorite]); }
+  function prime() { sigs = {}; E.items().forEach(function (q) { sigs[q.id] = sig(q); }); }
+  function stamp() { var now = Date.now(); E.items().forEach(function (q) { var s = sig(q); if (sigs[q.id] !== undefined && sigs[q.id] !== s) q.updatedAt = now; sigs[q.id] = s; }); }
+  function bundle(quotes, lists, device) {
+    return { format: 'subtext-library', v: 2, exported: new Date().toISOString(), source: device, sync: { v: 1, device: device, savedAt: Date.now() }, quotes: quotes, lists: lists };
+  }
+  function summary(p) {
+    return { add: p.add.length, tr: p.tr.length, fav: p.fav.length, places: p.places, lists: p.newLists.length, conflicts: p.conf.length, theirs: p.conf.filter(function (c) { return c.win === 'theirs'; }).length, total: p.total };
+  }
+  return { plan: plan, apply: apply, prime: prime, stamp: stamp, bundle: bundle, summary: summary, ts: ts };
+}
+// folder access (phase 2): one folder kept as a handle in IndexedDB; Chrome and Android only
+function makeSyncFolder() {
+  var DB = 'subtext_sync_v1', FILE = 'subtext-sync.json';
+  function db() { return new Promise(function (ok, no) { var r = indexedDB.open(DB, 1); r.onupgradeneeded = function () { r.result.createObjectStore('h'); }; r.onsuccess = function () { ok(r.result); }; r.onerror = function () { no(r.error); }; }); }
+  function tx(mode, fn) { return db().then(function (d) { return new Promise(function (ok, no) { var t = d.transaction('h', mode), rq = fn(t.objectStore('h')); t.oncomplete = function () { ok(rq && rq.result); }; t.onerror = function () { no(t.error); }; }); }); }
+  function supported() { return typeof window !== 'undefined' && typeof window.showDirectoryPicker === 'function' && typeof indexedDB !== 'undefined'; }
+  function get() { return supported() ? tx('readonly', function (s) { return s.get('dir'); }).then(function (h) { return h || null; }, function () { return null; }) : Promise.resolve(null); }
+  function pick() { return window.showDirectoryPicker({ mode: 'readwrite' }).then(function (h) { return tx('readwrite', function (s) { return s.put(h, 'dir'); }).then(function () { return h; }); }); }
+  function forget() { return tx('readwrite', function (s) { return s.delete('dir'); }); }
+  // asking for permission needs a tap; with ask=false this only checks
+  function allowed(h, ask) {
+    var o = { mode: 'readwrite' }; return Promise.resolve(h.queryPermission ? h.queryPermission(o) : 'denied').then(function (s) { if (s === 'granted') return true; if (!ask || !h.requestPermission) return false; return h.requestPermission(o).then(function (r) { return r === 'granted'; }); });
+  }
+  function write(h, text) { return h.getFileHandle(FILE, { create: true }).then(function (f) { return f.createWritable(); }).then(function (w) { return w.write(text).then(function () { return w.close(); }); }); }
+  function read(h) { return h.getFileHandle(FILE).then(function (f) { return f.getFile(); }).then(function (f) { return f.text().then(function (t) { return { text: t, modified: f.lastModified }; }); }, function () { return null; }); }
+  return { supported: supported, get: get, pick: pick, forget: forget, allowed: allowed, write: write, read: read, FILE: FILE };
+}
+// SYNC-CORE-END
+  // ---------- Sync with the PC app (SV-235, phase 1 and 2) ----------
+  var SYNC = null, SYF = null, syH = null, syTimer = 0;
+  function syncStamp() { if (SYNC) SYNC.stamp(); }
+  function syncAuto() {
+    if (!SYNC || !S.set.syAuto || !syH) return; clearTimeout(syTimer);
+    syTimer = setTimeout(function () { SYF.allowed(syH, false).then(function (ok) { if (ok) return SYF.write(syH, JSON.stringify(syBundle())).then(function () { S.set.syLast = Date.now(); sset(K.s, S.set); }); }).catch(function () {}); }, 4000);
+  }
+  function syBundle() {
+    var lists = S.lists.map(function (l) { return { name: l.name, quotes: l.ids.map(byId).filter(Boolean).map(function (q) { return { id: q.id, text: q.text }; }) }; });
+    return SYNC.bundle(S.quotes.map(function (q) { return Object.assign({}, q); }), lists, 'lite-' + VERSION);
+  }
+  SYNC = makeSyncCore({
+    norm: norm, items: function () { return S.quotes; },
+    addItems: function (arr) { S.quotes = arr.map(cleanQuote).concat(S.quotes); },
+    setTr: function (q, list) { q.translations = list; },
+    listState: function () { return S.lists.map(function (l) { return { name: l.name, ids: l.ids }; }); },
+    applyLists: function (lists, resolve) {
+      var n = { lists: 0, placed: 0 };
+      lists.forEach(function (d) {
+        if (!d || !String(d.name || '').trim()) return; var had = listByName(d.name), l = createList(d.name); if (!had) n.lists++;
+        (d.quotes || []).forEach(function (r) { var id = resolve(r); if (id && addToList(l.id, id)) n.placed++; });
+      }); return n;
+    },
+    done: function () { SYNC.prime(); touch(); }
+  });
+  SYF = makeSyncFolder();
+  function syWhen(t) { if (!t) return 'never'; var d = new Date(t), p = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getDate() + '/' + (d.getMonth() + 1) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
+  // preview of what merging a file would change, then Apply or Cancel; Undo after
+  function syncPreview(data, from, after) {
+    var p = SYNC.plan(data); if (!p) { toast('No quotes found in that file'); return null; }
+    var s = SYNC.summary(p), rows = [
+      [s.add, 'new quote(s)'], [s.tr, 'quote(s) get a translation'], [s.fav, 'new favorite(s)'], [s.lists, 'new list(s)'], [s.places, 'list place(s)']
+    ].filter(function (r) { return r[0]; }).map(function (r) { return '<div class="srow"><b>' + r[0] + '</b> ' + r[1] + '</div>'; }).join('');
+    if (s.conflicts) rows += '<div class="srow"><b>' + s.conflicts + '</b> changed on both sides <span class="mut">(' + s.theirs + ' take the newer file, ' + (s.conflicts - s.theirs) + ' keep yours)</span></div>';
+    var h = '<h3>Sync preview</h3><div class="mut">' + esc(from || 'Sync file') + '</div>' + (s.total || s.conflicts ? rows : '<div class="srow">Already in sync. Nothing to change.</div>') +
+      '<div class="mut" style="margin-top:6px">Nothing is deleted. Favorites and translations are only added.</div>' +
+      '<div class="row" style="margin-top:10px">' + (s.total ? '<button class="btn go grow" id="syGo" type="button">Apply</button>' : '') + '<button class="btn" id="syNo" type="button">' + (s.total ? 'Cancel' : 'Close') + '</button></div>';
+    sheet(h, function () {
+      $('#syNo').onclick = closeSheet;
+      var go = $('#syGo'); if (go) go.onclick = function () {
+        var snap = JSON.stringify([S.quotes, S.lists, S.set.changes]); SYNC.apply(p); S.set.syLast = Date.now(); save(); renderAll(); closeSheet();
+        toast('Synced: ' + s.total + ' change(s)', function () { var r = JSON.parse(snap); S.quotes = r[0]; S.lists = r[1]; S.set.changes = r[2]; SYNC.prime(); save(); renderAll(); });
+        if (after) after();
+      };
+    });
+    return p;
+  }
+  function syncOpenText(text, from) {
+    var d; try { d = JSON.parse(String(text).replace(/^﻿/, '')); } catch (_) { toast('That file is not a Subtext JSON file'); return null; }
+    return syncPreview(d, from);
+  }
+  function syncSaveFile() {
+    var text = JSON.stringify(syBundle(), null, 1), name = 'subtext-sync.json', f;
+    try { f = new File([text], name, { type: 'application/json' }); } catch (_) { f = null; }
+    if (f && navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], title: 'Subtext sync file' }).then(function () { S.set.syLast = Date.now(); save(); renderMore(); }, function () {});
+    else { download(new Blob([text], { type: 'application/json' }), name); S.set.syLast = Date.now(); save(); toast('Sync file saved'); renderMore(); }
+  }
+  function syncNow() {
+    if (!syH) { toast('Choose a sync folder first'); return; }
+    SYF.allowed(syH, true).then(function (ok) {
+      if (!ok) { toast('Folder access was not allowed'); return; }
+      return SYF.read(syH).then(function (r) {
+        function write() { return SYF.write(syH, JSON.stringify(syBundle())).then(function () { S.set.syLast = Date.now(); save(); renderMore(); }); }
+        if (!r) { return write().then(function () { toast('Sync file written to the folder'); }); }
+        var d; try { d = JSON.parse(r.text); } catch (_) { toast('The sync file in the folder is not readable'); return; }
+        syncPreview(d, 'Folder file, ' + syWhen(r.modified), function () { write(); });
+        var p = SYNC.plan(d); if (p && !p.total) write();
+      });
+    }).catch(function () { toast('Could not reach the folder'); });
+  }
+  function syncPick() { SYF.pick().then(function (h) { syH = h; S.set.syName = h.name; save(); renderMore(); toast('Folder chosen: ' + h.name); }).catch(function () {}); }
+  function syncCheckOpen() {
+    if (!syH || !S.set.syOpen) return;
+    SYF.allowed(syH, false).then(function (ok) { if (!ok) return; return SYF.read(syH).then(function (r) { if (!r || r.modified <= (S.set.syLast || 0) + 2000) return; var d; try { d = JSON.parse(r.text); } catch (_) { return; } var p = SYNC.plan(d); if (!p || !p.total) return;
+      sheet('<h3>A newer sync file was found</h3><div class="mut">' + esc(syWhen(r.modified)) + ', ' + p.total + ' change(s)</div><div class="row" style="margin-top:10px"><button class="btn go grow" id="syRv" type="button">Review and merge</button><button class="btn" id="syLt" type="button">Later</button></div>', function () { $('#syLt').onclick = closeSheet; $('#syRv').onclick = function () { syncPreview(d, 'Folder file, ' + syWhen(r.modified), function () { SYF.write(syH, JSON.stringify(syBundle())).catch(function () {}); }); }; });
+    }); }).catch(function () {});
+  }
+  function renderSync() {
+    var st = $('#syTxt'); if (!st) return;
+    var fold = SYF.supported();
+    st.textContent = 'Last sync: ' + syWhen(S.set.syLast) + '. ' + (fold ? (S.set.syName ? 'Folder: ' + S.set.syName + '.' : 'No folder chosen.') : 'Folders are not available in this browser: use Save and Open sync file (Share to Drive, then Open from Drive).');
+    $('#syFolderRow').hidden = !fold; $('#syFolderRow').style.display = fold ? '' : 'none';
+    $('#syPick').textContent = S.set.syName ? 'Change folder' : 'Choose folder'; $('#syAutoB').setAttribute('aria-pressed', !!S.set.syAuto); $('#syOpenB').setAttribute('aria-pressed', !!S.set.syOpen);
+    $('#syNow').disabled = !syH;
+  }
+  $('#sySave').onclick = syncSaveFile; $('#syPick').onclick = syncPick; $('#syNow').onclick = syncNow;
+  $('#syAutoB').onclick = function () { S.set.syAuto = !S.set.syAuto; save(); renderSync(); };
+  $('#syOpenB').onclick = function () { S.set.syOpen = !S.set.syOpen; save(); renderSync(); };
+  $('#syFile').addEventListener('change', function (e) { var f = e.target.files && e.target.files[0]; if (!f) return; var rd = new FileReader(); rd.onload = function () { syncOpenText(rd.result, f.name); }; rd.onerror = function () { toast('Could not read that file'); }; rd.readAsText(f); e.target.value = ''; });
+  SYF.get().then(function (h) { syH = h; renderSync(); setTimeout(syncCheckOpen, 600); });
   // ---------- Import / Export ----------
   function cleanQuote(x) {
     var q = {}; Object.keys(x).forEach(function (k) { if (k !== 'art' && k !== 'images') q[k] = x[k]; });
@@ -1093,6 +1267,7 @@ body.disp #v-stage{cursor:pointer}
   function isIos() { return /iphone|ipad|ipod/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function applyTheme() { var t = S.set.theme; if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t); else document.documentElement.removeAttribute('data-theme'); var m = $('meta[name=theme-color]'); if (m) m.content = (t === 'light') ? '#f4f6fb' : '#0b0f19'; }
   function renderMore() {
+    try { renderSync(); } catch (_) {}
     var d = daysSince(S.set.lastExport);
     $('#bkStatus').textContent = (d === null ? 'No backup yet. ' : 'Last backup: ' + (d === 0 ? 'today' : d + ' day(s) ago') + '. ') + (S.set.changes ? S.set.changes + ' change(s) since.' : 'Nothing new since.');
     $$('#themeSeg button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.th === S.set.theme); });
@@ -1119,14 +1294,14 @@ body.disp #v-stage{cursor:pointer}
   $$('#tabs button').forEach(function (b) { b.onclick = function () { if (b.dataset.v !== 'add' && E.id) clearForm(); show(b.dataset.v); }; });
   $('#srcBtn').onclick = srcSheet;
   $('#sheetBg').addEventListener('click', function (e) { if (e.target.id === 'sheetBg') closeSheet(); });
-  load(); tm.left = (S.set.timer || 0) * 1000; applyTheme(); applyLook(); show('stage');
+  load(); SYNC.prime(); tm.left = (S.set.timer || 0) * 1000; applyTheme(); applyLook(); show('stage');
   document.addEventListener('visibilitychange', timerSync);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.body.classList.contains('disp')) setDisp(false); });
   $('#pasteBtn').onclick = pasteSheet;
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) {}
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
 
-  window.Lite = { trSave: trSave, trRemove: trRemove, trIdx: trIdx, trSheet: trSheet, findDupGroups: findDupGroups, dupJob: dupJob, dupMerge: dupMerge, dupSheet: dupSheet, DS: DS, shOpts: shOpts, pictureSheet: pictureSheet, SHAPES: SHAPES, resetLook: resetLook, bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, makeImage: makeImage, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
+  window.Lite = { SYNC: SYNC, syncPreview: syncPreview, syncOpenText: syncOpenText, syBundle: syBundle, syncSaveFile: syncSaveFile, trSave: trSave, trRemove: trRemove, trIdx: trIdx, trSheet: trSheet, findDupGroups: findDupGroups, dupJob: dupJob, dupMerge: dupMerge, dupSheet: dupSheet, DS: DS, shOpts: shOpts, pictureSheet: pictureSheet, SHAPES: SHAPES, resetLook: resetLook, bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, makeImage: makeImage, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
 })();
 </script>
 </body>
