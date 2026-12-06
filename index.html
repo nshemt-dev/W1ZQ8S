@@ -148,6 +148,7 @@ body.disp #v-stage{cursor:pointer}
     <div class="mrow"><b>Import quotes</b><div class="mut">From a Subtext JSON file. It merges: nothing you have is overwritten.</div><div style="margin-top:8px"><label class="btn" for="impFile" style="margin:0;color:var(--txt)">Choose a file</label><input id="impFile" type="file" accept=".json,application/json,text/plain" style="display:none"></div></div>
     <div class="mrow"><b>Export / backup</b><div class="mut" id="bkStatus"></div><div class="row" style="margin-top:8px"><button id="exDl" class="btn go" type="button">Download file</button><button id="exSh" class="btn" type="button">Share file</button></div></div>
     <div class="mrow"><b>Sync with the PC app</b><div class="mut" id="syTxt"></div><div class="mut">Moves quotes, lists, favorites and translations both ways. Nothing is deleted or overwritten silently, and you see a preview first.</div><div class="row" style="margin-top:8px"><button id="sySave" class="btn go" type="button">Save sync file</button><label class="btn" for="syFile" style="margin:0;color:var(--txt)">Open sync file</label><input id="syFile" type="file" accept=".json,application/json,text/plain" style="display:none"></div><div id="syFolderRow" class="row" style="margin-top:8px"><button id="syPick" class="btn" type="button">Choose folder</button><button id="syNow" class="btn" type="button">Sync now</button><button id="syAutoB" class="chip" type="button" aria-pressed="false">Auto-save after changes</button><button id="syOpenB" class="chip" type="button" aria-pressed="false">Check on open</button></div></div>
+    <div class="mrow" id="gRow"><b>Google Drive sync (automatic)</b><div class="mut" id="gTxt"></div><div class="mut" id="gUri" style="word-break:break-all"></div><input id="gClient" placeholder="Google client ID" autocomplete="off" style="width:100%;margin-top:8px"><div class="row" style="margin-top:8px"><button id="gSaveId" class="btn" type="button">Save ID</button><button id="gIn" class="btn go" type="button">Sign in</button><button id="gNow" class="btn" type="button">Sync now</button><button id="gOut" class="btn" type="button">Sign out</button><button id="gAutoB" class="chip" type="button" aria-pressed="false">Auto-sync</button></div><div class="mut" style="margin-top:6px">Uses a hidden app folder in your Drive. A newer version is never merged without showing you a preview first. Deletions sync here and are Undo-able.</div></div>
     <div class="mrow"><b>Theme</b><div class="seg" style="margin-top:8px" id="themeSeg"><button type="button" data-th="auto">Auto</button><button type="button" data-th="dark">Dark</button><button type="button" data-th="light">Light</button></div></div>
     <div class="mrow"><b>Find duplicates</b><div class="mut">Finds copies and near-copies of a quote. You review each group and choose which to keep.</div><div style="margin-top:8px"><button id="dupBtn" class="btn" type="button">Find duplicates...</button></div></div>
     <div class="mrow"><b>Stage look</b><div class="mut">Auto-play, animation, colours, background and picture. Reset gives the plain original Stage. Your quotes are not touched, and you can undo.</div><div style="margin-top:8px"><button id="rstBtn" class="btn" type="button">Reset to the plain original look</button></div></div>
@@ -170,7 +171,7 @@ body.disp #v-stage{cursor:pointer}
 <script>
 (function () {
   'use strict';
-  var VERSION = '0.5.0';
+  var VERSION = '0.6.0';
   var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1' };
   var bgPic = '';
   function $(s, r) { return (r || document).querySelector(s); }
@@ -240,7 +241,7 @@ body.disp #v-stage{cursor:pointer}
     if (!S.set.src || typeof S.set.src !== 'object') S.set.src = { t: 'all', id: '' };
     if (q == null) save();
   }
-  function save() { try { syncStamp(); } catch (_) {} sset(K.q, S.quotes); sset(K.l, S.lists); sset(K.s, S.set); try { syncAuto(); } catch (_) {} }
+  function save() { try { syncStamp(); } catch (_) {} sset(K.q, S.quotes); sset(K.l, S.lists); sset(K.s, S.set); try { syncAuto(); } catch (_) {} try { driveAuto(); } catch (_) {} }
   function touch(n) { S.set.changes = (S.set.changes || 0) + (n || 1); }
 
   // ---------- toast, sheet, undo ----------
@@ -906,7 +907,7 @@ body.disp #v-stage{cursor:pointer}
   }
   $('#dupBtn').onclick = dupSheet;
 
-// SYNC-CORE-BEGIN (identical in the full app 22d-sync.js and Lite 35-sync.js; edit both, a test compares them)
+// SYNC-CORE-BEGIN (identical in src/js/22d-sync-core.js and lite/src/js/35-sync-core.js; edit both, a test compares them)
 function makeSyncCore(E) {
   function ts(q) { return +q.updatedAt || +q.added || (q.addedAt ? Date.parse(q.addedAt) : 0) || 0; }
   function sorted(a) { return (a || []).slice().sort(); }
@@ -915,16 +916,17 @@ function makeSyncCore(E) {
   }
   function trOf(q) { return Array.isArray(q.translations) ? q.translations : []; }
   // dry run: what would merging this file change? Nothing is touched here.
-  function plan(data) {
+  function plan(data, opt) {
+    opt = opt || {};
     var arr = Array.isArray(data) ? data : (data && Array.isArray(data.quotes) ? data.quotes : null);
     if (!arr) return null;
     var items = E.items(), byId = {}, byN = {}, inc = {}, incN = {};
     items.forEach(function (q) { byId[q.id] = q; byN[E.norm(q.text)] = q; });
-    var p = { add: [], tr: [], fav: [], conf: [], same: 0, bad: 0, newLists: [], places: 0, data: data };
+    var T = opt.del ? (E.tombs() || {}) : {}, rt = (opt.del && data && data.deleted) || {}, p = { add: [], tr: [], fav: [], conf: [], same: 0, bad: 0, newLists: [], places: 0, del: [], gone: 0, data: data, opt: opt };
     arr.forEach(function (r) {
       if (!r || typeof r.text !== 'string' || !r.text.trim()) { p.bad++; return; }
       var nt = E.norm(r.text), l = byId[r.id] || byN[nt];
-      if (!l) { if (inc[r.id] || incN[nt]) { p.same++; return; } inc[r.id] = 1; incN[nt] = 1; p.add.push(r); return; }
+      if (!l) { if (inc[r.id] || incN[nt]) { p.same++; return; } if (T[r.id] && T[r.id] > ts(r)) { p.gone++; return; } inc[r.id] = 1; incN[nt] = 1; p.add.push(r); return; }
       var ch = false;
       if (r.favorite && !l.favorite) { p.fav.push(l.id); ch = true; }
       var miss = trOf(r).filter(function (t) { return t && t.lang && t.text && t.lang !== l.originLang && !trOf(l).some(function (x) { return x.lang === t.lang; }); });
@@ -932,6 +934,7 @@ function makeSyncCore(E) {
       if (differ(l, r)) { var theirs = ts(r) > ts(l); p.conf.push({ id: l.id, win: theirs ? 'theirs' : 'yours', remote: r }); if (theirs) ch = true; }
       if (!ch) p.same++;
     });
+    Object.keys(rt).forEach(function (id) { var l = byId[id]; if (l && +rt[id] > ts(l)) p.del.push(id); });
     var have = {}; E.listState().forEach(function (x) { have[String(x.name).toLowerCase()] = x; });
     ((data && data.lists) || []).forEach(function (d) {
       if (!d || !String(d.name || '').trim()) return;
@@ -941,12 +944,14 @@ function makeSyncCore(E) {
         if (m && !(cur && cur.ids.indexOf(m.id) >= 0)) p.places++;
       });
     });
-    p.total = p.add.length + p.fav.length + p.tr.length + p.conf.filter(function (c) { return c.win === 'theirs'; }).length + p.newLists.length + p.places;
+    p.total = p.del.length + p.add.length + p.fav.length + p.tr.length + p.conf.filter(function (c) { return c.win === 'theirs'; }).length + p.newLists.length + p.places;
     return p;
   }
   function apply(p) {
     var byId = {}; E.items().forEach(function (q) { byId[q.id] = q; });
     E.addItems(p.add);
+    if (p.del.length) E.removeItems(p.del);
+    if (p.opt && p.opt.del) { var T = E.tombs() || {}, rt = (p.data && p.data.deleted) || {}; Object.keys(rt).forEach(function (id) { if (+rt[id] > (+T[id] || 0)) T[id] = +rt[id]; }); E.setTombs(T); }
     p.fav.forEach(function (id) { if (byId[id]) byId[id].favorite = true; });
     p.tr.forEach(function (x) { var q = byId[x.id]; if (q) E.setTr(q, trOf(q).concat(x.list.map(function (t) { return { lang: String(t.lang), text: String(t.text), source: t.source || 'synced' }; }))); });
     p.conf.forEach(function (c) {
@@ -962,12 +967,18 @@ function makeSyncCore(E) {
   var sigs = {};
   function sig(q) { return JSON.stringify([q.text, q.attribution, q.tags, q.translations, !!q.favorite]); }
   function prime() { sigs = {}; E.items().forEach(function (q) { sigs[q.id] = sig(q); }); }
-  function stamp() { var now = Date.now(); E.items().forEach(function (q) { var s = sig(q); if (sigs[q.id] !== undefined && sigs[q.id] !== s) q.updatedAt = now; sigs[q.id] = s; }); }
+  function stamp() {
+    var now = Date.now(), seen = {}, T = E.tombs() || {}, ch = false, old = now - 90 * 864e5;
+    E.items().forEach(function (q) { seen[q.id] = 1; var s = sig(q); if (sigs[q.id] !== undefined && sigs[q.id] !== s) q.updatedAt = now; sigs[q.id] = s; if (T[q.id]) { delete T[q.id]; ch = true; } });
+    Object.keys(sigs).forEach(function (id) { if (!seen[id]) { T[id] = now; delete sigs[id]; ch = true; } });
+    Object.keys(T).forEach(function (id) { if (T[id] < old) { delete T[id]; ch = true; } });
+    if (ch) E.setTombs(T);
+  }
   function bundle(quotes, lists, device) {
-    return { format: 'subtext-library', v: 2, exported: new Date().toISOString(), source: device, sync: { v: 1, device: device, savedAt: Date.now() }, quotes: quotes, lists: lists };
+    return { format: 'subtext-library', v: 2, exported: new Date().toISOString(), source: device, sync: { v: 1, device: device, savedAt: Date.now() }, quotes: quotes, lists: lists, deleted: E.tombs() || {} };
   }
   function summary(p) {
-    return { add: p.add.length, tr: p.tr.length, fav: p.fav.length, places: p.places, lists: p.newLists.length, conflicts: p.conf.length, theirs: p.conf.filter(function (c) { return c.win === 'theirs'; }).length, total: p.total };
+    return { add: p.add.length, tr: p.tr.length, fav: p.fav.length, places: p.places, lists: p.newLists.length, conflicts: p.conf.length, theirs: p.conf.filter(function (c) { return c.win === 'theirs'; }).length, del: p.del.length, total: p.total };
   }
   return { plan: plan, apply: apply, prime: prime, stamp: stamp, bundle: bundle, summary: summary, ts: ts };
 }
@@ -987,6 +998,48 @@ function makeSyncFolder() {
   function write(h, text) { return h.getFileHandle(FILE, { create: true }).then(function (f) { return f.createWritable(); }).then(function (w) { return w.write(text).then(function () { return w.close(); }); }); }
   function read(h) { return h.getFileHandle(FILE).then(function (f) { return f.getFile(); }).then(function (f) { return f.text().then(function (t) { return { text: t, modified: f.lastModified }; }); }, function () { return null; }); }
   return { supported: supported, get: get, pick: pick, forget: forget, allowed: allowed, write: write, read: read, FILE: FILE };
+}
+// Google Drive (level 3): sign-in by redirect (token flow), one hidden file in the Drive app-data folder
+function makeSyncDrive(D) {
+  var API = 'https://www.googleapis.com/drive/v3/files', UP = 'https://www.googleapis.com/upload/drive/v3/files', FILE = 'subtext-sync.json', SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
+  function uri() { return location.origin + location.pathname; }
+  function usable() { return /^https?:$/.test(location.protocol); }
+  function cfg() { return D.get() || {}; }
+  function configured() { return !!String(cfg().client || '').trim(); }
+  function token() { var t = cfg().tok; return t && t.t && t.exp > Date.now() + 60000 ? t.t : ''; }
+  function signIn(silent) {
+    if (!usable()) throw new Error('Google sign-in needs the app to be opened from a web address (https or localhost), not from a file.');
+    var st = 'st' + Math.random().toString(36).slice(2); try { localStorage.setItem('subtext_gstate', st); } catch (_) {}
+    var u = 'https://accounts.google.com/o/oauth2/v2/auth?response_type=token&client_id=' + encodeURIComponent(String(cfg().client).trim()) + '&redirect_uri=' + encodeURIComponent(uri()) + '&scope=' + encodeURIComponent(SCOPE) + '&state=' + st + (silent ? '&prompt=none' : '&include_granted_scopes=true');
+    D.go(u);
+  }
+  // call once at start: picks up the token Google put in the address after sign-in; returns 'ok', 'error' or ''
+  function capture() {
+    var h = String(location.hash || ''); if (h.indexOf('access_token=') < 0 && h.indexOf('error=') < 0) return '';
+    var m = {}; h.replace(/^#/, '').split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) m[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); });
+    var want = ''; try { want = localStorage.getItem('subtext_gstate') || ''; } catch (_) {}
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {}
+    if (!m.state || m.state !== want) return 'error';
+    if (m.access_token) { D.set('tok', { t: m.access_token, exp: Date.now() + (+m.expires_in || 3600) * 1000 }); return 'ok'; }
+    return 'error';
+  }
+  function api(url, o) {
+    var tk = token(); if (!tk) return Promise.reject(new Error('signin'));
+    o = o || {}; o.headers = Object.assign({ Authorization: 'Bearer ' + tk }, o.headers || {});
+    return fetch(url, o).then(function (r) { if (r.status === 401) { D.set('tok', null); throw new Error('signin'); } if (!r.ok) throw new Error('drive ' + r.status); return r; });
+  }
+  function find() { return api(API + '?spaces=appDataFolder&fields=files(id,modifiedTime)&q=' + encodeURIComponent("name='" + FILE + "'")).then(function (r) { return r.json(); }).then(function (j) { return (j.files && j.files[0]) || null; }); }
+  function read() { return find().then(function (f) { if (!f) return null; return api(API + '/' + f.id + '?alt=media').then(function (r) { return r.text(); }).then(function (t) { return { text: t, modified: Date.parse(f.modifiedTime) || 0, id: f.id }; }); }); }
+  function write(text, id) {
+    function go(fid) {
+      if (fid) return api(UP + '/' + fid + '?uploadType=media', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: text }).then(function (r) { return r.json(); });
+      var b = '-----subtextb', body = '--' + b + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify({ name: FILE, parents: ['appDataFolder'] }) + '\r\n--' + b + '\r\nContent-Type: application/json\r\n\r\n' + text + '\r\n--' + b + '--';
+      return api(UP + '?uploadType=multipart', { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + b }, body: body }).then(function (r) { return r.json(); });
+    }
+    return id ? go(id) : find().then(function (f) { return go(f && f.id); });
+  }
+  function signOut() { var tk = token(); D.set('tok', null); if (tk) { try { fetch('https://oauth2.googleapis.com/revoke?token=' + encodeURIComponent(tk), { method: 'POST' }).catch(function () {}); } catch (_) {} } }
+  return { uri: uri, usable: usable, configured: configured, token: token, signIn: signIn, capture: capture, read: read, write: write, signOut: signOut };
 }
 // SYNC-CORE-END
   // ---------- Sync with the PC app (SV-235, phase 1 and 2) ----------
@@ -1012,15 +1065,17 @@ function makeSyncFolder() {
         (d.quotes || []).forEach(function (r) { var id = resolve(r); if (id && addToList(l.id, id)) n.placed++; });
       }); return n;
     },
+    tombs: function () { return S.set.tombs || (S.set.tombs = {}); }, setTombs: function (o) { S.set.tombs = o; },
+    removeItems: function (ids) { var h = {}; ids.forEach(function (i) { h[i] = 1; }); S.quotes = S.quotes.filter(function (q) { return !h[q.id]; }); S.lists.forEach(function (l) { l.ids = l.ids.filter(function (i) { return !h[i]; }); }); },
     done: function () { SYNC.prime(); touch(); }
   });
   SYF = makeSyncFolder();
   function syWhen(t) { if (!t) return 'never'; var d = new Date(t), p = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getDate() + '/' + (d.getMonth() + 1) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
   // preview of what merging a file would change, then Apply or Cancel; Undo after
-  function syncPreview(data, from, after) {
-    var p = SYNC.plan(data); if (!p) { toast('No quotes found in that file'); return null; }
+  function syncPreview(data, from, after, opt) {
+    var p = SYNC.plan(data, opt); if (!p) { toast('No quotes found in that file'); return null; }
     var s = SYNC.summary(p), rows = [
-      [s.add, 'new quote(s)'], [s.tr, 'quote(s) get a translation'], [s.fav, 'new favorite(s)'], [s.lists, 'new list(s)'], [s.places, 'list place(s)']
+      [s.del, 'quote(s) deleted on the other device (Undo brings them back)'], [s.add, 'new quote(s)'], [s.tr, 'quote(s) get a translation'], [s.fav, 'new favorite(s)'], [s.lists, 'new list(s)'], [s.places, 'list place(s)']
     ].filter(function (r) { return r[0]; }).map(function (r) { return '<div class="srow"><b>' + r[0] + '</b> ' + r[1] + '</div>'; }).join('');
     if (s.conflicts) rows += '<div class="srow"><b>' + s.conflicts + '</b> changed on both sides <span class="mut">(' + s.theirs + ' take the newer file, ' + (s.conflicts - s.theirs) + ' keep yours)</span></div>';
     var h = '<h3>Sync preview</h3><div class="mut">' + esc(from || 'Sync file') + '</div>' + (s.total || s.conflicts ? rows : '<div class="srow">Already in sync. Nothing to change.</div>') +
@@ -1079,6 +1134,56 @@ function makeSyncFolder() {
   $('#syOpenB').onclick = function () { S.set.syOpen = !S.set.syOpen; save(); renderSync(); };
   $('#syFile').addEventListener('change', function (e) { var f = e.target.files && e.target.files[0]; if (!f) return; var rd = new FileReader(); rd.onload = function () { syncOpenText(rd.result, f.name); }; rd.onerror = function () { toast('Could not read that file'); }; rd.readAsText(f); e.target.value = ''; });
   SYF.get().then(function (h) { syH = h; renderSync(); setTimeout(syncCheckOpen, 600); });
+  // ---------- Google Drive sync (SV-235 level 3) ----------
+  var driveT = 0, driveAsked = false;
+  var SYD = makeSyncDrive({ get: function () { return { client: S.set.gClient, tok: S.set.gTok }; }, set: function (k, v) { S.set[k === 'tok' ? 'gTok' : k] = v; sset(K.s, S.set); }, go: function (u) { location.assign(u); } });
+  function gWrite() { return SYD.write(JSON.stringify(syBundle())).then(function () { S.set.gLast = Date.now(); sset(K.s, S.set); renderGoogle(); }); }
+  function gFail(e) {
+    if (e && e.message === 'signin') { toast('Google sign-in expired. Tap Sign in.'); renderGoogle(); } else toast('Could not reach Google Drive');
+  }
+  function gSignIn(silent) { try { S.set.gSigned = 1; sset(K.s, S.set); SYD.signIn(silent); } catch (e) { toast(e.message); } }
+  // Sync now: sign in if needed, then download, show what would change, upload the merged file
+  function driveSync() {
+    if (!SYD.configured()) { toast('Paste your Google client ID first'); return; }
+    if (!SYD.token()) { S.set.gPending = 1; sset(K.s, S.set); gSignIn(!!S.set.gSigned); return; }
+    SYD.read().then(function (r) {
+      if (!r) return gWrite().then(function () { toast('Sync file created on Google Drive'); });
+      var d; try { d = JSON.parse(r.text); } catch (_) { toast('The file on Google Drive is not readable'); return; }
+      var p = SYNC.plan(d, { del: true });
+      if (!p || !p.total) return gWrite().then(function () { toast('In sync with Google Drive'); });
+      syncPreview(d, 'Google Drive, ' + syWhen(r.modified), function () { gWrite().catch(gFail); }, { del: true });
+    }).catch(gFail);
+  }
+  // quiet check: nothing to pull means upload; something to pull means ask first (never merged without a preview)
+  function driveCheck(upload) {
+    if (!S.set.gAuto || !SYD.token()) return;
+    SYD.read().then(function (r) {
+      if (!r) return upload ? gWrite() : null;
+      var d; try { d = JSON.parse(r.text); } catch (_) { return; } var p = SYNC.plan(d, { del: true });
+      if (!p || !p.total) { return upload ? gWrite() : null; }
+      if (driveAsked) return; driveAsked = true;
+      sheet('<h3>A newer version is on Google Drive</h3><div class="mut">' + syWhen(r.modified) + ', ' + p.total + ' change(s)</div><div class="row" style="margin-top:10px"><button class="btn go grow" id="gRv" type="button">Review and merge</button><button class="btn" id="gLt" type="button">Later</button></div>', function () {
+        $('#gLt').onclick = closeSheet; $('#gRv').onclick = function () { driveAsked = false; syncPreview(d, 'Google Drive, ' + syWhen(r.modified), function () { gWrite().catch(gFail); }, { del: true }); };
+      });
+    }).catch(function () {});
+  }
+  function driveAuto() { if (!S.set.gAuto || !SYD.token()) return; clearTimeout(driveT); driveT = setTimeout(function () { driveCheck(true); }, 8000); }
+  function driveBoot() {
+    var c = SYD.capture();
+    if (c === 'ok') { toast('Signed in to Google'); renderGoogle(); if (S.set.gPending) { delete S.set.gPending; sset(K.s, S.set); setTimeout(driveSync, 300); return; } }
+    else if (c === 'error') { delete S.set.gPending; sset(K.s, S.set); toast('Google sign-in did not complete. Tap Sign in to try again.'); }
+    renderGoogle(); setTimeout(function () { driveCheck(false); }, 900);
+  }
+  function renderGoogle() {
+    var t = $('#gTxt'); if (!t) return; var ok = !!SYD.token(), cfg = SYD.configured();
+    t.textContent = !SYD.usable() ? 'Google sync needs the app opened from its web address (not from a file).' : (!cfg ? 'Not set up. Paste your Google client ID below (see GOOGLE-SYNC-GUIDE.md).' : (ok ? 'Signed in. Last Google sync: ' + syWhen(S.set.gLast) + '.' : (S.set.gSigned ? 'Sign-in expired. Tap Sign in (one tap, no password).' : 'Not signed in.')));
+    $('#gUri').textContent = 'Address to register in Google Cloud: ' + SYD.uri();
+    $('#gClient').value = S.set.gClient || ''; $('#gIn').hidden = ok || !cfg; $('#gNow').hidden = !cfg; $('#gOut').hidden = !ok; $('#gAutoB').setAttribute('aria-pressed', !!S.set.gAuto);
+  }
+  $('#gSaveId').onclick = function () { S.set.gClient = $('#gClient').value.trim(); sset(K.s, S.set); renderGoogle(); toast(S.set.gClient ? 'Client ID saved' : 'Client ID removed'); };
+  $('#gIn').onclick = function () { gSignIn(false); }; $('#gNow').onclick = driveSync;
+  $('#gOut').onclick = function () { SYD.signOut(); S.set.gSigned = 0; sset(K.s, S.set); renderGoogle(); toast('Signed out of Google'); };
+  $('#gAutoB').onclick = function () { S.set.gAuto = !S.set.gAuto; sset(K.s, S.set); renderGoogle(); if (S.set.gAuto) driveCheck(false); };
   // ---------- Import / Export ----------
   function cleanQuote(x) {
     var q = {}; Object.keys(x).forEach(function (k) { if (k !== 'art' && k !== 'images') q[k] = x[k]; });
@@ -1267,7 +1372,7 @@ function makeSyncFolder() {
   function isIos() { return /iphone|ipad|ipod/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function applyTheme() { var t = S.set.theme; if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t); else document.documentElement.removeAttribute('data-theme'); var m = $('meta[name=theme-color]'); if (m) m.content = (t === 'light') ? '#f4f6fb' : '#0b0f19'; }
   function renderMore() {
-    try { renderSync(); } catch (_) {}
+    try { renderSync(); } catch (_) {} try { renderGoogle(); } catch (_) {}
     var d = daysSince(S.set.lastExport);
     $('#bkStatus').textContent = (d === null ? 'No backup yet. ' : 'Last backup: ' + (d === 0 ? 'today' : d + ' day(s) ago') + '. ') + (S.set.changes ? S.set.changes + ' change(s) since.' : 'Nothing new since.');
     $$('#themeSeg button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.th === S.set.theme); });
@@ -1294,14 +1399,14 @@ function makeSyncFolder() {
   $$('#tabs button').forEach(function (b) { b.onclick = function () { if (b.dataset.v !== 'add' && E.id) clearForm(); show(b.dataset.v); }; });
   $('#srcBtn').onclick = srcSheet;
   $('#sheetBg').addEventListener('click', function (e) { if (e.target.id === 'sheetBg') closeSheet(); });
-  load(); SYNC.prime(); tm.left = (S.set.timer || 0) * 1000; applyTheme(); applyLook(); show('stage');
+  load(); SYNC.prime(); try { driveBoot(); } catch (_) {} tm.left = (S.set.timer || 0) * 1000; applyTheme(); applyLook(); show('stage');
   document.addEventListener('visibilitychange', timerSync);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.body.classList.contains('disp')) setDisp(false); });
   $('#pasteBtn').onclick = pasteSheet;
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) {}
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
 
-  window.Lite = { SYNC: SYNC, syncPreview: syncPreview, syncOpenText: syncOpenText, syBundle: syBundle, syncSaveFile: syncSaveFile, trSave: trSave, trRemove: trRemove, trIdx: trIdx, trSheet: trSheet, findDupGroups: findDupGroups, dupJob: dupJob, dupMerge: dupMerge, dupSheet: dupSheet, DS: DS, shOpts: shOpts, pictureSheet: pictureSheet, SHAPES: SHAPES, resetLook: resetLook, bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, makeImage: makeImage, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
+  window.Lite = { SYD: SYD, driveSync: driveSync, driveCheck: driveCheck, renderGoogle: renderGoogle, SYNC: SYNC, syncPreview: syncPreview, syncOpenText: syncOpenText, syBundle: syBundle, syncSaveFile: syncSaveFile, trSave: trSave, trRemove: trRemove, trIdx: trIdx, trSheet: trSheet, findDupGroups: findDupGroups, dupJob: dupJob, dupMerge: dupMerge, dupSheet: dupSheet, DS: DS, shOpts: shOpts, pictureSheet: pictureSheet, SHAPES: SHAPES, resetLook: resetLook, bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, makeImage: makeImage, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
 })();
 </script>
 </body>
