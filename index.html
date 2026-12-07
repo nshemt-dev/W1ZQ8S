@@ -191,7 +191,7 @@ body.sel #topBtn{bottom:calc(env(safe-area-inset-bottom) + 150px)}
 <script>
 (function () {
   'use strict';
-  var VERSION = '0.8.0';
+  var VERSION = '0.8.1';
   var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1' };
   var bgPic = '';
   function $(s, r) { return (r || document).querySelector(s); }
@@ -637,6 +637,7 @@ body.sel #topBtn{bottom:calc(env(safe-area-inset-bottom) + 150px)}
       var h = '<div class="row" style="margin-bottom:8px"><button class="btn sm go" id="newList" type="button">' + ic('plus') + ' New list</button></div>';
       if (!S.lists.length) h += '<p class="mut">No lists yet. A list is a private set of quotes you can play on the Stage.</p>';
       S.lists.forEach(function (l) { h += '<button class="srow" data-l="' + esc(l.id) + '">' + ic('list') + '<span class="grow">' + esc(l.name) + '</span><span class="mut">' + l.ids.length + '</span></button>'; });
+      if (S.lists.length) h += '<p class="mut" style="padding:10px 4px">Open a list, then tap + Add quotes to fill it. Or use Select in the Library.</p>';
       body.innerHTML = h;
       $('#newList').onclick = libNewList;
       $$('[data-l]', body).forEach(function (b) { b.onclick = function () { L.list = b.dataset.l; L.limit = 60; renderLib(); }; });
@@ -645,12 +646,13 @@ body.sel #topBtn{bottom:calc(env(safe-area-inset-bottom) + 150px)}
     var items = libItems(), h2 = '';
     if (L.filter === 'lists' && L.list) {
       var ls = listById(L.list);
-      h2 += '<div class="row" style="margin-bottom:6px"><button class="btn sm" id="lBack" type="button">' + ic('back') + ' Lists</button><b class="grow">' + esc(ls ? ls.name : '') + '</b><button class="btn sm go" id="lPlay" type="button">' + ic('play') + ' Play</button><button class="btn sm" id="lMore" type="button">...</button></div>';
+      h2 += '<div class="row" style="margin-bottom:6px"><button class="btn sm" id="lBack" type="button">' + ic('back') + ' Lists</button><b class="grow">' + esc(ls ? ls.name : '') + '</b><button class="btn sm go" id="lPlay" type="button">' + ic('play') + ' Play</button><button class="btn sm" id="lAdd" type="button">' + ic('plus') + ' Add</button><button class="btn sm" id="lMore" type="button">...</button></div>';
+      if (ls && !ls.ids.length) h2 += '<div class="card" style="text-align:center;margin:16px 0"><b>This list is empty</b><div class="mut" style="margin:4px 0 10px">Add quotes from your library</div><button class="btn go" id="lAdd2" type="button">' + ic('plus') + ' Add quotes</button></div>';
     }
     items.slice(0, L.limit).forEach(function (q) {
       h2 += '<div class="q' + (SEL.on && SEL.ids[q.id] ? ' pk' : '') + '"><button class="tap" type="button" data-id="' + esc(q.id) + '"><div class="t" dir="auto">' + esc(q.text) + '</div><div class="a">' + esc(q.attribution || 'Unknown') + trTags(q) + wcPill(wordsOf(q.text)) + '</div></button>' + rowSide(q) + '</div>';
     });
-    if (!items.length) h2 += '<p class="mut" style="padding:16px 0">Nothing matches. Clear the search or the filters.</p>';
+    if (!items.length && !(L.filter === 'lists' && L.list && !(listById(L.list) || { ids: [1] }).ids.length)) h2 += '<p class="mut" style="padding:16px 0">Nothing matches. Clear the search or the filters.</p>';
     if (items.length > L.limit) h2 += '<div class="row" style="justify-content:center;padding:12px"><button class="btn" id="moreBtn" type="button">Show more (' + (items.length - L.limit) + ' left)</button><button class="btn" id="allBtn" type="button">Show all ' + items.length + '</button></div>';
     body.innerHTML = h2;
     $$('[data-id]', body).forEach(function (b) { b.onclick = function () { if (SEL.on) selTap(b.dataset.id, b.parentNode); else quoteSheet(b.dataset.id); }; });
@@ -663,6 +665,7 @@ body.sel #topBtn{bottom:calc(env(safe-area-inset-bottom) + 150px)}
       $('#lBack').onclick = function () { L.list = ''; renderLib(); };
       $('#lPlay').onclick = function () { S.set.src = { t: 'list', id: L.list }; save(); stageId = null; hist = []; show('stage'); };
       $('#lMore').onclick = function () { listSheet(L.list); };
+      $('#lAdd').onclick = function () { pkOpen(L.list); }; var a2 = $('#lAdd2'); if (a2) a2.onclick = function () { pkOpen(L.list); };
     }
   }
   $('#libSearch').addEventListener('input', function (e) { L.q = e.target.value; L.limit = 60; renderLib(); });
@@ -1273,7 +1276,7 @@ function wordsTag(n) { return n + (n === 1 ? ' word' : ' words'); }
     if (!SEL.on) { b.hidden = true; b.innerHTML = ''; return; }
     var n = selList().length, total = libItems().length, inList = L.filter === 'lists' && L.list;
     b.hidden = false;
-    b.innerHTML = '<div class="row"><b class="grow" id="selN">' + n + ' selected</b><button class="btn sm" id="selAll" type="button">Select all ' + total + '</button><button class="btn sm" id="selNone" type="button">None</button></div>' +
+    b.innerHTML = '<div class="row"><div class="grow"><b id="selN">' + n + ' selected</b><div class="mut">Step 1 of 2: tick quotes</div></div><button class="btn sm" id="selAll" type="button">Select all ' + total + '</button><button class="btn sm" id="selNone" type="button">None</button></div>' +
       '<div class="row"><button class="btn sm go grow" id="selAdd" type="button">' + ic('list') + ' Add to list</button><button class="btn sm" id="selFav" type="button">' + ic('heart') + ' Favorite</button>' + (inList ? '<button class="btn sm" id="selRm" type="button">Remove</button>' : '') + '</div>';
     $('#selAll').onclick = function () { libItems().forEach(function (q) { SEL.ids[q.id] = 1; }); renderLib(); };
     $('#selNone').onclick = function () { SEL.ids = {}; renderLib(); };
@@ -1282,7 +1285,7 @@ function wordsTag(n) { return n + (n === 1 ? ' word' : ' words'); }
   }
   function selAddSheet() {
     var ids = selList(); if (!ids.length) { toast('Tick some quotes first'); return; }
-    var h = '<h3>Add ' + ids.length + ' quote' + (ids.length === 1 ? '' : 's') + ' to...</h3>';
+    var h = '<h3>Add ' + ids.length + ' quote' + (ids.length === 1 ? '' : 's') + ' to...</h3><div class="mut" style="margin:-6px 0 8px">Step 2 of 2: choose the list</div>';
     S.lists.forEach(function (l) { h += '<button class="srow" data-l="' + esc(l.id) + '">' + ic('list') + '<span class="grow">' + esc(l.name) + '</span><span class="mut">' + l.ids.length + '</span></button>'; });
     h += '<button class="srow" id="saNew">' + ic('plus') + ' New list...</button>';
     sheet(h, function (sh) {
@@ -1353,6 +1356,44 @@ function wordsTag(n) { return n + (n === 1 ? ' word' : ' words'); }
     v.addEventListener('scroll', function () { if (!SC.drag) scRefresh(); }, { passive: true });
     $('#topBtn').onclick = function () { try { v.scrollTo({ top: 0, behavior: 'smooth' }); } catch (_) { v.scrollTop = 0; } };
   })();
+  // ---------- SV-243b: "Add quotes" picker for a list (searches ALL quotes, not only the list) ----------
+  var PK = { lid: '', q: '', ids: {}, lim: 80 };
+  function pkMatch() {
+    var l = listById(PK.lid), have = {}, n = norm(PK.q); (l ? l.ids : []).forEach(function (i) { have[i] = 1; });
+    var items = S.quotes.filter(function (q) { return !n || norm(q.text + ' ' + q.attribution + ' ' + (q.tags || []).join(' ')).indexOf(n) >= 0; });
+    return { items: items, have: have, pick: items.filter(function (q) { return !have[q.id]; }) };
+  }
+  function pkChosen() { var m = pkMatch(); return m.pick.filter(function (q) { return PK.ids[q.id]; }).map(function (q) { return q.id; }); }
+  function pkOpen(lid) {
+    var l = listById(lid); if (!l) return; PK = { lid: lid, q: '', ids: {}, lim: 80 };
+    sheet('<h3>Add quotes to "' + esc(l.name) + '"</h3><input id="pkQ" type="search" dir="auto" placeholder="Search all your quotes, authors, topics" autocomplete="off"><div class="mut" id="pkInfo" style="margin:6px 0"></div>' +
+      '<div class="row" style="margin-bottom:4px"><button class="btn sm" id="pkAll" type="button">Select all</button><button class="btn sm" id="pkNone" type="button">None</button><button class="btn sm" id="pkClose" type="button">Close</button></div><div id="pkList"></div>' +
+      '<div id="pkBar" style="position:sticky;bottom:-12px;background:var(--card);padding:10px 0 4px;border-top:1px solid var(--line)"></div>', function () {
+      $('#pkQ').oninput = function () { PK.q = this.value; PK.lim = 80; pkDraw(); };
+      $('#pkAll').onclick = function () { pkMatch().pick.forEach(function (q) { PK.ids[q.id] = 1; }); pkDraw(); };
+      $('#pkNone').onclick = function () { PK.ids = {}; pkDraw(); }; $('#pkClose').onclick = closeSheet; pkDraw();
+    });
+  }
+  function pkDraw() {
+    var m = pkMatch(), n = pkChosen().length, l = listById(PK.lid), h = '';
+    $('#pkInfo').textContent = (PK.q ? m.items.length + ' of ' + S.quotes.length + ' quotes match' : S.quotes.length + ' quotes') + (m.items.length - m.pick.length ? ' (' + (m.items.length - m.pick.length) + ' already in the list)' : '');
+    $('#pkAll').textContent = 'Select all ' + m.pick.length;
+    m.items.slice(0, PK.lim).forEach(function (q) {
+      var inl = m.have[q.id], on = !inl && PK.ids[q.id];
+      h += '<div class="q' + (on ? ' pk' : '') + '"><button class="tap" type="button" data-pk="' + esc(q.id) + '"' + (inl ? ' disabled style="opacity:.55"' : '') + '><div class="t" dir="auto">' + esc(q.text) + '</div><div class="a">' + esc(q.attribution || 'Unknown') + (inl ? ' - already in the list' : '') + '</div></button>' + (inl ? '' : '<button class="pick" type="button" data-pkc="' + esc(q.id) + '" aria-pressed="' + !!on + '">' + (on ? ic('check') : '') + '</button>') + '</div>';
+    });
+    if (!m.items.length) h = '<p class="mut" style="padding:12px 0">Nothing matches.</p>';
+    if (m.items.length > PK.lim) h += '<div style="text-align:center;padding:8px"><button class="btn sm" id="pkMore" type="button">Show more (' + (m.items.length - PK.lim) + ' left)</button></div>';
+    $('#pkList').innerHTML = h;
+    $$('[data-pk],[data-pkc]', $('#pkList')).forEach(function (b) { b.onclick = function () { var id = b.dataset.pk || b.dataset.pkc; if (PK.ids[id]) delete PK.ids[id]; else PK.ids[id] = 1; pkDraw(); }; });
+    var mo = $('#pkMore'); if (mo) mo.onclick = function () { PK.lim += 80; pkDraw(); };
+    $('#pkBar').innerHTML = '<button class="btn go" id="pkAdd" type="button" style="width:100%"' + (n ? '' : ' disabled') + '>' + (n ? 'Add ' + n + ' to "' + esc(l ? l.name : '') + '"' : 'Tick quotes to add') + '</button>';
+    $('#pkAdd').onclick = pkAdd;
+  }
+  function pkAdd() {
+    var ids = pkChosen(), lid = PK.lid, l = listById(lid); if (!ids.length || !l) return; var nm = l.name; closeSheet();
+    act('Added ' + ids.length + ' to "' + nm + '"', function () { ids.forEach(function (i) { addToList(lid, i); }); });
+  }
   // ---------- Import / Export ----------
   function cleanQuote(x) {
     var q = {}; Object.keys(x).forEach(function (k) { if (k !== 'art' && k !== 'images') q[k] = x[k]; });
@@ -1575,7 +1616,7 @@ function wordsTag(n) { return n + (n === 1 ? ' word' : ' words'); }
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) {}
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
 
-  window.Lite = { SEL: SEL, selToggleMode: selToggleMode, selTap: selTap, selList: selList, selAddTo: selAddTo, selFav: selFav, libNewList: libNewList, scInfo: scInfo, scTo: scTo, scRefresh: scRefresh, wordsOf: wordsOf, inLen: inLen, lenText: lenText, libLenSheet: libLenSheet, playLenSheet: playLenSheet, playLen: playLen, SYD: SYD, driveSync: driveSync, driveCheck: driveCheck, renderGoogle: renderGoogle, SYNC: SYNC, syncPreview: syncPreview, syncOpenText: syncOpenText, syBundle: syBundle, syncSaveFile: syncSaveFile, trSave: trSave, trRemove: trRemove, trIdx: trIdx, trSheet: trSheet, findDupGroups: findDupGroups, dupJob: dupJob, dupMerge: dupMerge, dupSheet: dupSheet, DS: DS, shOpts: shOpts, pictureSheet: pictureSheet, SHAPES: SHAPES, resetLook: resetLook, bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, makeImage: makeImage, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
+  window.Lite = { pkOpen: pkOpen, pkChosen: pkChosen, SEL: SEL, selToggleMode: selToggleMode, selTap: selTap, selList: selList, selAddTo: selAddTo, selFav: selFav, libNewList: libNewList, scInfo: scInfo, scTo: scTo, scRefresh: scRefresh, wordsOf: wordsOf, inLen: inLen, lenText: lenText, libLenSheet: libLenSheet, playLenSheet: playLenSheet, playLen: playLen, SYD: SYD, driveSync: driveSync, driveCheck: driveCheck, renderGoogle: renderGoogle, SYNC: SYNC, syncPreview: syncPreview, syncOpenText: syncOpenText, syBundle: syBundle, syncSaveFile: syncSaveFile, trSave: trSave, trRemove: trRemove, trIdx: trIdx, trSheet: trSheet, findDupGroups: findDupGroups, dupJob: dupJob, dupMerge: dupMerge, dupSheet: dupSheet, DS: DS, shOpts: shOpts, pictureSheet: pictureSheet, SHAPES: SHAPES, resetLook: resetLook, bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, makeImage: makeImage, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
 })();
 </script>
 </body>
