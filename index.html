@@ -57,6 +57,7 @@ label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
 #v-stage[data-shift="2"] .wa{animation:hue 10s linear infinite}
 @keyframes hue{to{filter:hue-rotate(360deg)}}
 .a-wave .w{display:inline-block;opacity:.15;transform:translateY(8px);transition:opacity .6s ease,transform .6s ease}.a-wave.in .w{opacity:1;transform:none}
+.tag.wc{display:inline-flex;align-items:center;gap:3px}.tag.wc svg{width:10px;height:10px}
 .tag{display:inline-block;font-size:10px;border:1px solid var(--line);border-radius:99px;padding:0 6px;margin-left:6px;color:var(--mut)}
 .gcard{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;text-align:start;display:block}.gcard[aria-pressed=true]{border:2px solid var(--acc)}
 .prog{height:6px;background:var(--line);border-radius:3px}.prog i{display:block;height:6px;width:0;background:var(--acc);border-radius:3px}
@@ -172,7 +173,7 @@ body.disp #v-stage{cursor:pointer}
 <script>
 (function () {
   'use strict';
-  var VERSION = '0.7.0';
+  var VERSION = '0.7.1';
   var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1' };
   var bgPic = '';
   function $(s, r) { return (r || document).querySelector(s); }
@@ -193,6 +194,7 @@ body.disp #v-stage{cursor:pointer}
     book: 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5A2.5 2.5 0 0 0 6.5 22H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15z',
     plus: 'M12 5v14M5 12h14',
     menu: 'M3 6h18M3 12h18M3 18h18',
+    lines: 'M4 6h16M4 12h16M4 18h9',
     edit: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z',
     trash: 'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6',
     list: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
@@ -425,9 +427,9 @@ body.disp #v-stage{cursor:pointer}
     }
     var t = shownText(q), key = q.id + '|' + trIdx(q), fresh = key !== shownKey; shownKey = key;
     sq.className = sizeCls(t); sq.dir = 'auto'; setQuoteText(sq, t, fresh ? effAnim() : 'none');
-    sa.textContent = q.attribution || 'Unknown';
+    sa.textContent = q.attribution || 'Unknown'; if (S.set.wcStage !== false) sa.insertAdjacentHTML('beforeend', wcPill(wordsOf(t)));
     var timerOn = S.set.timer > 0;
-    sx.textContent = [(timerOn && tm.paused) ? 'Paused. Tap the quote to continue.' : '', (trIdx(q) > 0 ? 'Translation: ' + trName(q.translations[trIdx(q) - 1].lang) : ''), wordsTag(wordsOf(t))].filter(Boolean).join(' · ');
+    sx.textContent = (timerOn && tm.paused) ? 'Paused. Tap the quote to continue.' : (trIdx(q) > 0 ? 'Translation: ' + trName(q.translations[trIdx(q) - 1].lang) : '');
     var hasTr = q.translations && q.translations.length, running = timerOn && !tm.paused;
     acts.innerHTML = '<button class="ic' + (q.favorite ? ' on' : '') + '" id="aFav" type="button" aria-label="Favorite" aria-pressed="' + !!q.favorite + '">' + ic('heart', q.favorite) + '</button>' +
       '<button class="ic" id="aPlay" type="button" aria-label="' + (running ? 'Pause auto-play' : 'Start auto-play') + '">' + ic(running ? 'pause' : 'play') + '</button>' +
@@ -491,7 +493,7 @@ body.disp #v-stage{cursor:pointer}
       '<button class="srow" data-s="fav">' + ic('heart') + ' Favorites (' + S.quotes.filter(function (q) { return q.favorite; }).length + ')</button>' +
       '<button class="srow" data-s="topicmenu">' + ic('list') + ' By topic...</button><button class="srow" data-s="authormenu">' + ic('list') + ' By author...</button>';
     S.lists.forEach(function (l) { h += '<button class="srow" data-s="list" data-id="' + esc(l.id) + '">' + ic('list') + ' List: ' + esc(l.name) + ' (' + l.ids.length + ')</button>'; });
-    var pl = playLen(); h += '<button class="srow" data-s="len">' + ic('list') + ' Length: ' + (pl.min || pl.max ? esc(lenText(pl.min, pl.max)) : 'any') + '...</button>';
+    var pl = playLen(); h += '<button class="srow" data-s="len">' + ic('list') + ' Quote length (words): ' + (pl.min || pl.max ? esc(lenText(pl.min, pl.max).replace(' words', '').toLowerCase()) : 'any') + '...</button>';
     sheet(h, function (sh) { $$('.srow', sh).forEach(function (b) { b.onclick = function () {
       var s = b.dataset.s; if (s === 'len') return playLenSheet(); if (s === 'topicmenu') return pickSheet('topic'); if (s === 'authormenu') return pickSheet('author');
       setSrc({ t: s, id: b.dataset.id || '' }); closeSheet();
@@ -522,6 +524,7 @@ body.disp #v-stage{cursor:pointer}
         '<div class="mut">Colour shift (Aurora text only, uses a little more battery)</div>' + pills('shift', [[0, 'Off'], [1, 'Slow'], [2, 'Medium']], s.shift) +
         '<div class="mut">Read each new quote aloud</div>' + pills('speak', [[1, 'On'], [0, 'Off']], s.speak ? 1 : 0) +
         '<div class="mut">Keep the screen awake while auto-play runs</div>' + pills('awake', [[1, 'On'], [0, 'Off']], s.awake !== false ? 1 : 0) +
+        '<div class="mut">Word count tag on the Stage (the small number next to the author)</div>' + pills('wcs', [[1, 'Show'], [0, 'Hide']], s.wcStage !== false ? 1 : 0) +
         '<div class="mut">Text size</div>' + pills('size', [[0, 'Small'], [1, 'Normal'], [2, 'Large'], [3, 'Huge']], s.size) +
         '<div class="mut">Stage background</div>' + swatches(s.bg) +
         '<div class="mut">Faint dot pattern on the colours</div>' + pills('pat', [[1, 'On'], [0, 'Off']], s.pat !== false ? 1 : 0) +
@@ -534,9 +537,9 @@ body.disp #v-stage{cursor:pointer}
           var k = b.dataset.k, v = b.dataset.v;
           if (k === 'timer') setTimer(v); else if (k === 'anim') { S.set.anim = v; shownKey = ''; } else if (k === 'speak') S.set.speak = v === '1'; else if (k === 'awake') { S.set.awake = v === '1'; wakeSync(); }
           else if (k === 'size') S.set.size = +v; else if (k === 'tcol') { S.set.tcol = v; shownKey = ''; } else if (k === 'shift') { S.set.shift = +v; shownKey = ''; }
-          else if (k === 'pat') S.set.pat = v === '1'; else if (k === 'blur') S.set.blur = +v;
+          else if (k === 'wcs') S.set.wcStage = v === '1'; else if (k === 'pat') S.set.pat = v === '1'; else if (k === 'blur') S.set.blur = +v;
           else if (k === 'bg') { if (v === 'photo' && !bgPic) { $('#bgFile').click(); return; } S.set.bg = v; }
-          save(); applyLook(); if (k === 'anim' || k === 'tcol' || k === 'shift') renderStage(); draw();
+          save(); applyLook(); if (k === 'anim' || k === 'tcol' || k === 'shift' || k === 'wcs') { if (k === 'wcs') shownKey = ''; renderStage(); } draw();
         }; });
         var pk = $('#bgPick'); if (pk) pk.onclick = function () { $('#bgFile').click(); };
         var rm = $('#bgRem'); if (rm) rm.onclick = function () { removePicture(); draw(); };
@@ -598,7 +601,7 @@ body.disp #v-stage{cursor:pointer}
     var showFilters = !(L.filter === 'lists' && !L.list);
     $('#libSel').style.display = showFilters ? '' : 'none';
     $('#libSearch').style.display = showFilters ? '' : 'none'; $('#libLenRow').style.display = showFilters ? '' : 'none';
-    $('#libLen').textContent = 'Length: ' + (L.min || L.max ? lenText(L.min, L.max).replace(' words', '') : 'any'); $('#libLen').setAttribute('aria-pressed', !!(L.min || L.max)); $('#libSort').value = L.sort;
+    $('#libLen').textContent = 'Quote length: ' + (L.min || L.max ? lenText(L.min, L.max).replace(' words', '').toLowerCase() : 'any'); $('#libLen').setAttribute('aria-pressed', !!(L.min || L.max)); $('#libSort').value = L.sort;
     if (showFilters) {
       $('#libSel').innerHTML = '<select id="selAuth" aria-label="Author"><option value="">All authors</option>' + authors().map(function (a) { return '<option value="' + esc(a[0]) + '"' + (L.author === a[0] ? ' selected' : '') + '>' + esc(a[0]) + ' (' + a[1] + ')</option>'; }).join('') + '</select>' +
         '<select id="selTag" aria-label="Topic"><option value="">All topics</option>' + topics().map(function (a) { return '<option value="' + esc(a[0]) + '"' + (L.tag === a[0] ? ' selected' : '') + '>' + esc(a[0]) + ' (' + a[1] + ')</option>'; }).join('') + '</select>';
@@ -621,7 +624,7 @@ body.disp #v-stage{cursor:pointer}
       h2 += '<div class="row" style="margin-bottom:6px"><button class="btn sm" id="lBack" type="button">' + ic('back') + ' Lists</button><b class="grow">' + esc(ls ? ls.name : '') + '</b><button class="btn sm go" id="lPlay" type="button">' + ic('play') + ' Play</button><button class="btn sm" id="lMore" type="button">...</button></div>';
     }
     items.slice(0, L.limit).forEach(function (q) {
-      h2 += '<div class="q"><button class="tap" type="button" data-id="' + esc(q.id) + '"><div class="t" dir="auto">' + esc(q.text) + '</div><div class="a">' + esc(q.attribution || 'Unknown') + trTags(q) + '<span class="tag">' + wordsTag(wordsOf(q.text)) + '</span></div></button><button class="ic" type="button" data-fav="' + esc(q.id) + '" aria-label="Favorite" aria-pressed="' + !!q.favorite + '"' + (q.favorite ? ' style="color:#f43f5e"' : '') + '>' + ic('heart', q.favorite) + '</button></div>';
+      h2 += '<div class="q"><button class="tap" type="button" data-id="' + esc(q.id) + '"><div class="t" dir="auto">' + esc(q.text) + '</div><div class="a">' + esc(q.attribution || 'Unknown') + trTags(q) + wcPill(wordsOf(q.text)) + '</div></button><button class="ic" type="button" data-fav="' + esc(q.id) + '" aria-label="Favorite" aria-pressed="' + !!q.favorite + '"' + (q.favorite ? ' style="color:#f43f5e"' : '') + '>' + ic('heart', q.favorite) + '</button></div>';
     });
     if (!items.length) h2 += '<p class="mut" style="padding:16px 0">Nothing matches. Clear the search or the filters.</p>';
     if (items.length > L.limit) h2 += '<div style="text-align:center;padding:12px"><button class="btn" id="moreBtn" type="button">Show more (' + (items.length - L.limit) + ' left)</button></div>';
@@ -1199,6 +1202,7 @@ function lenText(min, max) { return max && min ? min + ' to ' + max + ' words' :
 function wordsTag(n) { return n + (n === 1 ? ' word' : ' words'); }
 // WC-CORE-END
 
+  function wcPill(n) { var t = wordsTag(n); return '<span class="tag wc" title="' + t + '" aria-label="' + t + '">' + ic('lines') + n + '</span>'; }
   // ---- Lite side: Library filter and sort, playlist range, live count in Add/Edit ----
   function lenSheet(title, cur, count, onApply) {
     var st = { min: cur.min || 0, max: cur.max || 0 };
@@ -1219,8 +1223,8 @@ function wordsTag(n) { return n + (n === 1 ? ' word' : ' words'); }
     draw();
   }
   function countIn(min, max) { return S.quotes.filter(function (q) { return inLen(wordsOf(q.text), min, max); }).length; }
-  function libLenSheet() { lenSheet('Length in the Library', { min: L.min, max: L.max }, countIn, function (mn, mx) { L.min = mn; L.max = mx; L.limit = 60; renderLib(); }); }
-  function playLenSheet() { lenSheet('Length on the Stage', { min: S.set.lenMin, max: S.set.lenMax }, countIn, function (mn, mx) { S.set.lenMin = mn; S.set.lenMax = mx; save(); stageId = null; hist = []; shownKey = ''; renderStage(); tm.left = S.set.timer * 1000; }); }
+  function libLenSheet() { lenSheet('Quote length in words', { min: L.min, max: L.max }, countIn, function (mn, mx) { L.min = mn; L.max = mx; L.limit = 60; renderLib(); }); }
+  function playLenSheet() { lenSheet('Quote length in words (what plays)', { min: S.set.lenMin, max: S.set.lenMax }, countIn, function (mn, mx) { S.set.lenMin = mn; S.set.lenMax = mx; save(); stageId = null; hist = []; shownKey = ''; renderStage(); tm.left = S.set.timer * 1000; }); }
   function playLen() { return { min: cleanLen(S.set.lenMin), max: cleanLen(S.set.lenMax) }; }
   function updateWc() { var e = $('#fWc'); if (e) e.textContent = wordsTag(wordsOf($('#fText').value)); }
   $('#fText').addEventListener('input', updateWc); $('#libLen').onclick = libLenSheet; $('#libSort').onchange = function () { L.sort = this.value; L.limit = 60; renderLib(); };
