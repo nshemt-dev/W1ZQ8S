@@ -167,7 +167,7 @@ body.sel #topBtn{bottom:calc(env(safe-area-inset-bottom) + 150px)}
 
   <section id="v-more" class="view" hidden>
     <div class="top" style="padding-left:0;padding-right:0"><span class="dot"></span><h1>More</h1></div>
-    <div class="mrow"><b>Import quotes</b><div class="mut">From a Subtext JSON file. It merges: nothing you have is overwritten.</div><div style="margin-top:8px"><label class="btn" for="impFile" style="margin:0;color:var(--txt)">Choose a file</label><input id="impFile" type="file" accept=".json,application/json,text/plain" style="display:none"></div></div>
+    <div class="mrow"><b>Import quotes</b><div class="mut">From one or several Subtext JSON files. It merges: nothing you have is overwritten.</div><div style="margin-top:8px"><label class="btn" for="impFile" style="margin:0;color:var(--txt)">Choose files</label><input id="impFile" type="file" multiple accept=".json,application/json,text/plain" style="display:none"></div></div>
     <div class="mrow"><b>Export / backup</b><div class="mut" id="bkStatus"></div><div class="row" style="margin-top:8px"><button id="exDl" class="btn go" type="button">Download file</button><button id="exSh" class="btn" type="button">Share file</button></div></div>
     <div class="mrow"><b>Sync with the PC app</b><div class="mut" id="syTxt"></div><div class="mut">Moves quotes, lists, favorites and translations both ways. Nothing is deleted or overwritten silently, and you see a preview first.</div><div class="row" style="margin-top:8px"><button id="sySave" class="btn go" type="button">Save sync file</button><label class="btn" for="syFile" style="margin:0;color:var(--txt)">Open sync file</label><input id="syFile" type="file" accept=".json,application/json,text/plain" style="display:none"></div><div id="syFolderRow" class="row" style="margin-top:8px"><button id="syPick" class="btn" type="button">Choose folder</button><button id="syNow" class="btn" type="button">Sync now</button><button id="syAutoB" class="chip" type="button" aria-pressed="false">Auto-save after changes</button><button id="syOpenB" class="chip" type="button" aria-pressed="false">Check on open</button></div></div>
     <div class="mrow" id="gRow"><b>Google Drive sync (automatic)</b><div class="mut" id="gTxt"></div><div class="mut" id="gUri" style="word-break:break-all"></div><input id="gClient" placeholder="Google client ID" autocomplete="off" style="width:100%;margin-top:8px"><div class="row" style="margin-top:8px"><button id="gSaveId" class="btn" type="button">Save ID</button><button id="gIn" class="btn go" type="button">Sign in</button><button id="gNow" class="btn" type="button">Sync now</button><button id="gOut" class="btn" type="button">Sign out</button><button id="gAutoB" class="chip" type="button" aria-pressed="false">Auto-sync</button></div><div class="mut" style="margin-top:6px">Uses a hidden app folder in your Drive. A newer version is never merged without showing you a preview first. Deletions sync here and are Undo-able.</div></div>
@@ -193,7 +193,7 @@ body.sel #topBtn{bottom:calc(env(safe-area-inset-bottom) + 150px)}
 <script>
 (function () {
   'use strict';
-  var VERSION = '0.8.2';
+  var VERSION = '0.8.3';
   var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1' };
   var bgPic = '';
   function $(s, r) { return (r || document).querySelector(s); }
@@ -1447,8 +1447,31 @@ function wordsTag(n) { return n + (n === 1 ? ' word' : ' words'); }
     toast('Added ' + r.added + ', skipped ' + r.skipped + ' already here' + (r.lists ? ', ' + r.lists + ' list(s)' : '') + (r.bad ? ', ' + r.bad + ' unreadable' : ''));
     return r;
   }
+  // SV-246: several files at once; each merges like a single file, one summary, one Undo for the whole batch
+  function readText(f) { return new Promise(function (res) { var rd = new FileReader(); rd.onload = function () { res({ t: rd.result }); }; rd.onerror = function () { res({ err: 'could not be read' }); }; rd.readAsText(f); }); }
+  function importFiles(fl) {
+    toast('Reading ' + fl.length + ' files...');
+    return Promise.all(fl.map(readText)).then(function (tx) {
+      var snap = JSON.stringify([S.quotes, S.lists, S.set.changes]), rows = [];
+      fl.forEach(function (f, i) {
+        var n = f.name || 'file ' + (i + 1); if (tx[i].err) { rows.push({ n: n, err: tx[i].err }); return; }
+        var data; try { data = JSON.parse(String(tx[i].t).replace(/^﻿/, '')); } catch (_) { rows.push({ n: n, err: 'not a Subtext JSON file' }); return; }
+        var r = importData(data); rows.push(r ? { n: n, add: r.added, skip: r.skipped } : { n: n, err: 'no quotes found' });
+      });
+      importReport(rows, snap); return rows;
+    });
+  }
+  function importReport(rows, snap) {
+    var ok = rows.filter(function (r) { return !r.err; }), add = 0, skip = 0; ok.forEach(function (r) { add += r.add; skip += r.skip; });
+    sheet('<h3>Imported ' + rows.length + ' files</h3>' + rows.map(function (r) { return '<div class="srow"><span class="grow" style="word-break:break-all">' + esc(r.n) + '</span><span class="mut">' + (r.err ? esc(r.err) : '+' + r.add + (r.skip ? ' (' + r.skip + ' here)' : '')) + '</span></div>'; }).join('') +
+      '<p><b>Total: +' + add + ' added, ' + skip + ' skipped' + (rows.length - ok.length ? ', ' + (rows.length - ok.length) + ' not imported' : '') + '</b></p><div class="row"><button class="btn go grow" id="imDone" type="button">OK</button><button class="btn" id="imUndo" type="button">Undo all</button></div>', function () {
+      $('#imDone').onclick = closeSheet;
+      $('#imUndo').onclick = function () { var r = JSON.parse(snap); S.quotes = r[0]; S.lists = r[1]; S.set.changes = r[2]; save(); renderAll(); closeSheet(); toast('Import undone'); };
+    });
+  }
   $('#impFile').addEventListener('change', function (e) {
-    var f = e.target.files && e.target.files[0]; if (!f) return;
+    var fl = e.target.files ? Array.prototype.slice.call(e.target.files) : []; if (fl.length > 1) { importFiles(fl); e.target.value = ''; return; }
+    var f = fl[0]; if (!f) return;
     var rd = new FileReader(); rd.onload = function () { importText(rd.result); }; rd.onerror = function () { toast('Could not read that file'); }; rd.readAsText(f); e.target.value = '';
   });
   function buildExport() {
@@ -1627,7 +1650,7 @@ function wordsTag(n) { return n + (n === 1 ? ' word' : ' words'); }
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) {}
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
 
-  window.Lite = { pkOpen: pkOpen, pkChosen: pkChosen, SEL: SEL, selToggleMode: selToggleMode, selTap: selTap, selList: selList, selAddTo: selAddTo, selFav: selFav, libNewList: libNewList, scInfo: scInfo, scTo: scTo, scRefresh: scRefresh, wordsOf: wordsOf, inLen: inLen, lenText: lenText, libLenSheet: libLenSheet, playLenSheet: playLenSheet, playLen: playLen, SYD: SYD, driveSync: driveSync, driveCheck: driveCheck, renderGoogle: renderGoogle, SYNC: SYNC, syncPreview: syncPreview, syncOpenText: syncOpenText, syBundle: syBundle, syncSaveFile: syncSaveFile, trSave: trSave, trRemove: trRemove, trIdx: trIdx, trSheet: trSheet, findDupGroups: findDupGroups, dupJob: dupJob, dupMerge: dupMerge, dupSheet: dupSheet, DS: DS, shOpts: shOpts, pictureSheet: pictureSheet, SHAPES: SHAPES, resetLook: resetLook, bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, makeImage: makeImage, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
+  window.Lite = { importFiles: importFiles, pkOpen: pkOpen, pkChosen: pkChosen, SEL: SEL, selToggleMode: selToggleMode, selTap: selTap, selList: selList, selAddTo: selAddTo, selFav: selFav, libNewList: libNewList, scInfo: scInfo, scTo: scTo, scRefresh: scRefresh, wordsOf: wordsOf, inLen: inLen, lenText: lenText, libLenSheet: libLenSheet, playLenSheet: playLenSheet, playLen: playLen, SYD: SYD, driveSync: driveSync, driveCheck: driveCheck, renderGoogle: renderGoogle, SYNC: SYNC, syncPreview: syncPreview, syncOpenText: syncOpenText, syBundle: syBundle, syncSaveFile: syncSaveFile, trSave: trSave, trRemove: trRemove, trIdx: trIdx, trSheet: trSheet, findDupGroups: findDupGroups, dupJob: dupJob, dupMerge: dupMerge, dupSheet: dupSheet, DS: DS, shOpts: shOpts, pictureSheet: pictureSheet, SHAPES: SHAPES, resetLook: resetLook, bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, makeImage: makeImage, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
 })();
 </script>
 </body>
