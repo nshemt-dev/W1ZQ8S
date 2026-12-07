@@ -109,6 +109,8 @@ body.disp #v-stage{cursor:pointer}
 #scrubBub.on{display:block}
 #topBtn{position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom) + 70px);z-index:8;display:none;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 #topBtn.on{display:inline-flex}
+#sheetTop{position:fixed;right:14px;z-index:21;display:none;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+#sheetTop.on{display:inline-flex}
 body.sel #topBtn{bottom:calc(env(safe-area-inset-bottom) + 150px)}
 /* sheet + toast */
 #sheetBg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:20}
@@ -185,13 +187,13 @@ body.sel #topBtn{bottom:calc(env(safe-area-inset-bottom) + 150px)}
   </nav>
 </div>
 <input id="bgFile" type="file" accept="image/*" style="display:none">
-<div id="sheetBg"><div id="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="sheetBg"><div id="sheet" role="dialog" aria-modal="true"></div><button type="button" class="ic" id="sheetTop" aria-label="Back to the top of this sheet" data-ic="up"></button></div>
 <div id="toast" role="status"></div>
 
 <script>
 (function () {
   'use strict';
-  var VERSION = '0.8.1';
+  var VERSION = '0.8.2';
   var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1' };
   var bgPic = '';
   function $(s, r) { return (r || document).querySelector(s); }
@@ -277,8 +279,9 @@ body.sel #topBtn{bottom:calc(env(safe-area-inset-bottom) + 150px)}
   function sheet(html, mount) {
     var bg = $('#sheetBg'), sh = $('#sheet'); sh.innerHTML = html; bg.classList.add('on');
     if (mount) mount(sh);
+    sheetTopRefresh();
   }
-  function closeSheet() { $('#sheetBg').classList.remove('on'); $('#sheet').innerHTML = ''; }
+  function closeSheet() { $('#sheetBg').classList.remove('on'); $('#sheet').innerHTML = ''; sheetTopRefresh(); }
   function act(msg, fn) {
     var snap = JSON.stringify([S.quotes, S.lists, S.set.changes]);
     fn(); save(); renderAll();
@@ -301,7 +304,7 @@ body.sel #topBtn{bottom:calc(env(safe-area-inset-bottom) + 150px)}
     cur = v;
     $$('.view').forEach(function (e) { e.hidden = e.id !== 'v-' + v; });
     $$('#tabs button').forEach(function (b) { b.setAttribute('aria-current', b.dataset.v === v ? 'true' : 'false'); });
-    if (v !== 'lib') { if (SEL.on) selOff(); scHide(); }
+    if (v !== 'lib') { if (SEL.on) selOff(); scHide(); topRefresh(); }
     if (v === 'lib') renderLib(); if (v === 'more') renderMore(); if (v === 'stage') renderStage();
     if (v === 'add') renderAdd();
     timerSync();
@@ -1353,9 +1356,17 @@ function wordsTag(n) { return n + (n === 1 ? ' word' : ' words'); }
     s.addEventListener('pointermove', function (e) { if (SC.drag) scDrag(e); });
     var up = function () { SC.drag = false; $('#scrubBub').classList.remove('on'); scRefresh(); };
     s.addEventListener('pointerup', up); s.addEventListener('pointercancel', up);
-    v.addEventListener('scroll', function () { if (!SC.drag) scRefresh(); }, { passive: true });
-    $('#topBtn').onclick = function () { try { v.scrollTo({ top: 0, behavior: 'smooth' }); } catch (_) { v.scrollTop = 0; } };
+    // SV-245: the same round up-arrow on every long screen (Library, Add, More) and every long sheet
+    $$('.view').forEach(function (x) { x.addEventListener('scroll', function () { if (x.id === 'v-lib') { if (!SC.drag) scRefresh(); } else topRefresh(); }, { passive: true }); });
+    $('#topBtn').onclick = function () { var c = $('#v-' + cur) || v; try { c.scrollTo({ top: 0, behavior: 'smooth' }); } catch (_) { c.scrollTop = 0; } };
+    var sh = $('#sheet'); sh.addEventListener('scroll', sheetTopRefresh, { passive: true });
+    $('#sheetTop').onclick = function () { try { sh.scrollTo({ top: 0, behavior: 'smooth' }); } catch (_) { sh.scrollTop = 0; } };
   })();
+  function topRefresh() { var c = $('#v-' + cur); $('#topBtn').classList.toggle('on', !!c && cur !== 'stage' && c.scrollTop > 400 && !SC.drag); }
+  function sheetTopRefresh() {
+    var sh = $('#sheet'), b = $('#sheetTop'), on = $('#sheetBg').classList.contains('on') && sh.scrollTop > 250;
+    b.classList.toggle('on', on); if (on) b.style.top = Math.max(8, Math.round(sh.getBoundingClientRect().top - 54)) + 'px';
+  }
   // ---------- SV-243b: "Add quotes" picker for a list (searches ALL quotes, not only the list) ----------
   var PK = { lid: '', q: '', ids: {}, lim: 80 };
   function pkMatch() {
