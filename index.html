@@ -95,6 +95,21 @@ body.disp #v-stage{cursor:pointer}
 .q .tap{flex:1;min-width:0;text-align:start;background:none;border:0;padding:0}
 .q .ic{width:40px;height:40px;background:none;border:0}
 .sel2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+/* SV-243 select mode and fast scroll */
+#libSelBtn[aria-pressed=true]{background:var(--acc);color:var(--accTxt);border-color:var(--acc)}
+.q .pick{width:28px;height:28px;border:2px solid var(--line);border-radius:50%;background:none;margin:6px 6px 0 0;display:inline-flex;align-items:center;justify-content:center;padding:0;color:var(--accTxt)}
+.q .pick svg{width:16px;height:16px}
+.q.pk{background:var(--card2)}.q.pk .pick{background:var(--acc);border-color:var(--acc)}
+#selBar{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);margin:0 -16px;padding:10px 16px;z-index:6}
+#selBar .row{margin-top:8px}
+#scrub{position:absolute;right:0;top:190px;bottom:90px;width:28px;touch-action:none;z-index:8;opacity:0;pointer-events:none;transition:opacity .2s}
+#scrub.on{opacity:1;pointer-events:auto}
+#scrub b{position:absolute;right:3px;width:14px;height:48px;border-radius:7px;background:var(--acc);opacity:.9}
+#scrubBub{position:absolute;right:40px;background:var(--txt);color:var(--bg);border-radius:10px;padding:6px 12px;font-size:14px;font-weight:700;display:none;z-index:9}
+#scrubBub.on{display:block}
+#topBtn{position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom) + 70px);z-index:8;display:none;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+#topBtn.on{display:inline-flex}
+body.sel #topBtn{bottom:calc(env(safe-area-inset-bottom) + 150px)}
 /* sheet + toast */
 #sheetBg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:20}
 #sheetBg.on{display:flex}
@@ -127,14 +142,17 @@ body.disp #v-stage{cursor:pointer}
 
   <section id="v-lib" class="view" hidden>
     <div id="libTop">
-      <div class="top" style="padding-left:0;padding-right:0"><span class="dot"></span><h1>Library</h1><span class="mut" id="libCount"></span></div>
+      <div class="top" style="padding-left:0;padding-right:0"><span class="dot"></span><h1>Library</h1><span class="mut" id="libCount"></span><button class="btn sm" id="libSelBtn" type="button" aria-pressed="false">Select</button><button class="btn sm go" id="libPlus" type="button" aria-label="New list">+ List</button></div>
       <input id="libSearch" type="search" placeholder="Search quotes, authors, topics" autocomplete="off">
       <div class="chips" id="libChips"></div>
       <div class="sel2" id="libSel"></div>
-      <div class="sel2" id="libLenRow"><button class="chip" id="libLen" type="button" aria-pressed="false" style="width:100%">Length: any</button><select id="libSort" aria-label="Sort"><option value="">Sort: default</option><option value="short">Shortest first</option><option value="long">Longest first</option></select></div>
+      <div class="sel2" id="libLenRow"><button class="chip" id="libLen" type="button" aria-pressed="false" style="width:100%">Length: any</button><select id="libSort" aria-label="Sort"><option value="">Sort: as added</option><option value="auth">Author A to Z</option><option value="short">Shortest first</option><option value="long">Longest first</option></select></div>
     </div>
     <div id="libBody"></div>
+    <div id="selBar" hidden></div>
   </section>
+  <div id="scrub" aria-label="Scroll the list"><b></b></div><div id="scrubBub"></div>
+  <button type="button" class="ic" id="topBtn" aria-label="Back to the top" data-ic="up"></button>
 
   <section id="v-add" class="view" hidden>
     <div class="top" style="padding-left:0;padding-right:0"><span class="dot"></span><h1 id="addTitle">Add a quote</h1></div>
@@ -173,7 +191,7 @@ body.disp #v-stage{cursor:pointer}
 <script>
 (function () {
   'use strict';
-  var VERSION = '0.7.1';
+  var VERSION = '0.8.0';
   var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1' };
   var bgPic = '';
   function $(s, r) { return (r || document).querySelector(s); }
@@ -193,6 +211,8 @@ body.disp #v-stage{cursor:pointer}
     play: 'M5 3l14 9-14 9V3z',
     book: 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5A2.5 2.5 0 0 0 6.5 22H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15z',
     plus: 'M12 5v14M5 12h14',
+    check: 'M20 6L9 17l-5-5',
+    up: 'M12 19V5M5 12l7-7 7 7',
     menu: 'M3 6h18M3 12h18M3 18h18',
     lines: 'M4 6h16M4 12h16M4 18h9',
     edit: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z',
@@ -281,6 +301,7 @@ body.disp #v-stage{cursor:pointer}
     cur = v;
     $$('.view').forEach(function (e) { e.hidden = e.id !== 'v-' + v; });
     $$('#tabs button').forEach(function (b) { b.setAttribute('aria-current', b.dataset.v === v ? 'true' : 'false'); });
+    if (v !== 'lib') { if (SEL.on) selOff(); scHide(); }
     if (v === 'lib') renderLib(); if (v === 'more') renderMore(); if (v === 'stage') renderStage();
     if (v === 'add') renderAdd();
     timerSync();
@@ -590,7 +611,8 @@ body.disp #v-stage{cursor:pointer}
     if (L.tag) a = a.filter(function (q) { return (q.tags || []).indexOf(L.tag) >= 0; });
     if (L.q) { var n = norm(L.q); a = a.filter(function (q) { return norm(q.text + ' ' + q.attribution + ' ' + (q.tags || []).join(' ')).indexOf(n) >= 0; }); }
     if (L.min || L.max) a = a.filter(function (q) { return inLen(wordsOf(q.text), L.min, L.max); });
-    if (L.sort) { var k = L.sort === 'short' ? 1 : -1; a = a.map(function (q, i) { return [wordsOf(q.text), i, q]; }).sort(function (x, y) { return (x[0] - y[0]) * k || x[1] - y[1]; }).map(function (r) { return r[2]; }); }
+    if (L.sort === 'auth') { a = a.map(function (q, i) { return [i, q]; }).sort(function (x, y) { return String(x[1].attribution || 'Unknown').localeCompare(String(y[1].attribution || 'Unknown')) || x[0] - y[0]; }).map(function (r) { return r[1]; }); }
+    else if (L.sort) { var k =L.sort === 'short' ? 1 : -1; a = a.map(function (q, i) { return [wordsOf(q.text), i, q]; }).sort(function (x, y) { return (x[0] - y[0]) * k || x[1] - y[1]; }).map(function (r) { return r[2]; }); }
     return a;
   }
   function renderLib() {
@@ -599,6 +621,8 @@ body.disp #v-stage{cursor:pointer}
     $('#libChips').innerHTML = [['all', 'All'], ['fav', 'Favorites ' + favN], ['lists', 'Lists ' + S.lists.length], ['tr', 'Translated ' + S.quotes.filter(function (q) { return trList(q).length; }).length]].map(function (c) { return '<button class="chip" type="button" data-f="' + c[0] + '" aria-pressed="' + (L.filter === c[0]) + '">' + c[1] + '</button>'; }).join('');
     $$('#libChips .chip').forEach(function (b) { b.onclick = function () { L.filter = b.dataset.f; L.list = ''; L.limit = 60; renderLib(); }; });
     var showFilters = !(L.filter === 'lists' && !L.list);
+    if (!showFilters && SEL.on) selOff();
+    libChrome(showFilters);
     $('#libSel').style.display = showFilters ? '' : 'none';
     $('#libSearch').style.display = showFilters ? '' : 'none'; $('#libLenRow').style.display = showFilters ? '' : 'none';
     $('#libLen').textContent = 'Quote length: ' + (L.min || L.max ? lenText(L.min, L.max).replace(' words', '').toLowerCase() : 'any'); $('#libLen').setAttribute('aria-pressed', !!(L.min || L.max)); $('#libSort').value = L.sort;
@@ -614,9 +638,9 @@ body.disp #v-stage{cursor:pointer}
       if (!S.lists.length) h += '<p class="mut">No lists yet. A list is a private set of quotes you can play on the Stage.</p>';
       S.lists.forEach(function (l) { h += '<button class="srow" data-l="' + esc(l.id) + '">' + ic('list') + '<span class="grow">' + esc(l.name) + '</span><span class="mut">' + l.ids.length + '</span></button>'; });
       body.innerHTML = h;
-      $('#newList').onclick = function () { askName('New list', '', function (n) { var l = createList(n); if (l) { save(); renderAll(); } }); };
+      $('#newList').onclick = libNewList;
       $$('[data-l]', body).forEach(function (b) { b.onclick = function () { L.list = b.dataset.l; L.limit = 60; renderLib(); }; });
-      return;
+      libTail(); return;
     }
     var items = libItems(), h2 = '';
     if (L.filter === 'lists' && L.list) {
@@ -624,14 +648,17 @@ body.disp #v-stage{cursor:pointer}
       h2 += '<div class="row" style="margin-bottom:6px"><button class="btn sm" id="lBack" type="button">' + ic('back') + ' Lists</button><b class="grow">' + esc(ls ? ls.name : '') + '</b><button class="btn sm go" id="lPlay" type="button">' + ic('play') + ' Play</button><button class="btn sm" id="lMore" type="button">...</button></div>';
     }
     items.slice(0, L.limit).forEach(function (q) {
-      h2 += '<div class="q"><button class="tap" type="button" data-id="' + esc(q.id) + '"><div class="t" dir="auto">' + esc(q.text) + '</div><div class="a">' + esc(q.attribution || 'Unknown') + trTags(q) + wcPill(wordsOf(q.text)) + '</div></button><button class="ic" type="button" data-fav="' + esc(q.id) + '" aria-label="Favorite" aria-pressed="' + !!q.favorite + '"' + (q.favorite ? ' style="color:#f43f5e"' : '') + '>' + ic('heart', q.favorite) + '</button></div>';
+      h2 += '<div class="q' + (SEL.on && SEL.ids[q.id] ? ' pk' : '') + '"><button class="tap" type="button" data-id="' + esc(q.id) + '"><div class="t" dir="auto">' + esc(q.text) + '</div><div class="a">' + esc(q.attribution || 'Unknown') + trTags(q) + wcPill(wordsOf(q.text)) + '</div></button>' + rowSide(q) + '</div>';
     });
     if (!items.length) h2 += '<p class="mut" style="padding:16px 0">Nothing matches. Clear the search or the filters.</p>';
-    if (items.length > L.limit) h2 += '<div style="text-align:center;padding:12px"><button class="btn" id="moreBtn" type="button">Show more (' + (items.length - L.limit) + ' left)</button></div>';
+    if (items.length > L.limit) h2 += '<div class="row" style="justify-content:center;padding:12px"><button class="btn" id="moreBtn" type="button">Show more (' + (items.length - L.limit) + ' left)</button><button class="btn" id="allBtn" type="button">Show all ' + items.length + '</button></div>';
     body.innerHTML = h2;
-    $$('[data-id]', body).forEach(function (b) { b.onclick = function () { quoteSheet(b.dataset.id); }; });
+    $$('[data-id]', body).forEach(function (b) { b.onclick = function () { if (SEL.on) selTap(b.dataset.id, b.parentNode); else quoteSheet(b.dataset.id); }; });
+    $$('[data-pick]', body).forEach(function (b) { b.onclick = function () { selTap(b.dataset.pick, b.parentNode); }; });
     $$('[data-fav]', body).forEach(function (b) { b.onclick = function () { toggleFav(b.dataset.fav); }; });
     var mb = $('#moreBtn'); if (mb) mb.onclick = function () { L.limit += 60; renderLib(); };
+    var ab = $('#allBtn'); if (ab) ab.onclick = function () { L.limit = 1e9; renderLib(); };
+    libTail();
     if (L.filter === 'lists' && L.list) {
       $('#lBack').onclick = function () { L.list = ''; renderLib(); };
       $('#lPlay').onclick = function () { S.set.src = { t: 'list', id: L.list }; save(); stageId = null; hist = []; show('stage'); };
@@ -1228,6 +1255,104 @@ function wordsTag(n) { return n + (n === 1 ? ' word' : ' words'); }
   function playLen() { return { min: cleanLen(S.set.lenMin), max: cleanLen(S.set.lenMax) }; }
   function updateWc() { var e = $('#fWc'); if (e) e.textContent = wordsTag(wordsOf($('#fText').value)); }
   $('#fText').addEventListener('input', updateWc); $('#libLen').onclick = libLenSheet; $('#libSort').onchange = function () { L.sort = this.value; L.limit = 60; renderLib(); };
+  // ---------- SV-243: New list button, Select mode (add many to a list), fast scroll ----------
+  var SEL = { on: false, ids: {} };
+  function selList() { var a = []; libItems().forEach(function (q) { if (SEL.ids[q.id]) a.push(q.id); }); return a; }
+  function selOff() { SEL.on = false; SEL.ids = {}; document.body.classList.remove('sel'); }
+  function rowSide(q) {
+    if (SEL.on) return '<button class="pick" type="button" data-pick="' + esc(q.id) + '" aria-label="Select" aria-pressed="' + !!SEL.ids[q.id] + '">' + (SEL.ids[q.id] ? ic('check') : '') + '</button>';
+    return '<button class="ic" type="button" data-fav="' + esc(q.id) + '" aria-label="Favorite" aria-pressed="' + !!q.favorite + '"' + (q.favorite ? ' style="color:#f43f5e"' : '') + '>' + ic('heart', q.favorite) + '</button>';
+  }
+  function selTap(id, row) {
+    if (SEL.ids[id]) delete SEL.ids[id]; else SEL.ids[id] = 1;
+    if (row) { var on = !!SEL.ids[id]; row.classList.toggle('pk', on); var p = row.querySelector('.pick'); if (p) { p.setAttribute('aria-pressed', on); p.innerHTML = on ? ic('check') : ''; } }
+    selBar();
+  }
+  function selBar() {
+    var b = $('#selBar'); if (!b) return;
+    if (!SEL.on) { b.hidden = true; b.innerHTML = ''; return; }
+    var n = selList().length, total = libItems().length, inList = L.filter === 'lists' && L.list;
+    b.hidden = false;
+    b.innerHTML = '<div class="row"><b class="grow" id="selN">' + n + ' selected</b><button class="btn sm" id="selAll" type="button">Select all ' + total + '</button><button class="btn sm" id="selNone" type="button">None</button></div>' +
+      '<div class="row"><button class="btn sm go grow" id="selAdd" type="button">' + ic('list') + ' Add to list</button><button class="btn sm" id="selFav" type="button">' + ic('heart') + ' Favorite</button>' + (inList ? '<button class="btn sm" id="selRm" type="button">Remove</button>' : '') + '</div>';
+    $('#selAll').onclick = function () { libItems().forEach(function (q) { SEL.ids[q.id] = 1; }); renderLib(); };
+    $('#selNone').onclick = function () { SEL.ids = {}; renderLib(); };
+    $('#selAdd').onclick = selAddSheet; $('#selFav').onclick = selFav;
+    if (inList) $('#selRm').onclick = selRemove;
+  }
+  function selAddSheet() {
+    var ids = selList(); if (!ids.length) { toast('Tick some quotes first'); return; }
+    var h = '<h3>Add ' + ids.length + ' quote' + (ids.length === 1 ? '' : 's') + ' to...</h3>';
+    S.lists.forEach(function (l) { h += '<button class="srow" data-l="' + esc(l.id) + '">' + ic('list') + '<span class="grow">' + esc(l.name) + '</span><span class="mut">' + l.ids.length + '</span></button>'; });
+    h += '<button class="srow" id="saNew">' + ic('plus') + ' New list...</button>';
+    sheet(h, function (sh) {
+      $$('[data-l]', sh).forEach(function (b) { b.onclick = function () { closeSheet(); selAddTo(b.dataset.l, ids); }; });
+      $('#saNew').onclick = function () { askName('New list', '', function (n) { var l = createList(n); if (l) selAddTo(l.id, ids); }); };
+    });
+  }
+  function selAddTo(lid, ids) {
+    var l = listById(lid); if (!l) return;
+    var have = {}; l.ids.forEach(function (i) { have[i] = 1; });
+    var fresh = ids.filter(function (i) { return !have[i]; }), skip = ids.length - fresh.length, nm = l.name;
+    selOff();
+    act('Added ' + fresh.length + ' to "' + nm + '"' + (skip ? ' (' + skip + ' were already there)' : ''), function () { fresh.forEach(function (i) { addToList(lid, i); }); });
+  }
+  function selFav() {
+    var ids = selList(); if (!ids.length) { toast('Tick some quotes first'); return; }
+    var fresh = ids.filter(function (i) { var q = byId(i); return q && !q.favorite; }); selOff();
+    act(fresh.length + ' added to favorites', function () { fresh.forEach(function (i) { byId(i).favorite = true; }); touch(fresh.length); });
+  }
+  function selRemove() {
+    var ids = selList(), lid = L.list; if (!ids.length) { toast('Tick some quotes first'); return; } selOff();
+    act('Removed ' + ids.length + ' from the list', function () { ids.forEach(function (i) { removeFromList(lid, i); }); });
+  }
+  function libNewList() {
+    askName('New list', '', function (n) { var had = listByName(n), l = createList(n); if (!l) return; save(); renderAll(); toast(had ? 'A list named "' + l.name + '" already exists' : 'List "' + l.name + '" created'); });
+  }
+  function libChrome(showFilters) {
+    var s = $('#libSelBtn'); s.style.display = showFilters ? '' : 'none'; s.setAttribute('aria-pressed', SEL.on); s.textContent = SEL.on ? 'Cancel' : 'Select';
+    document.body.classList.toggle('sel', SEL.on);
+  }
+  function libTail() { selBar(); scRefresh(); }
+  function selToggleMode() { if (SEL.on) selOff(); else { SEL.on = true; SEL.ids = {}; } renderLib(); }
+  $('#libSelBtn').onclick = selToggleMode; $('#libPlus').onclick = libNewList;
+
+  // ---- fast scroll: top arrow and edge scrubber (Library) ----
+  var SC = { t: 0, drag: false };
+  function scMax(v) { return Math.max(0, v.scrollHeight - v.clientHeight); }
+  function scInfo(r) {
+    var rows = $$('#libBody .q'), n = rows.length; if (!n) return { i: 0, n: 0, txt: '' };
+    var i = Math.min(n - 1, Math.max(0, Math.round(r * (n - 1)))), txt = (i + 1) + ' of ' + n;
+    if (L.sort === 'auth') { var a = rows[i].querySelector('.a'), c = a ? a.textContent.trim().charAt(0).toUpperCase() : ''; if (c) txt = c; }
+    return { i: i, n: n, txt: txt };
+  }
+  function scHide() { var s = $('#scrub'); if (s) s.classList.remove('on'); $('#scrubBub').classList.remove('on'); $('#topBtn').classList.remove('on'); }
+  function scPaint() {
+    var v = $('#v-lib'), s = $('#scrub'), th = s.firstElementChild, mx = scMax(v), r = mx ? Math.min(1, v.scrollTop / mx) : 0;
+    th.style.top = Math.round(r * Math.max(0, s.clientHeight - 48)) + 'px'; return r;
+  }
+  function scRefresh() {
+    var v = $('#v-lib'); if (cur !== 'lib') return scHide();
+    $('#topBtn').classList.toggle('on', v.scrollTop > 400 && !SC.drag);
+    if (!$$('#libBody .q').length || scMax(v) < 200) { $('#scrub').classList.remove('on'); return; }
+    $('#scrub').classList.add('on'); scPaint();
+    clearTimeout(SC.t); SC.t = setTimeout(function () { if (!SC.drag) $('#scrub').classList.remove('on'); $('#scrubBub').classList.remove('on'); }, 1600);
+  }
+  function scTo(r) {
+    var v = $('#v-lib'), s = $('#scrub'), bub = $('#scrubBub'); r = Math.min(1, Math.max(0, r));
+    v.scrollTop = r * scMax(v); var inf = scInfo(r); bub.textContent = inf.txt; bub.classList.add('on');
+    bub.style.top = Math.round(s.offsetTop + r * Math.max(0, s.clientHeight - 48) + 8) + 'px'; scPaint(); return inf;
+  }
+  function scDrag(e) { var s = $('#scrub'), rc = s.getBoundingClientRect(); scTo((e.clientY - rc.top - 24) / Math.max(1, rc.height - 48)); }
+  (function () {
+    var s = $('#scrub'), v = $('#v-lib');
+    s.addEventListener('pointerdown', function (e) { SC.drag = true; try { s.setPointerCapture(e.pointerId); } catch (_) {} $('#topBtn').classList.remove('on'); scDrag(e); e.preventDefault(); });
+    s.addEventListener('pointermove', function (e) { if (SC.drag) scDrag(e); });
+    var up = function () { SC.drag = false; $('#scrubBub').classList.remove('on'); scRefresh(); };
+    s.addEventListener('pointerup', up); s.addEventListener('pointercancel', up);
+    v.addEventListener('scroll', function () { if (!SC.drag) scRefresh(); }, { passive: true });
+    $('#topBtn').onclick = function () { try { v.scrollTo({ top: 0, behavior: 'smooth' }); } catch (_) { v.scrollTop = 0; } };
+  })();
   // ---------- Import / Export ----------
   function cleanQuote(x) {
     var q = {}; Object.keys(x).forEach(function (k) { if (k !== 'art' && k !== 'images') q[k] = x[k]; });
@@ -1450,7 +1575,7 @@ function wordsTag(n) { return n + (n === 1 ? ' word' : ' words'); }
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) {}
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
 
-  window.Lite = { wordsOf: wordsOf, inLen: inLen, lenText: lenText, libLenSheet: libLenSheet, playLenSheet: playLenSheet, playLen: playLen, SYD: SYD, driveSync: driveSync, driveCheck: driveCheck, renderGoogle: renderGoogle, SYNC: SYNC, syncPreview: syncPreview, syncOpenText: syncOpenText, syBundle: syBundle, syncSaveFile: syncSaveFile, trSave: trSave, trRemove: trRemove, trIdx: trIdx, trSheet: trSheet, findDupGroups: findDupGroups, dupJob: dupJob, dupMerge: dupMerge, dupSheet: dupSheet, DS: DS, shOpts: shOpts, pictureSheet: pictureSheet, SHAPES: SHAPES, resetLook: resetLook, bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, makeImage: makeImage, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
+  window.Lite = { SEL: SEL, selToggleMode: selToggleMode, selTap: selTap, selList: selList, selAddTo: selAddTo, selFav: selFav, libNewList: libNewList, scInfo: scInfo, scTo: scTo, scRefresh: scRefresh, wordsOf: wordsOf, inLen: inLen, lenText: lenText, libLenSheet: libLenSheet, playLenSheet: playLenSheet, playLen: playLen, SYD: SYD, driveSync: driveSync, driveCheck: driveCheck, renderGoogle: renderGoogle, SYNC: SYNC, syncPreview: syncPreview, syncOpenText: syncOpenText, syBundle: syBundle, syncSaveFile: syncSaveFile, trSave: trSave, trRemove: trRemove, trIdx: trIdx, trSheet: trSheet, findDupGroups: findDupGroups, dupJob: dupJob, dupMerge: dupMerge, dupSheet: dupSheet, DS: DS, shOpts: shOpts, pictureSheet: pictureSheet, SHAPES: SHAPES, resetLook: resetLook, bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, makeImage: makeImage, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
 })();
 </script>
 </body>
