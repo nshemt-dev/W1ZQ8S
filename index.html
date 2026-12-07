@@ -137,8 +137,8 @@ body.sel #topBtn{bottom:calc(env(safe-area-inset-bottom) + 150px)}
     <div id="tbar"><i></i></div>
     <div class="top" style="padding-left:0;padding-right:0"><span class="dot"></span><h1>Subtext Lite</h1></div>
     <div id="banner"></div>
-    <div class="row src" id="srcRow"><button id="srcBtn" class="btn sm" type="button"></button><button id="setBtn" class="btn sm" type="button" aria-label="Auto-play and look settings" data-ic="sliders"></button><button id="dispBtn" class="btn sm" type="button" aria-label="Display mode, hide the controls" data-ic="eye"></button></div>
-    <div class="stageBody" id="stageBody"><p id="sq" dir="auto"></p><div id="sa" dir="auto"></div><div id="sx"></div></div>
+    <div class="row src" id="srcRow"><button id="srcBtn" class="btn sm" type="button"></button><button id="setBtn" class="btn sm" type="button" aria-label="Auto-play and look settings" data-ic="sliders"></button><button id="dispBtn" class="btn sm" type="button" aria-label="Display mode, hide the controls" data-ic="eye"></button><button id="moodBtn" class="btn sm" type="button" aria-label="Mood and situation: play quotes that fit how you feel" data-ic="mood"></button></div>
+    <div class="stageBody" id="stageBody"><p id="sq" dir="auto"></p><div id="sa" dir="auto"></div><div id="sx"></div><div id="sm" class="row" style="justify-content:center;margin-top:8px"></div></div>
     <div class="actions" id="stageActions"></div>
     <div class="mut hint" style="text-align:center">Swipe left for the next quote, right to go back</div>
   </section>
@@ -195,8 +195,8 @@ body.sel #topBtn{bottom:calc(env(safe-area-inset-bottom) + 150px)}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.9.0';
-var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1' };
+var VERSION = '0.10.0';
+var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
 function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
@@ -216,6 +216,7 @@ plus: 'M12 5v14M5 12h14',
 check: 'M20 6L9 17l-5-5',
 up: 'M12 19V5M5 12l7-7 7 7',
 menu: 'M3 6h18M3 12h18M3 18h18',
+mood: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01',
 dots: 'M5 12h.01M12 12h.01M19 12h.01',
 lines: 'M4 6h16M4 12h16M4 18h9',
 edit: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z',
@@ -249,7 +250,7 @@ var SEED = [
 ['Know thyself.', 'Socrates', 'philosophy']
 ];
 var HILLEL = { text: 'אם אין אני לי, מי לי? וכשאני לעצמי, מה אני? ואם לא עכשיו, אימתי?', attribution: 'Hillel the Elder', tags: ['wisdom', 'action'], originLang: 'he', translations: [{ lang: 'en', text: 'If I am not for myself, who will be for me? And if I am only for myself, what am I? And if not now, when?', source: 'manual' }] };
-var S = { quotes: [], lists: [], notes: {}, set: { theme: 'auto', tr: false, changes: 0, lastExport: 0, snooze: 0, src: { t: 'all', id: '' }, timer: 0, timerLast: 10, anim: 'fade', speak: false, awake: true, size: 1, bg: 'default', tcol: 'aurora', shift: 0, pat: true, dim: 45, blur: 0, sh: { style: 'stage', shape: 'sq', author: true, tag: true }, notDup: [] } };
+var S = { quotes: [], lists: [], notes: {}, moods: { custom: [], edit: {}, marks: {}, inclU: true }, seen: {}, set: { theme: 'auto', tr: false, changes: 0, lastExport: 0, snooze: 0, src: { t: 'all', id: '' }, timer: 0, timerLast: 10, anim: 'fade', speak: false, awake: true, size: 1, bg: 'default', tcol: 'aurora', shift: 0, pat: true, dim: 45, blur: 0, sh: { style: 'stage', shape: 'sq', author: true, tag: true }, notDup: [] } };
 function mkSeed() {
 var a = SEED.map(function (r, i) { return { id: 'lite-seed-' + (i + 1), text: r[0], attribution: r[1], tags: r[2].split(','), favorite: false, origin: 'seed', originLang: 'en', translations: [], added: 0 }; });
 var h = Object.assign({ id: 'lite-seed-he', favorite: false, origin: 'seed', added: 0 }, HILLEL);
@@ -260,11 +261,13 @@ var q = sget(K.q, null);
 S.quotes = Array.isArray(q) ? q : mkSeed();
 var l = sget(K.l, []); S.lists = Array.isArray(l) ? l : [];
 var nt = sget(K.n, {}); S.notes = nt && typeof nt === 'object' && !Array.isArray(nt) ? nt : {};
+var mo = sget(K.m, null), md = { custom: [], edit: {}, marks: {}, inclU: true }; if (mo && typeof mo === 'object') { if (Array.isArray(mo.custom)) md.custom = mo.custom; if (mo.edit && typeof mo.edit === 'object') md.edit = mo.edit; if (mo.marks && typeof mo.marks === 'object') md.marks = mo.marks; if (mo.inclU === false) md.inclU = false; } S.moods = md;
+var sn = sget(K.sn, {}); S.seen = sn && typeof sn === 'object' && !Array.isArray(sn) ? sn : {};
 var s = sget(K.s, {}); S.set = Object.assign(S.set, s || {}); bgPic = sget(K.bg, ''); if (typeof bgPic !== 'string') bgPic = '';
 if (!S.set.src || typeof S.set.src !== 'object') S.set.src = { t: 'all', id: '' };
 if (q == null) save();
 }
-function save() { try { syncStamp(); } catch (_) {} sset(K.q, S.quotes); sset(K.l, S.lists); sset(K.n, S.notes); sset(K.s, S.set); try { syncAuto(); } catch (_) {} try { driveAuto(); } catch (_) {} }
+function save() { try { syncStamp(); } catch (_) {} sset(K.q, S.quotes); sset(K.l, S.lists); sset(K.n, S.notes); sset(K.m, S.moods); sset(K.s, S.set); try { syncAuto(); } catch (_) {} try { driveAuto(); } catch (_) {} }
 function touch(n) { S.set.changes = (S.set.changes || 0) + (n || 1); }
 var toastT = 0;
 function toast(msg, undo) {
@@ -433,9 +436,9 @@ if (!q || (pool().indexOf(q) < 0)) { q = pick(null); stageId = q ? q.id : null; 
 var pln = playLen(); $('#srcBtn').textContent = 'Playing: ' + srcName() + ' (' + pool().length + ')' + (pln.min || pln.max ? ' - ' + lenText(pln.min, pln.max).toLowerCase() : '');
 var sq = $('#sq'), sa = $('#sa'), sx = $('#sx'), acts = $('#stageActions');
 if (!q) {
-shownKey = ''; setQuoteText(sq, 'No quotes here yet.', 'none'); sq.className = 's3'; sa.textContent = (pln.min || pln.max) ? 'No quotes of this length. Change what plays.' : 'Add a quote, import a file, or change what is playing.'; sx.textContent = ''; acts.innerHTML = ''; renderBanner(); updateBar(); return;
+shownKey = ''; setQuoteText(sq, 'No quotes here yet.', 'none'); sq.className = 's3'; sa.textContent = (pln.min || pln.max) ? 'No quotes of this length. Change what plays.' : 'Add a quote, import a file, or change what is playing.'; sx.textContent = ''; acts.innerHTML = ''; moodBar(null); renderBanner(); updateBar(); return;
 }
-var t = shownText(q), key = q.id + '|' + trIdx(q), fresh = key !== shownKey; shownKey = key;
+var t = shownText(q), key = q.id + '|' + trIdx(q), fresh = key !== shownKey; shownKey = key; if (fresh) { try { seenBump(q.id); } catch (_) {} }
 sq.className = sizeCls(t); sq.dir = 'auto'; setQuoteText(sq, t, fresh ? effAnim() : 'none');
 sa.textContent = q.attribution || 'Unknown'; if (S.set.wcStage !== false) sa.insertAdjacentHTML('beforeend', wcPill(wordsOf(t)));
 var timerOn = S.set.timer > 0;
@@ -454,7 +457,7 @@ $('#aListen').onclick = function () { listen(q); };
 $('#aShare').onclick = function () { shareSheet(q); };
 if (hasTr) $('#aTr').onclick = function () { S.set.tr = (trIdx(q) + 1) % (q.translations.length + 1); save(); renderStage(); };
 $('#aNext').onclick = next; $('#aMore').onclick = function () { quoteSheet(q.id); };
-renderBanner(); updateBar();
+moodBar(q); renderBanner(); updateBar();
 }
 function toggleFav(id) { var q = byId(id); if (!q) return; q.favorite = !q.favorite; touch(); save(); renderAll(); }
 function timerActive() { return S.set.timer > 0 && !tm.paused && cur === 'stage' && !document.hidden && !$('#sheetBg').classList.contains('on') && !!stageId; }
@@ -656,6 +659,7 @@ sheet('<h3 dir="auto">' + esc(q.text.length > 120 ? q.text.slice(0, 117) + '...'
 '<button class="srow" data-a="fav">' + ic('heart', q.favorite) + ' ' + (q.favorite ? 'Remove from favorites' : 'Add to favorites') + '</button>' +
 '<button class="srow" data-a="list">' + ic('list') + ' Add to list...</button>' +
 '<button class="srow" data-a="notes">' + ic('edit') + ' Notes...' + (notesOf(id).length ? ' (' + notesOf(id).length + ')' : '') + '</button>' +
+'<button class="srow" data-a="mood">' + ic('mood') + ' Helps with a mood...</button>' +
 '<button class="srow" data-a="rel">' + ic('shuffle') + ' More like this...</button>' +
 '<button class="srow" data-a="tr">' + ic('globe') + ' Translation...' + (trList(q).length ? ' (' + trList(q).length + ')' : '') + '</button>' +
 '<button class="srow" data-a="share">' + ic('share') + ' Share...</button>' +
@@ -666,7 +670,7 @@ $$('.srow', sh).forEach(function (b) {
 b.onclick = function () {
 var a = b.dataset.a; closeSheet();
 if (a === 'stage') showOnStage(id); else if (a === 'fav') toggleFav(id); else if (a === 'list') listPicker(id);
-else if (a === 'notes') notesSheet(id); else if (a === 'rel') relatedSheet(id); else if (a === 'tr') trSheet(id); else if (a === 'share') shareSheet(q); else if (a === 'edit') openEdit(id); else if (a === 'del') delQuote(id);
+else if (a === 'notes') notesSheet(id); else if (a === 'rel') relatedSheet(id); else if (a === 'mood') markSheet(id); else if (a === 'tr') trSheet(id); else if (a === 'share') shareSheet(q); else if (a === 'edit') openEdit(id); else if (a === 'del') delQuote(id);
 };
 });
 });
@@ -1049,7 +1053,7 @@ syTimer = setTimeout(function () { SYF.allowed(syH, false).then(function (ok) { 
 }
 function syBundle() {
 var lists = S.lists.map(function (l) { return { name: l.name, quotes: l.ids.map(byId).filter(Boolean).map(function (q) { return { id: q.id, text: q.text }; }) }; });
-var b = SYNC.bundle(S.quotes.map(function (q) { return Object.assign({}, q); }), lists, 'lite-' + VERSION); if (Object.keys(S.notes || {}).length) b.notes = S.notes; return b;
+var b = SYNC.bundle(S.quotes.map(function (q) { return Object.assign({}, q); }), lists, 'lite-' + VERSION); if (Object.keys(S.notes || {}).length) b.notes = S.notes; var md = moodsData(); if (md) b.moods = md; return b;
 }
 SYNC = makeSyncCore({
 norm: norm, items: function () { return S.quotes; },
@@ -1071,8 +1075,8 @@ SYF = makeSyncFolder();
 function syWhen(t) { if (!t) return 'never'; var d = new Date(t), p = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getDate() + '/' + (d.getMonth() + 1) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
 function syncPreview(data, from, after, opt) {
 var p = SYNC.plan(data, opt); if (!p) { toast('No quotes found in that file'); return null; }
-var s = SYNC.summary(p), nn = notesNew(data && data.notes), rows; s.total += nn; rows = [
-[s.del, 'quote(s) deleted on the other device (Undo brings them back)'], [s.add, 'new quote(s)'], [s.tr, 'quote(s) get a translation'], [s.fav, 'new favorite(s)'], [s.lists, 'new list(s)'], [s.places, 'list place(s)'], [nn, 'new note(s)']
+var s = SYNC.summary(p), nn = notesNew(data && data.notes), nm = moodsNew(data && data.moods), rows; s.total += nn + nm; rows = [
+[s.del, 'quote(s) deleted on the other device (Undo brings them back)'], [s.add, 'new quote(s)'], [s.tr, 'quote(s) get a translation'], [s.fav, 'new favorite(s)'], [s.lists, 'new list(s)'], [s.places, 'list place(s)'], [nn, 'new note(s)'], [nm, 'mood setting(s)']
 ].filter(function (r) { return r[0]; }).map(function (r) { return '<div class="srow"><b>' + r[0] + '</b> ' + r[1] + '</div>'; }).join('');
 if (s.conflicts) rows += '<div class="srow"><b>' + s.conflicts + '</b> changed on both sides <span class="mut">(' + s.theirs + ' take the newer file, ' + (s.conflicts - s.theirs) + ' keep yours)</span></div>';
 var h = '<h3>Sync preview</h3><div class="mut">' + esc(from || 'Sync file') + '</div>' + (s.total || s.conflicts ? rows : '<div class="srow">Already in sync. Nothing to change.</div>') +
@@ -1081,7 +1085,7 @@ var h = '<h3>Sync preview</h3><div class="mut">' + esc(from || 'Sync file') + '<
 sheet(h, function () {
 $('#syNo').onclick = closeSheet;
 var go = $('#syGo'); if (go) go.onclick = function () {
-var snap = JSON.stringify([S.quotes, S.lists, S.set.changes]); SYNC.apply(p); mergeNotes(data && data.notes); S.set.syLast = Date.now(); save(); renderAll(); closeSheet();
+var snap = JSON.stringify([S.quotes, S.lists, S.set.changes]); SYNC.apply(p); mergeNotes(data && data.notes); mergeMoods(data && data.moods); S.set.syLast = Date.now(); save(); renderAll(); closeSheet();
 toast('Synced: ' + s.total + ' change(s)', function () { var r = JSON.parse(snap); S.quotes = r[0]; S.lists = r[1]; S.set.changes = r[2]; SYNC.prime(); save(); renderAll(); });
 if (after) after();
 };
@@ -1437,6 +1441,128 @@ $$('[data-i]', sh).forEach(function (b) { b.onclick = function () { closeSheet()
 var pl = $('#rlPlay'); if (pl) { var ids = r.items.map(function (x) { return x.q.id; }); pl.onclick = function () { closeSheet(); S.set.src = { t: 'ids', ids: ids, name: 'Like: ' + clip(q.text, 24) }; save(); stageId = null; hist = []; shownKey = ''; show('stage'); }; $('#rlList').onclick = function () { closeSheet(); selAddSheet(ids); }; }
 });
 }
+var MODES = [
+{ id: 'courage', g: 'mood', n: 'Need courage', tags: ['courage', 'resilience', 'grit', 'failure', 'mindset'], kw: ['fear', 'brave', 'courage', 'risk', 'dare', 'fail', 'odds', 'begin', 'start'], len: [0, 30] },
+{ id: 'anxious', g: 'mood', n: 'Anxious', tags: ['stoicism', 'mindset', 'philosophy', 'wisdom', 'perspective'], kw: ['worry', 'fear', 'calm', 'imagination', 'control', 'present', 'peace', 'anxi'], len: [0, 25] },
+{ id: 'tired', g: 'mood', n: 'Tired', tags: ['discipline', 'grit', 'resilience', 'focus'], kw: ['rest', 'tired', 'keep going', 'step', 'small', 'patience', 'persist', 'journey'], len: [0, 20] },
+{ id: 'unfocused', g: 'mood', n: 'Unfocused', tags: ['focus', 'discipline', 'craft', 'execution', 'preparation'], kw: ['focus', 'attention', 'distract', 'simple', 'priorit', 'work', 'today'], len: [0, 30] },
+{ id: 'down', g: 'mood', n: 'Down', tags: ['happiness', 'life', 'perspective', 'hope', 'love', 'kindness'], kw: ['hope', 'joy', 'grateful', 'light', 'tomorrow', 'smile', 'stars', 'love'], len: [0, 30] },
+{ id: 'proud', g: 'mood', n: 'Proud', tags: ['leadership', 'craft', 'execution'], kw: ['achiev', 'success', 'built', 'done', 'proud', 'celebrate', 'win', 'earn'], len: [0, 40] },
+{ id: 'morning', g: 'sit', n: 'Morning', tags: ['mindset', 'discipline', 'happiness', 'life'], kw: ['today', 'begin', 'morning', 'start', 'day'], len: [0, 30] },
+{ id: 'meeting', g: 'sit', n: 'Before a meeting', tags: ['leadership', 'preparation', 'communication'], kw: ['confiden', 'prepar', 'listen', 'lead', 'team', 'speak'], len: [0, 30] },
+{ id: 'commute', g: 'sit', n: 'Commute', tags: ['wisdom', 'life', 'technology', 'future'], kw: ['think', 'world', 'idea', 'learn'], len: [10, 60] },
+{ id: 'sleepless', g: 'sit', n: "Can't sleep", tags: ['stoicism', 'philosophy', 'poetic', 'perspective'], kw: ['peace', 'rest', 'still', 'quiet', 'calm', 'dream', 'night'], len: [0, 25] },
+{ id: 'bedtime', g: 'sit', n: 'Bedtime', tags: ['happiness', 'life', 'love', 'kindness'], kw: ['grateful', 'thank', 'peace', 'love', 'tomorrow', 'sleep'], len: [0, 25] },
+{ id: 'calm', g: 'energy', n: 'Calm down', tags: ['stoicism', 'philosophy', 'perspective'], kw: ['calm', 'peace', 'still', 'quiet', 'patience', 'breath'], len: [0, 25] },
+{ id: 'fire', g: 'energy', n: 'Fire me up', tags: ['courage', 'grit', 'leadership', 'execution', 'mamba', 'discipline'], kw: ['action', 'now', 'win', 'fight', 'rise', 'never', 'push', 'attack'], len: [0, 25] },
+{ id: 'challenge', g: 'other', n: 'Challenge me', tags: ['paradox', 'irony', 'failure', 'strategy', 'war'], kw: ['wrong', 'fool', 'lie', 'doubt', 'question', 'truth', 'however', 'but '], len: [0, 40] }
+];
+var TIMES = [[30, '30 seconds'], [120, '2 minutes'], [300, '5 minutes']];
+function mDef() { return { custom: [], edit: {}, marks: {}, inclU: true }; }
+function modeList() {
+var o = MODES.map(function (m) { var e = S.moods.edit[m.id] || {}; return { id: m.id, g: m.g, n: m.n, tags: e.tags || m.tags, kw: e.kw || m.kw, len: e.len || m.len, builtin: true, edited: !!S.moods.edit[m.id] }; });
+S.moods.custom.forEach(function (c) { o.push({ id: c.id, g: 'mood', n: c.n, tags: c.tags || [], kw: c.kw || [], len: c.len || [0, 0], builtin: false }); }); return o;
+}
+function modeById(id) { return modeList().filter(function (m) { return m.id === id; })[0] || null; }
+function moodScore(q, m) {
+var s = 0, tg = q.tags || [], lc = String(q.text).toLowerCase(), k = 0;
+m.tags.forEach(function (t) { if (tg.indexOf(t) >= 0) s += 3; });
+m.kw.forEach(function (w) { if (w && lc.indexOf(w) >= 0) k++; }); s += 1.5 * Math.min(k, 3);
+if (s && m.len && (m.len[0] || m.len[1])) s += inLen(wordsOf(q.text), m.len[0], m.len[1]) ? 1 : -2; // length only adjusts quotes that already fit by topic or words
+var mk = (S.moods.marks[q.id] || {})[m.id]; if (mk) s += mk.v > 0 ? 4 : -100;
+return s;
+}
+function moodPool() { return S.quotes.filter(function (q) { return S.moods.inclU || (q.tags || []).indexOf('unverified') < 0; }); }
+function shuf(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function moodPick(m, n) {
+n = n || 30; var sc = moodPool().map(function (q) { return { q: q, s: moodScore(q, m) }; }).filter(function (x) { return x.s > 0; }); sc.sort(function (a, b) { return b.s - a.s; });
+var top = sc.slice(0, n * 2).map(function (x) { return { q: x.q, j: x.s + Math.random() * 1.5 }; }); top.sort(function (a, b) { return b.j - a.j; });
+return { ids: top.slice(0, n).map(function (x) { return x.q.id; }), matches: sc.length };
+}
+function timePick(sec) {
+var acc = 0, ids = []; shuf(moodPool()).forEach(function (q) { var d = 4 + wordsOf(q.text) * 0.4; if (acc >= sec * 0.9 || (acc + d > sec * 1.15 && ids.length)) return; ids.push(q.id); acc += d; }); return { ids: ids, secs: Math.round(acc) };
+}
+function surprisePick(n) { return moodPool().map(function (q) { return { id: q.id, k: (S.seen[q.id] || 0) + Math.random() * 0.9 }; }).sort(function (a, b) { return a.k - b.k; }).slice(0, n || 30).map(function (x) { return x.id; }); }
+var seenT = 0;
+function seenBump(id) { S.seen[id] = (S.seen[id] || 0) + 1; clearTimeout(seenT); seenT = setTimeout(function () { sset(K.sn, S.seen); }, 2500); }
+function playIds(ids, name, mood) {
+if (!ids.length) { toast('No quotes matched. Add topics to your quotes or edit this mood.'); return; }
+closeSheet(); S.set.src = { t: 'ids', ids: ids, name: name, mood: mood || '' }; save(); stageId = null; hist = []; shownKey = ''; show('stage'); toast('Playing ' + ids.length + ' quotes: ' + name);
+}
+function startMode(id) {
+if (id === 'surprise') return playIds(surprisePick(30), 'Surprise me', '');
+if (id.indexOf('time') === 0) { var sec = +id.slice(4), r = timePick(sec), t = TIMES.filter(function (x) { return x[0] === sec; })[0]; return playIds(r.ids, 'About ' + (t ? t[1] : sec + ' s'), ''); }
+var m = modeById(id); if (!m) return; var r2 = moodPick(m); if (r2.matches < 5) toast('Only ' + r2.matches + ' match. Tag more quotes or edit this mood.'); playIds(r2.ids, m.n, m.id);
+}
+function setMark(qid, mid, v) {
+var o = S.moods.marks[qid] = S.moods.marks[qid] || {}, cur = o[mid]; if (cur && cur.v === v) delete o[mid]; else o[mid] = { v: v, t: Date.now() };
+if (!Object.keys(o).length) delete S.moods.marks[qid]; touch(); save();
+}
+function moodBar(q) {
+var el = $('#sm'); if (!el) return; var src = S.set.src;
+if (!q || src.t !== 'ids' || !src.mood) { el.innerHTML = ''; return; }
+var cur = (S.moods.marks[q.id] || {})[src.mood], v = cur ? cur.v : 0;
+el.innerHTML = '<button class="chip" id="mkYes" type="button" aria-pressed="' + (v > 0) + '">Helped</button><button class="chip" id="mkNo" type="button" aria-pressed="' + (v < 0) + '">Not for this</button>';
+$('#mkYes').onclick = function () { setMark(q.id, src.mood, 1); moodBar(q); toast(v > 0 ? 'Mark removed' : 'Marked as helping'); };
+$('#mkNo').onclick = function () { setMark(q.id, src.mood, -1); toast('It will not come up for this mood'); next(); };
+}
+function moodSheet() {
+var ml = modeList(), h = '<h3>How do you feel?</h3><div class="chips" style="flex-wrap:wrap">' + ml.filter(function (m) { return m.g === 'mood'; }).map(function (m) { return '<button class="chip" data-m="' + esc(m.id) + '" type="button">' + esc(m.n) + '</button>'; }).join('') + '<button class="chip" id="mdNew" type="button">+ My own</button></div>';
+h += '<div class="mut" style="margin-top:10px">Situation</div><div class="chips" style="flex-wrap:wrap">' + ml.filter(function (m) { return m.g === 'sit'; }).map(function (m) { return '<button class="chip" data-m="' + m.id + '" type="button">' + esc(m.n) + '</button>'; }).join('') + '</div>';
+h += '<div class="mut">Time I have</div><div class="chips" style="flex-wrap:wrap">' + TIMES.map(function (t) { return '<button class="chip" data-m="time' + t[0] + '" type="button">' + t[1] + '</button>'; }).join('') + '</div>';
+h += '<div class="mut">Energy and more</div><div class="chips" style="flex-wrap:wrap">' + ml.filter(function (m) { return m.g === 'energy' || m.g === 'other'; }).map(function (m) { return '<button class="chip" data-m="' + m.id + '" type="button">' + esc(m.n) + '</button>'; }).join('') + '<button class="chip" data-m="surprise" type="button">Surprise me</button></div>';
+h += '<label class="row" style="margin-top:10px;gap:8px"><input type="checkbox" id="mdU" style="width:auto;min-height:0"' + (S.moods.inclU ? ' checked' : '') + '> <span class="mut">Include unverified quotes</span></label>';
+h += '<div class="row" style="margin-top:8px"><button class="btn sm" id="mdEdit" type="button">Edit moods</button><button class="btn sm" id="mdClose" type="button">Close</button></div>';
+sheet(h, function (sh) {
+$$('[data-m]', sh).forEach(function (b) { b.onclick = function () { startMode(b.dataset.m); }; });
+$('#mdU').onchange = function () { S.moods.inclU = this.checked; touch(); save(); };
+$('#mdNew').onclick = function () { editMood(''); }; $('#mdEdit').onclick = editList; $('#mdClose').onclick = closeSheet;
+});
+}
+function editList() {
+var h = '<h3>Edit moods</h3>' + modeList().map(function (m) { return '<button class="srow" data-e="' + esc(m.id) + '"><span class="grow">' + esc(m.n) + '</span><span class="mut">' + (m.builtin ? (m.edited ? 'edited' : 'built in') : 'mine') + '</span></button>'; }).join('') + '<div class="row" style="margin-top:10px"><button class="btn sm" id="mlNew" type="button">+ New mood</button><button class="btn sm" id="mlBack" type="button">Back</button></div>';
+sheet(h, function (sh) { $$('[data-e]', sh).forEach(function (b) { b.onclick = function () { editMood(b.dataset.e); }; }); $('#mlNew').onclick = function () { editMood(''); }; $('#mlBack').onclick = moodSheet; });
+}
+function editMood(id) {
+var m = id ? modeById(id) : { id: '', n: '', tags: [], kw: [], len: [0, 0], builtin: false }; if (!m) return;
+var h = '<h3>' + (id ? 'Edit ' + esc(m.n) : 'New mood') + '</h3>' + (m.builtin ? '' : '<label for="meN">Name</label><input id="meN" dir="auto" maxlength="30" value="' + esc(m.n) + '">') +
+'<label for="meT">Topics that fit (comma separated)</label><input id="meT" dir="auto" value="' + esc(m.tags.join(', ')) + '"><label for="meK">Words to look for (comma separated)</label><input id="meK" dir="auto" value="' + esc(m.kw.join(', ')) + '">' +
+'<div class="row" style="margin-top:8px"><span class="mut">Length in words, from</span><input id="meMin" type="number" inputmode="numeric" style="width:80px" value="' + (m.len[0] || '') + '"><span class="mut">to</span><input id="meMax" type="number" inputmode="numeric" style="width:80px" value="' + (m.len[1] || '') + '"></div>' +
+'<div class="row" style="margin-top:12px"><button class="btn go grow" id="meSave" type="button">Save</button>' + (id && m.builtin && m.edited ? '<button class="btn" id="meReset" type="button">Reset to default</button>' : '') + (id && !m.builtin ? '<button class="btn danger" id="meDel" type="button">Delete</button>' : '') + '<button class="btn" id="meBack" type="button">Back</button></div>';
+sheet(h, function () {
+$('#meBack').onclick = editList;
+$('#meSave').onclick = function () {
+var rec = { tags: parseTags($('#meT').value), kw: String($('#meK').value).split(/[,;\n]/).map(function (x) { return x.trim().toLowerCase(); }).filter(Boolean), len: [cleanLen($('#meMin').value), cleanLen($('#meMax').value)] };
+if (m.builtin) S.moods.edit[id] = rec; else { var nm = String($('#meN').value).trim(); if (!nm) { toast('Give the mood a name'); return; } if (id) { var c = S.moods.custom.filter(function (x) { return x.id === id; })[0]; c.n = nm; c.tags = rec.tags; c.kw = rec.kw; c.len = rec.len; } else S.moods.custom.push({ id: 'c-' + uid(), n: nm, tags: rec.tags, kw: rec.kw, len: rec.len }); }
+touch(); save(); editList();
+};
+var rs = $('#meReset'); if (rs) rs.onclick = function () { delete S.moods.edit[id]; touch(); save(); editList(); };
+var dl = $('#meDel'); if (dl) dl.onclick = function () { S.moods.custom = S.moods.custom.filter(function (x) { return x.id !== id; }); Object.keys(S.moods.marks).forEach(function (q) { delete S.moods.marks[q][id]; }); touch(); save(); editList(); };
+});
+}
+function markSheet(qid) {
+var q = byId(qid); if (!q) return;
+function draw() {
+var h = '<h3>Helps with...</h3><div class="mut" dir="auto" style="margin-bottom:6px">' + esc(q.text.length > 100 ? q.text.slice(0, 97) + '...' : q.text) + '</div><div class="mut">Tap to cycle: helps, not for this, none.</div>';
+h += modeList().filter(function (m) { return m.g === 'mood'; }).map(function (m) { var c = (S.moods.marks[qid] || {})[m.id], t = c ? (c.v > 0 ? 'Helps' : 'Not for this') : ''; return '<button class="srow" data-m="' + esc(m.id) + '"><span class="grow">' + esc(m.n) + '</span><span class="' + (c && c.v > 0 ? '' : 'mut') + '">' + t + '</span></button>'; }).join('') + '<div style="margin-top:10px"><button class="btn go" id="mkDone" type="button">Done</button></div>';
+sheet(h, function (sh) {
+$$('[data-m]', sh).forEach(function (b) { b.onclick = function () { var c = (S.moods.marks[qid] || {})[b.dataset.m]; if (!c) setMark(qid, b.dataset.m, 1); else if (c.v > 0) setMark(qid, b.dataset.m, -1); else { var o = S.moods.marks[qid]; delete o[b.dataset.m]; if (!Object.keys(o).length) delete S.moods.marks[qid]; touch(); save(); } draw(); }; });
+$('#mkDone').onclick = closeSheet;
+});
+}
+draw();
+}
+function moodsData() { var m = S.moods; return (m.custom.length || Object.keys(m.edit).length || Object.keys(m.marks).length) ? { custom: m.custom, edit: m.edit, marks: m.marks } : null; }
+function moodsApply(o, dry, remap) {
+var c = 0; if (!o || typeof o !== 'object') return 0; var m = S.moods;
+(o.custom || []).forEach(function (x) { if (x && x.id && x.n && !m.custom.some(function (y) { return y.id === x.id; })) { c++; if (!dry) m.custom.push({ id: String(x.id), n: String(x.n), tags: x.tags || [], kw: x.kw || [], len: x.len || [0, 0] }); } });
+Object.keys(o.edit || {}).forEach(function (k) { if (!m.edit[k]) { c++; if (!dry) m.edit[k] = o.edit[k]; } });
+Object.keys(o.marks || {}).forEach(function (q) { var tq = remap ? remap(q) : q; Object.keys(o.marks[q] || {}).forEach(function (mid) { var n = o.marks[q][mid], mine = (m.marks[tq] || {})[mid]; if (n && (n.v === 1 || n.v === -1) && (!mine || (n.t || 0) > (mine.t || 0)) && !(mine && mine.v === n.v)) { c++; if (!dry) { (m.marks[tq] = m.marks[tq] || {})[mid] = { v: n.v, t: n.t || Date.now() }; } } }); });
+return c;
+}
+function moodsNew(o) { return moodsApply(o, true); }
+function mergeMoods(o, remap) { return moodsApply(o, false, remap); }
+$('#moodBtn').onclick = moodSheet;
 function cleanQuote(x) {
 var q = {}; Object.keys(x).forEach(function (k) { if (k !== 'art' && k !== 'images') q[k] = x[k]; });
 q.text = String(x.text).trim(); q.attribution = String(x.attribution || x.author || 'Unknown').trim() || 'Unknown';
@@ -1469,18 +1595,19 @@ var id = r && (ids[r.id] ? r.id : texts[norm(r.text)]); if (id && addToList(l.id
 });
 });
 }
+var idMap = {}; if (data && !Array.isArray(data)) arr.forEach(function (x) { if (x && x.id && typeof x.text === 'string') idMap[x.id] = texts[norm(x.text)] || x.id; });
+if (data && !Array.isArray(data) && data.moods && typeof data.moods === 'object') { res.moods = mergeMoods(data.moods, function (k) { return byId(k) ? k : (idMap[k] || k); }); }
 if (data && !Array.isArray(data) && data.notes && typeof data.notes === 'object') {
-var idMap = {}; arr.forEach(function (x) { if (x && x.id && typeof x.text === 'string') idMap[x.id] = texts[norm(x.text)] || x.id; });
 var nn = {}; Object.keys(data.notes).forEach(function (k) { var t = byId(k) ? k : (idMap[k] || k); nn[t] = (nn[t] || []).concat(data.notes[k] || []); });
 res.notes = mergeNotes(nn);
 }
-if (res.added || res.lists || res.placed || res.notes) { touch(res.added + res.lists + (res.notes || 0)); }
+if (res.added || res.lists || res.placed || res.notes || res.moods) { touch(res.added + res.lists + (res.notes || 0) + (res.moods || 0)); }
 save(); renderAll(); return res;
 }
 function importText(text) {
 var data; try { data = JSON.parse(String(text).replace(/^﻿/, '')); } catch (_) { toast('That file is not a Subtext JSON file'); return null; }
 var r = importData(data); if (!r) { toast('No quotes found in that file'); return null; }
-toast('Added ' + r.added + ', skipped ' + r.skipped + ' already here' + (r.lists ? ', ' + r.lists + ' list(s)' : '') + (r.notes ? ', ' + r.notes + ' note(s)' : '') + (r.bad ? ', ' + r.bad + ' unreadable' : ''));
+toast('Added ' + r.added + ', skipped ' + r.skipped + ' already here' + (r.lists ? ', ' + r.lists + ' list(s)' : '') + (r.notes ? ', ' + r.notes + ' note(s)' : '') + (r.moods ? ', ' + r.moods + ' mood setting(s)' : '') + (r.bad ? ', ' + r.bad + ' unreadable' : ''));
 return r;
 }
 function readText(f) { return new Promise(function (res) { var rd = new FileReader(); rd.onload = function () { res({ t: rd.result }); }; rd.onerror = function () { res({ err: 'could not be read' }); }; rd.readAsText(f); }); }
@@ -1512,8 +1639,8 @@ var rd = new FileReader(); rd.onload = function () { importText(rd.result); }; r
 function buildExport() {
 var quotes = S.quotes.map(function (q) { return Object.assign({}, q); });
 var lists = S.lists.map(function (l) { return { name: l.name, quotes: l.ids.map(byId).filter(Boolean).map(function (q) { return { id: q.id, text: q.text }; }) }; });
-var hasN = Object.keys(S.notes || {}).length; if (!lists.length && !hasN) return quotes;
-var o = { format: 'subtext-library', v: 2, exported: new Date().toISOString(), source: 'subtext-lite-' + VERSION, quotes: quotes, lists: lists }; if (hasN) o.notes = S.notes; return o;
+var hasN = Object.keys(S.notes || {}).length, md = moodsData(); if (!lists.length && !hasN && !md) return quotes;
+var o = { format: 'subtext-library', v: 2, exported: new Date().toISOString(), source: 'subtext-lite-' + VERSION, quotes: quotes, lists: lists }; if (hasN) o.notes = S.notes; if (md) o.moods = md; return o;
 }
 function exportName() { var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; }; return 'subtext-lite-' + d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '.json'; }
 function markExported() { S.set.lastExport = Date.now(); S.set.changes = 0; save(); renderBanner(); renderMore(); }
@@ -1675,7 +1802,7 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && do
 $('#pasteBtn').onclick = pasteSheet;
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) {}
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
-window.Lite = { notesOf: notesOf, addNote: addNote, editNote: editNote, delNote: delNote, noteTotal: noteTotal, mergeNotes: mergeNotes, notesNew: notesNew, thisDay: thisDay, orphanNotes: orphanNotes, notesSheet: notesSheet, allNotesSheet: allNotesSheet, daySheet: daySheet, related: related, relatedSheet: relatedSheet, quoteSheet: quoteSheet, importFiles: importFiles, pkOpen: pkOpen, pkChosen: pkChosen, SEL: SEL, selToggleMode: selToggleMode, selTap: selTap, selList: selList, selAddTo: selAddTo, selFav: selFav, libNewList: libNewList, scInfo: scInfo, scTo: scTo, scRefresh: scRefresh, wordsOf: wordsOf, inLen: inLen, lenText: lenText, libLenSheet: libLenSheet, playLenSheet: playLenSheet, playLen: playLen, SYD: SYD, driveSync: driveSync, driveCheck: driveCheck, renderGoogle: renderGoogle, SYNC: SYNC, syncPreview: syncPreview, syncOpenText: syncOpenText, syBundle: syBundle, syncSaveFile: syncSaveFile, trSave: trSave, trRemove: trRemove, trIdx: trIdx, trSheet: trSheet, findDupGroups: findDupGroups, dupJob: dupJob, dupMerge: dupMerge, dupSheet: dupSheet, DS: DS, shOpts: shOpts, pictureSheet: pictureSheet, SHAPES: SHAPES, resetLook: resetLook, bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, makeImage: makeImage, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
+window.Lite = { MODES: MODES, modeList: modeList, moodScore: moodScore, moodPick: moodPick, timePick: timePick, surprisePick: surprisePick, startMode: startMode, setMark: setMark, moodSheet: moodSheet, markSheet: markSheet, moodsData: moodsData, mergeMoods: mergeMoods, moodsNew: moodsNew, seenBump: seenBump, notesOf: notesOf, addNote: addNote, editNote: editNote, delNote: delNote, noteTotal: noteTotal, mergeNotes: mergeNotes, notesNew: notesNew, thisDay: thisDay, orphanNotes: orphanNotes, notesSheet: notesSheet, allNotesSheet: allNotesSheet, daySheet: daySheet, related: related, relatedSheet: relatedSheet, quoteSheet: quoteSheet, importFiles: importFiles, pkOpen: pkOpen, pkChosen: pkChosen, SEL: SEL, selToggleMode: selToggleMode, selTap: selTap, selList: selList, selAddTo: selAddTo, selFav: selFav, libNewList: libNewList, scInfo: scInfo, scTo: scTo, scRefresh: scRefresh, wordsOf: wordsOf, inLen: inLen, lenText: lenText, libLenSheet: libLenSheet, playLenSheet: playLenSheet, playLen: playLen, SYD: SYD, driveSync: driveSync, driveCheck: driveCheck, renderGoogle: renderGoogle, SYNC: SYNC, syncPreview: syncPreview, syncOpenText: syncOpenText, syBundle: syBundle, syncSaveFile: syncSaveFile, trSave: trSave, trRemove: trRemove, trIdx: trIdx, trSheet: trSheet, findDupGroups: findDupGroups, dupJob: dupJob, dupMerge: dupMerge, dupSheet: dupSheet, DS: DS, shOpts: shOpts, pictureSheet: pictureSheet, SHAPES: SHAPES, resetLook: resetLook, bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, makeImage: makeImage, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
 })();
 </script>
 </body>
