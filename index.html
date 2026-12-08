@@ -128,6 +128,12 @@ body.sel #topBtn{bottom:calc(env(safe-area-inset-bottom) + 150px)}
 .seg button[aria-pressed=true]{background:var(--acc);color:var(--accTxt);font-weight:700}
 .mrow{padding:14px 0;border-bottom:1px solid var(--line)}
 .mrow b{display:block;font-size:15px}
+
+.ic.trb{position:relative}.ic.trb.on{color:var(--acc)}
+.bd{position:absolute;right:0;top:0;width:15px;height:15px;border-radius:50%;font:700 10px/15px system-ui;text-align:center;font-style:normal}
+.bd.has{background:var(--acc);color:var(--accTxt)}.bd.add{border:1.5px dashed var(--mut);color:var(--mut);background:var(--card)}
+.code{display:inline-block;font:700 10px/15px system-ui;border:1px solid var(--line);border-radius:5px;padding:0 4px;vertical-align:middle;color:var(--mut)}.code.tr{color:var(--acc);border-color:var(--acc)}
+#sm .code{cursor:pointer}
 </style>
 </head>
 <body>
@@ -138,7 +144,7 @@ body.sel #topBtn{bottom:calc(env(safe-area-inset-bottom) + 150px)}
     <div class="top" style="padding-left:0;padding-right:0"><span class="dot"></span><h1>Subtext Lite</h1></div>
     <div id="banner"></div>
     <div class="row src" id="srcRow"><button id="srcBtn" class="btn sm" type="button"></button><button id="setBtn" class="btn sm" type="button" aria-label="Auto-play and look settings" data-ic="sliders"></button><button id="dispBtn" class="btn sm" type="button" aria-label="Display mode, hide the controls" data-ic="eye"></button><button id="moodBtn" class="btn sm" type="button" aria-label="Mood and situation: play quotes that fit how you feel" data-ic="mood"></button></div>
-    <div class="stageBody" id="stageBody"><p id="sq" dir="auto"></p><div id="sa" dir="auto"></div><div id="sx"></div><div id="sm" class="row" style="justify-content:center;margin-top:8px"></div></div>
+    <div class="stageBody" id="stageBody"><p id="sq" dir="auto"></p><div id="sa" dir="auto"></div><div id="sx"></div><div id="sm" class="row" style="justify-content:center;flex-wrap:wrap;gap:6px;margin-top:8px"></div></div>
     <div class="actions" id="stageActions"></div>
     <div class="mut hint" style="text-align:center">Swipe left for the next quote, right to go back</div>
   </section>
@@ -173,6 +179,7 @@ body.sel #topBtn{bottom:calc(env(safe-area-inset-bottom) + 150px)}
     <div class="mrow"><b>Sync with the PC app</b><div class="mut" id="syTxt"></div><div class="mut">Moves quotes, lists, favorites and translations both ways. Nothing is deleted or overwritten silently, and you see a preview first.</div><div class="row" style="margin-top:8px"><button id="sySave" class="btn go" type="button">Save sync file</button><label class="btn" for="syFile" style="margin:0;color:var(--txt)">Open sync file</label><input id="syFile" type="file" accept=".json,application/json,text/plain" style="display:none"></div><div id="syFolderRow" class="row" style="margin-top:8px"><button id="syPick" class="btn" type="button">Choose folder</button><button id="syNow" class="btn" type="button">Sync now</button><button id="syAutoB" class="chip" type="button" aria-pressed="false">Auto-save after changes</button><button id="syOpenB" class="chip" type="button" aria-pressed="false">Check on open</button></div></div>
     <div class="mrow" id="gRow"><b>Google Drive sync (automatic)</b><div class="mut" id="gTxt"></div><div class="mut" id="gUri" style="word-break:break-all"></div><input id="gClient" placeholder="Google client ID" autocomplete="off" style="width:100%;margin-top:8px"><div class="row" style="margin-top:8px"><button id="gSaveId" class="btn" type="button">Save ID</button><button id="gIn" class="btn go" type="button">Sign in</button><button id="gNow" class="btn" type="button">Sync now</button><button id="gOut" class="btn" type="button">Sign out</button><button id="gAutoB" class="chip" type="button" aria-pressed="false">Auto-sync</button></div><div class="mut" style="margin-top:6px">Uses a hidden app folder in your Drive. A newer version is never merged without showing you a preview first. Deletions sync here and are Undo-able.</div></div>
     <div class="mrow"><b>Theme</b><div class="seg" style="margin-top:8px" id="themeSeg"><button type="button" data-th="auto">Auto</button><button type="button" data-th="dark">Dark</button><button type="button" data-th="light">Light</button></div></div>
+    <div class="mrow"><b>Gemini key (optional)</b><div class="mut" id="gmTxt"></div><div class="row" style="margin-top:8px"><input id="gmKey" type="password" autocomplete="off" placeholder="Paste a Gemini key" style="flex:1"><button id="gmSave" class="btn" type="button">Save</button></div><div class="mut">For Translate now. Stays on this phone only, not in backups or sync. Leave empty and save to remove it.</div></div>
     <div class="mrow"><b>Find duplicates</b><div class="mut">Finds copies and near-copies of a quote. You review each group and choose which to keep.</div><div style="margin-top:8px"><button id="dupBtn" class="btn" type="button">Find duplicates...</button></div></div>
     <div class="mrow"><b>Front screen icons</b><div class="mut">Choose which 5 buttons show under the quote. Translate is on by default; Share is in the quote menu.</div><div style="margin-top:8px"><button id="icBtn" class="btn" type="button">Choose icons</button></div></div>
     <div class="mrow"><b>Stage look</b><div class="mut">Auto-play, animation, colours, background and picture. Reset gives the plain original Stage. Your quotes are not touched, and you can undo.</div><div style="margin-top:8px"><button id="rstBtn" class="btn" type="button">Reset to the plain original look</button></div></div>
@@ -196,7 +203,7 @@ body.sel #topBtn{bottom:calc(env(safe-area-inset-bottom) + 150px)}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.12.0';
+var VERSION = '0.13.0';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -441,16 +448,19 @@ shownKey = ''; setQuoteText(sq, 'No quotes here yet.', 'none'); sq.className = '
 }
 var t = shownText(q), key = q.id + '|' + trIdx(q), fresh = key !== shownKey; shownKey = key; if (fresh) { try { seenBump(q.id); } catch (_) {} }
 sq.className = sizeCls(t); sq.dir = 'auto'; setQuoteText(sq, t, fresh ? effAnim() : 'none');
-sa.textContent = q.attribution || 'Unknown'; if (S.set.wcStage !== false) sa.insertAdjacentHTML('beforeend', wcPill(wordsOf(t)));
+sa.textContent = q.attribution || 'Unknown';
+var shownLang = trIdx(q) > 0 ? q.translations[trIdx(q) - 1].lang : (q.originLang || (hasRtl(q.text) ? 'he' : 'en'));
+sa.insertAdjacentHTML('beforeend', ' <span class="code' + (trIdx(q) > 0 ? ' tr' : '') + '" title="' + esc(trName(shownLang)) + '">' + esc(String(shownLang).toUpperCase()) + '</span>');
+if (S.set.wcStage !== false) sa.insertAdjacentHTML('beforeend', wcPill(wordsOf(t)));
 var timerOn = S.set.timer > 0;
-sx.textContent = (timerOn && tm.paused) ? 'Paused. Tap the quote to continue.' : (trIdx(q) > 0 ? 'Translation: ' + trName(q.translations[trIdx(q) - 1].lang) : '');
+sx.textContent = (timerOn && tm.paused) ? 'Paused. Tap the quote to continue.' : '';
 var hasTr = q.translations && q.translations.length, running = timerOn && !tm.paused;
 var BT = {
 fav: ['<button class="ic' + (q.favorite ? ' on' : '') + '" id="aFav" type="button" aria-label="Favorite" aria-pressed="' + !!q.favorite + '">' + ic('heart', q.favorite) + '</button>', function () { toggleFav(q.id); }],
 play: ['<button class="ic" id="aPlay" type="button" aria-label="' + (running ? 'Pause auto-play' : 'Start auto-play') + '">' + ic(running ? 'pause' : 'play') + '</button>', togglePlay],
 listen: ['<button class="ic" id="aListen" type="button" aria-label="Listen">' + ic('speaker') + '</button>', function () { listen(q); }],
 share: ['<button class="ic" id="aShare" type="button" aria-label="Share">' + ic('share') + '</button>', function () { shareSheet(q); }],
-tr: ['<button class="ic' + (trIdx(q) > 0 ? ' on' : '') + '" id="aTr" type="button" aria-label="' + (hasTr ? 'Show translation' : 'Add a translation') + '">' + ic('globe') + '</button>', function () { if (!hasTr) { trForm(q.id, ''); return; } S.set.tr = (trIdx(q) + 1) % (q.translations.length + 1); save(); renderStage(); }],
+tr: ['<button class="ic trb' + (trIdx(q) > 0 ? ' on' : '') + '" id="aTr" type="button" aria-label="' + (hasTr ? 'Show translation' : 'Translate this quote') + '">' + ic('globe') + '<i class="bd ' + (hasTr ? 'has' : 'add') + '">' + (hasTr ? '&#10003;' : '+') + '</i></button>', function () { if (!hasTr) { trForm(q.id, '', true); return; } S.set.tr = (trIdx(q) + 1) % (q.translations.length + 1); save(); renderStage(); }],
 next: ['<button class="ic" id="aNext" type="button" aria-label="Next quote">' + ic('shuffle') + '</button>', next]
 }, ids = fiList();
 acts.innerHTML = ids.map(function (k) { return BT[k][0]; }).join('') + '<button class="ic" id="aMore" type="button" aria-label="More: notes, more like this, lists">' + ic('dots') + '</button>';
@@ -761,13 +771,37 @@ var LANGS = { he: 'Hebrew', en: 'English', ar: 'Arabic', fr: 'French', es: 'Span
 function trName(c) { c = String(c || '').toLowerCase(); return LANGS[c] || (c ? c.toUpperCase() : '?'); }
 function trList(q) { return Array.isArray(q.translations) ? q.translations : []; }
 function trTags(q) { return trList(q).map(function (t) { return '<span class="tag">' + esc(String(t.lang || '?').toUpperCase()) + '</span>'; }).join(''); }
-function trSave(id, lang, text) {
-var q = byId(id), t = String(text || '').trim(), l = String(lang || '').trim().toLowerCase().replace(/[^a-z-]/g, '').slice(0, 8);
+function trSave(id, lang, text, src) {
+var q = byId(id), t = String(text || '').trim(), l = String(lang || '').trim().toLowerCase().replace(/[^a-z-]/g, '').slice(0, 8), so = src || 'manual';
 if (!q || !t || !l) return false;
 if (!Array.isArray(q.translations)) q.translations = [];
 var ex = q.translations.filter(function (x) { return x.lang === l; })[0];
-if (ex) { ex.text = t; ex.source = 'manual'; } else q.translations.push({ lang: l, text: t, source: 'manual' });
+if (ex) { ex.text = t; ex.source = so; } else q.translations.push({ lang: l, text: t, source: so });
 touch(); save(); renderAll(); return true;
+}
+var GKEY = 'sublite_gemini_v1', GMODELS = ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.0-flash'];
+function gKey() { try { return (localStorage.getItem(GKEY) || '').trim(); } catch (_) { return ''; } }
+function gSetKey(v) { try { if (v) localStorage.setItem(GKEY, v); else localStorage.removeItem(GKEY); } catch (_) {} }
+function trGemini(text, lang, key) {
+var i = 0, body = JSON.stringify({ contents: [{ parts: [{ text: 'Translate this quote into ' + trName(lang) + '. Keep the meaning and the tone. Reply with the translation only: no quotation marks, no notes.\n\n' + text }] }] });
+function go() {
+var u = 'https://generativelanguage.googleapis.com/v1beta/models/' + GMODELS[i] + ':generateContent?key=' + encodeURIComponent(key);
+return fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body }).then(function (r) {
+if (r.status === 404 && ++i < GMODELS.length) return go(); if (!r.ok) throw new Error('Gemini ' + r.status); return r.json();
+}).then(function (j) { var c = j && j.candidates && j.candidates[0], p = c && c.content && c.content.parts && c.content.parts[0]; if (!p || !p.text) throw new Error('empty'); return String(p.text).trim(); });
+}
+return go();
+}
+function trFree(text, lang) {
+var u = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=' + encodeURIComponent(lang) + '&dt=t&q=' + encodeURIComponent(text);
+return fetch(u).then(function (r) { if (!r.ok) throw new Error('Translate ' + r.status); return r.json(); }).then(function (j) {
+var t = ((j && j[0]) || []).map(function (x) { return (x && x[0]) || ''; }).join('').trim(); if (!t) throw new Error('empty'); return t;
+});
+}
+function trAuto(text, lang) {
+if (typeof fetch !== 'function') return Promise.reject(new Error('no network'));
+var k = gKey(), free = function () { return trFree(text, lang).then(function (t) { return { t: t, via: 'Google' }; }); };
+return k ? trGemini(text, lang, k).then(function (t) { return { t: t, via: 'Gemini' }; }, free) : free();
 }
 function trRemove(id, lang) {
 var q = byId(id); if (!q) return false; var n = trList(q).length;
@@ -786,30 +820,45 @@ $$('[data-e]', sh).forEach(function (b) { b.onclick = function () { trForm(id, b
 $('#trAdd').onclick = function () { trForm(id, ''); };
 });
 }
-function trForm(id, lang) {
+function trForm(id, lang, direct) {
 var q = byId(id); if (!q) return; var ex = lang ? trList(q).filter(function (x) { return x.lang === lang; })[0] : null;
-var cur = { lang: ex ? ex.lang : (hasRtl(q.text) ? 'en' : 'he') }, known = ['he', 'en'];
-function draw() {
+var cur = { lang: ex ? ex.lang : (hasRtl(q.text) ? 'en' : 'he'), auto: '', msg: '' }, runId = 0;
+function codes() { var a = Object.keys(LANGS); if (ex && a.indexOf(ex.lang) < 0) a.push(ex.lang); return a; }
+function run(sh) {
+var my = ++runId; cur.msg = 'Translating...'; var m = $('#trMsg'); if (m) m.textContent = cur.msg;
+trAuto(q.text, cur.lang).then(function (r) {
+if (my !== runId || !$('#trText')) return; var box = $('#trText'); if (box.value.trim() && box.value !== cur.auto) { $('#trMsg').textContent = ''; return; }
+box.value = cur.auto = r.t; $('#trMsg').textContent = 'Translated with ' + r.via + '. Check it, then Save.';
+}, function () { if (my === runId && $('#trMsg')) $('#trMsg').textContent = 'Could not translate. Check the internet, or use Paste.'; });
+}
+function draw(go) {
 var keep = ($('#trText') || {}).value;
-var h = '<h3>' + (ex ? 'Edit translation' : 'Add a translation') + '</h3><div class="mut">Language</div><div class="chips" style="flex-wrap:wrap">' +
-[['he', 'Hebrew'], ['en', 'English']].map(function (p) { return '<button class="chip" type="button" data-l="' + p[0] + '" aria-pressed="' + (cur.lang === p[0]) + '">' + p[1] + '</button>'; }).join('') +
-'<input id="trOther" placeholder="Other: a code like fr" maxlength="8" style="width:160px" value="' + esc(known.indexOf(cur.lang) < 0 ? cur.lang : '') + '"></div>' +
-'<div class="mut" style="margin-top:8px">Translation</div><textarea id="trText" dir="auto">' + esc(ex ? ex.text : '') + '</textarea>' +
+var h = '<h3>' + (ex ? 'Edit translation' : 'Translate') + '</h3><div class="chips" style="flex-wrap:wrap">' +
+codes().map(function (c) { return '<button class="chip" type="button" data-l="' + c + '" aria-pressed="' + (cur.lang === c) + '">' + esc(trName(c)) + '</button>'; }).join('') + '</div>' +
+'<textarea id="trText" dir="auto" placeholder="Translation" style="margin-top:8px">' + esc(ex ? ex.text : '') + '</textarea><div class="mut" id="trMsg" style="min-height:18px"></div>' +
+'<div class="row" style="margin-top:6px;flex-wrap:wrap"><button class="btn" id="trNow" type="button">Translate now</button><button class="btn" id="trPaste" type="button">Paste</button><button class="btn" id="trGoo" type="button">Google Translate</button></div>' +
 '<div class="row" style="margin-top:10px"><button class="btn go grow" id="trSave" type="button">Save</button>' + (ex ? '<button class="btn danger" id="trDel" type="button">Remove</button>' : '') + '<button class="btn" id="trNo" type="button">Cancel</button></div>';
 sheet(h, function (sh) {
-if (keep != null) $('#trText').value = keep;
-$$('[data-l]', sh).forEach(function (b) { b.onclick = function () { cur.lang = b.dataset.l; draw(); }; });
-$('#trOther').oninput = function () { var v = this.value.trim().toLowerCase(); if (v) { cur.lang = v; $$('[data-l]', sh).forEach(function (b) { b.setAttribute('aria-pressed', 'false'); }); } };
+if (keep != null) $('#trText').value = keep; $('#trMsg').textContent = cur.msg;
+$$('[data-l]', sh).forEach(function (b) { b.onclick = function () { cur.lang = b.dataset.l; var v = ($('#trText') || {}).value || ''; var redo = !v.trim() || v === cur.auto; draw(); if (redo) { $('#trText').value = ''; cur.auto = ''; run(); } }; });
+$('#trNow').onclick = function () { $('#trText').value = ''; cur.auto = ''; run(); };
+$('#trPaste').onclick = function () { if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(function (t) { if (t) { $('#trText').value = t; cur.auto = ''; } else toast('Nothing to paste'); }, function () { toast('Paste is not allowed here. Long-press the box and paste.'); }); else toast('Long-press the box and paste'); };
+$('#trGoo').onclick = function () { try { window.open('https://translate.google.com/?sl=auto&tl=' + encodeURIComponent(cur.lang) + '&text=' + encodeURIComponent(q.text) + '&op=translate', '_blank', 'noopener'); } catch (_) {} };
 $('#trSave').onclick = function () {
-var old = ex && ex.lang; if (!trSave(id, cur.lang, $('#trText').value)) { toast('Write the translation and choose a language'); return; }
+var txt = $('#trText').value, old = ex && ex.lang; if (!trSave(id, cur.lang, txt, txt.trim() === cur.auto ? 'AI' : 'manual')) { toast('Write the translation first'); return; }
 if (old && old !== cur.lang) trRemove(id, old); closeSheet(); toast('Translation saved');
+if (stageId === id) { var ix = trList(byId(id)).map(function (x) { return x.lang; }).indexOf(cur.lang); if (ix >= 0) { S.set.tr = ix + 1; save(); renderStage(); } }
 };
 if (ex) $('#trDel').onclick = function () { trRemove(id, ex.lang); closeSheet(); toast('Translation removed'); };
-$('#trNo').onclick = function () { trSheet(id); };
+$('#trNo').onclick = function () { if (direct) closeSheet(); else trSheet(id); };
+if (go) run();
 });
 }
-draw();
+draw(!ex && navigator.onLine !== false);
 }
+$('#gmSave').onclick = function () { gSetKey($('#gmKey').value.trim()); $('#gmKey').value = ''; renderGemini(); toast(gKey() ? 'Gemini key saved on this phone' : 'Gemini key removed'); };
+function renderGemini() { var el = $('#gmTxt'); if (el) el.textContent = gKey() ? 'A key is saved on this phone. Translate now uses Gemini.' : 'No key. Translate now uses Google\'s free translator.'; }
+renderGemini();
 var DUPMODE = { exact: 1, close: 0.85, loose: 0.65 };
 function pairKey(a, b) { return a < b ? a + '|' + b : b + '|' + a; }
 function dupSig(q) { var w = norm(q.text).split(' ').filter(Boolean), u = {}, a = []; w.forEach(function (x) { if (!u[x]) { u[x] = 1; a.push(x); } }); return { id: q.id, n: norm(q.text), w: a, set: u }; }
@@ -1501,8 +1550,10 @@ function moodBar(q) {
 var el = $('#sm'); if (!el) return; var src = S.set.src;
 if (!q || src.t !== 'ids' || !src.mood) { el.innerHTML = ''; return; }
 var cur = (S.moods.marks[q.id] || {})[src.mood], v = cur ? cur.v : 0;
-el.innerHTML = '<button class="chip" id="mkYes" type="button" aria-pressed="' + (v > 0) + '">Helped</button><button class="chip" id="mkNo" type="button" aria-pressed="' + (v < 0) + '">Not for this</button>';
-$('#mkYes').onclick = function () { setMark(q.id, src.mood, 1); moodBar(q); toast(v > 0 ? 'Mark removed' : 'Marked as helping'); };
+el.innerHTML = '<span class="code tr" id="mkWhy" role="button" aria-label="What is this?">MOOD</span><span class="mut" style="font-size:12px">' + esc(src.name || '') + '</span><button class="chip" id="mkYes" type="button" aria-pressed="' + (v > 0) + '">&#10003; Fits</button><button class="chip" id="mkNo" type="button" aria-pressed="' + (v < 0) + '">&#10005; Not this</button><button class="chip" id="mkEnd" type="button">End</button>';
+$('#mkWhy').onclick = function () { toast('Fits: show similar quotes more. Not this: skip it, never for this mood. End: back to all quotes.'); };
+$('#mkEnd').onclick = function () { setSrc({ t: 'all', id: '' }); toast('Mood ended'); };
+$('#mkYes').onclick = function () { setMark(q.id, src.mood, 1); moodBar(q); toast(v > 0 ? 'Mark removed' : 'Marked: fits this mood'); };
 $('#mkNo').onclick = function () { setMark(q.id, src.mood, -1); toast('It will not come up for this mood'); next(); };
 }
 function moodSheet() {
