@@ -136,6 +136,7 @@ body.sel #topBtn{bottom:calc(env(safe-area-inset-bottom) + 150px)}
 #sm .code{cursor:pointer}
 
 .trdir{display:flex;align-items:center;gap:6px;margin:4px 0 8px;color:var(--mut)}
+button.code{background:none;font:inherit;font-size:11px;font-weight:700;cursor:pointer}
 </style>
 </head>
 <body>
@@ -206,7 +207,7 @@ body.sel #topBtn{bottom:calc(env(safe-area-inset-bottom) + 150px)}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.14.0';
+var VERSION = '0.14.1';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -788,11 +789,15 @@ touch(); save(); renderAll(); return true;
 var GKEY = 'sublite_gemini_v1', GMODELS = ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.0-flash'];
 function gKey() { try { return (localStorage.getItem(GKEY) || '').trim(); } catch (_) { return ''; } }
 function gSetKey(v) { try { if (v) localStorage.setItem(GKEY, v); else localStorage.removeItem(GKEY); } catch (_) {} }
+function tFetch(u, o) {
+o = o || {}; var ac = typeof AbortController === 'function' ? new AbortController() : null, t = ac && setTimeout(function () { ac.abort(); }, 7000); if (ac) o.signal = ac.signal;
+return fetch(u, o).then(function (r) { clearTimeout(t); return r; }, function (e) { clearTimeout(t); throw new Error(e && e.name === 'AbortError' ? 'timed out' : 'blocked or offline'); });
+}
 function trGemini(text, lang, key) {
 var i = 0, body = JSON.stringify({ contents: [{ parts: [{ text: 'Translate this quote into ' + trName(lang) + '. Keep the meaning and the tone. Reply with the translation only: no quotation marks, no notes.\n\n' + text }] }] });
 function go() {
 var u = 'https://generativelanguage.googleapis.com/v1beta/models/' + GMODELS[i] + ':generateContent?key=' + encodeURIComponent(key);
-return fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body }).then(function (r) {
+return tFetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body }).then(function (r) {
 if (r.status === 404 && ++i < GMODELS.length) return go(); if (!r.ok) throw new Error('Gemini ' + r.status); return r.json();
 }).then(function (j) { var c = j && j.candidates && j.candidates[0], p = c && c.content && c.content.parts && c.content.parts[0]; if (!p || !p.text) throw new Error('empty'); return String(p.text).trim(); });
 }
@@ -800,14 +805,14 @@ return go();
 }
 function trFree(text, lang) {
 var u = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=' + encodeURIComponent(lang) + '&dt=t&q=' + encodeURIComponent(text);
-return fetch(u).then(function (r) { if (!r.ok) throw new Error('Translate ' + r.status); return r.json(); }).then(function (j) {
+return tFetch(u).then(function (r) { if (!r.ok) throw new Error('Google ' + r.status); return r.json(); }).then(function (j) {
 var t = ((j && j[0]) || []).map(function (x) { return (x && x[0]) || ''; }).join('').trim(); if (!t) throw new Error('empty'); return t;
 });
 }
 function trAuto(text, lang) {
 if (typeof fetch !== 'function') return Promise.reject(new Error('no network'));
 var k = gKey(), free = function () { return trFree(text, lang).then(function (t) { return { t: t, via: 'Google' }; }); };
-return k ? trGemini(text, lang, k).then(function (t) { return { t: t, via: 'Gemini' }; }, free) : free();
+return k ? trGemini(text, lang, k).then(function (t) { return { t: t, via: 'Gemini' }; }, function (e) { return free().catch(function (e2) { throw new Error('Gemini: ' + e.message + '; Google: ' + e2.message); }); }) : free();
 }
 function trRemove(id, lang) {
 var q = byId(id); if (!q) return false; var n = trList(q).length;
@@ -834,16 +839,17 @@ var my = ++runId; cur.msg = 'Translating...'; var m = $('#trMsg'); if (m) m.text
 trAuto(q.text, cur.lang).then(function (r) {
 if (my !== runId || !$('#trText')) return; var box = $('#trText'); if (box.value.trim() && box.value !== cur.auto) { $('#trMsg').textContent = ''; return; }
 box.value = cur.auto = r.t; $('#trMsg').textContent = 'Translated with ' + r.via + '. Check it, then Save.';
-}, function () { if (my === runId && $('#trMsg')) $('#trMsg').textContent = 'Could not translate. Check the internet, or use Paste.'; });
+}, function (e) { if (my === runId && $('#trMsg')) $('#trMsg').textContent = 'Could not translate (' + ((e && e.message) || 'error') + '). Use Google, then Paste.'; });
 }
 function draw(go) {
 var keep = ($('#trText') || {}).value;
-var h = '<h3>' + (ex ? 'Edit translation' : 'Translate') + '</h3><div class="trdir" title="' + esc(trName(cur.lang)) + '"><span class="code tr">' + trSrcCode(q) + '</span> &rarr; <span class="code tr">' + esc(cur.lang.toUpperCase()) + '</span></div>' +
+var h = '<h3>' + (ex ? 'Edit translation' : 'Translate') + '</h3><div class="trdir" title="' + esc(trName(cur.lang)) + '"><span class="code tr">' + trSrcCode(q) + '</span> &rarr; <button type="button" class="code tr" id="trChg" title="Change in More">' + esc(cur.lang.toUpperCase()) + '</button> <span class="mut" style="font-size:12px">tap to change</span></div>' +
 '<textarea id="trText" dir="auto" placeholder="Translation" style="margin-top:8px">' + esc(ex ? ex.text : '') + '</textarea><div class="mut" id="trMsg" style="min-height:18px"></div>' +
 '<div class="row" style="margin-top:6px;flex-wrap:wrap"><button class="btn" id="trNow" type="button">Translate now</button><button class="btn" id="trPaste" type="button">Paste</button><button class="btn" id="trGoo" type="button">Google</button></div>' +
 '<div class="row" style="margin-top:10px"><button class="btn go grow" id="trSave" type="button">Save</button>' + (ex ? '<button class="btn danger" id="trDel" type="button">Remove</button>' : '') + '<button class="btn" id="trNo" type="button">Cancel</button></div>';
 sheet(h, function (sh) {
 if (keep != null) $('#trText').value = keep; $('#trMsg').textContent = cur.msg;
+$('#trChg').onclick = function () { closeSheet(); show('more'); toast('Pick Translate to'); setTimeout(function () { var e = $('#toChips'); if (e && e.scrollIntoView) e.scrollIntoView({ block: 'center' }); }, 60); };
 $('#trNow').onclick = function () { $('#trText').value = ''; cur.auto = ''; run(); };
 $('#trPaste').onclick = function () { if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(function (t) { if (t) { $('#trText').value = t; cur.auto = ''; } else toast('Nothing to paste'); }, function () { toast('Paste is not allowed here. Long-press the box and paste.'); }); else toast('Long-press the box and paste'); };
 $('#trGoo').onclick = function () { try { window.open('https://translate.google.com/?sl=auto&tl=' + encodeURIComponent(cur.lang) + '&text=' + encodeURIComponent(q.text) + '&op=translate', '_blank', 'noopener'); } catch (_) {} };
