@@ -134,6 +134,8 @@ body.sel #topBtn{bottom:calc(env(safe-area-inset-bottom) + 150px)}
 .bd.has{background:var(--acc);color:var(--accTxt)}.bd.add{border:1.5px dashed var(--mut);color:var(--mut);background:var(--card)}
 .code{display:inline-block;font:700 10px/15px system-ui;border:1px solid var(--line);border-radius:5px;padding:0 4px;vertical-align:middle;color:var(--mut)}.code.tr{color:var(--acc);border-color:var(--acc)}
 #sm .code{cursor:pointer}
+
+.trdir{display:flex;align-items:center;gap:6px;margin:4px 0 8px;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -179,6 +181,7 @@ body.sel #topBtn{bottom:calc(env(safe-area-inset-bottom) + 150px)}
     <div class="mrow"><b>Sync with the PC app</b><div class="mut" id="syTxt"></div><div class="mut">Moves quotes, lists, favorites and translations both ways. Nothing is deleted or overwritten silently, and you see a preview first.</div><div class="row" style="margin-top:8px"><button id="sySave" class="btn go" type="button">Save sync file</button><label class="btn" for="syFile" style="margin:0;color:var(--txt)">Open sync file</label><input id="syFile" type="file" accept=".json,application/json,text/plain" style="display:none"></div><div id="syFolderRow" class="row" style="margin-top:8px"><button id="syPick" class="btn" type="button">Choose folder</button><button id="syNow" class="btn" type="button">Sync now</button><button id="syAutoB" class="chip" type="button" aria-pressed="false">Auto-save after changes</button><button id="syOpenB" class="chip" type="button" aria-pressed="false">Check on open</button></div></div>
     <div class="mrow" id="gRow"><b>Google Drive sync (automatic)</b><div class="mut" id="gTxt"></div><div class="mut" id="gUri" style="word-break:break-all"></div><input id="gClient" placeholder="Google client ID" autocomplete="off" style="width:100%;margin-top:8px"><div class="row" style="margin-top:8px"><button id="gSaveId" class="btn" type="button">Save ID</button><button id="gIn" class="btn go" type="button">Sign in</button><button id="gNow" class="btn" type="button">Sync now</button><button id="gOut" class="btn" type="button">Sign out</button><button id="gAutoB" class="chip" type="button" aria-pressed="false">Auto-sync</button></div><div class="mut" style="margin-top:6px">Uses a hidden app folder in your Drive. A newer version is never merged without showing you a preview first. Deletions sync here and are Undo-able.</div></div>
     <div class="mrow"><b>Theme</b><div class="seg" style="margin-top:8px" id="themeSeg"><button type="button" data-th="auto">Auto</button><button type="button" data-th="dark">Dark</button><button type="button" data-th="light">Light</button></div></div>
+    <div class="mrow"><b>Translate to</b><div class="mut">Hebrew quotes go to English. Other quotes go to this language.</div><div class="chips" id="toChips" style="flex-wrap:wrap;margin-top:6px"></div></div>
     <div class="mrow"><b>Gemini key (optional)</b><div class="mut" id="gmTxt"></div><div class="row" style="margin-top:8px"><input id="gmKey" type="password" autocomplete="off" placeholder="Paste a Gemini key" style="flex:1"><button id="gmSave" class="btn" type="button">Save</button></div><div class="mut">For Translate now. Stays on this phone only, not in backups or sync. Leave empty and save to remove it.</div></div>
     <div class="mrow"><b>Find duplicates</b><div class="mut">Finds copies and near-copies of a quote. You review each group and choose which to keep.</div><div style="margin-top:8px"><button id="dupBtn" class="btn" type="button">Find duplicates...</button></div></div>
     <div class="mrow"><b>Front screen icons</b><div class="mut">Choose which 5 buttons show under the quote. Translate is on by default; Share is in the quote menu.</div><div style="margin-top:8px"><button id="icBtn" class="btn" type="button">Choose icons</button></div></div>
@@ -203,7 +206,7 @@ body.sel #topBtn{bottom:calc(env(safe-area-inset-bottom) + 150px)}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.13.0';
+var VERSION = '0.14.0';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -396,7 +399,7 @@ bgPic = url; S.set.bg = 'photo'; save(); applyLook(); return true;
 function removePicture() { bgPic = ''; try { localStorage.removeItem(K.bg); } catch (_) {} if (S.set.bg === 'photo') S.set.bg = 'default'; save(); applyLook(); }
 function resetLook() {
 var snap = { set: JSON.parse(JSON.stringify(S.set)), pic: bgPic };
-var keep = { src: S.set.src, tr: S.set.tr, theme: S.set.theme, changes: S.set.changes, lastExport: S.set.lastExport, snooze: S.set.snooze };
+var keep = { src: S.set.src, tr: S.set.tr, theme: S.set.theme, changes: S.set.changes, lastExport: S.set.lastExport, snooze: S.set.snooze, trTo: S.set.trTo, icons: S.set.icons };
 Object.assign(S.set, { timer: 0, timerLast: 10, anim: 'none', speak: false, awake: true, size: 1, bg: 'default', tcol: 'plain', shift: 0, pat: true, dim: 45, blur: 0 }, keep);
 bgPic = ''; try { localStorage.removeItem(K.bg); } catch (_) {}
 tm.paused = false; tm.left = 0; shownKey = ''; save(); setDisp(false); applyLook(); timerSync(); if (cur === 'stage') renderStage();
@@ -771,6 +774,9 @@ var LANGS = { he: 'Hebrew', en: 'English', ar: 'Arabic', fr: 'French', es: 'Span
 function trName(c) { c = String(c || '').toLowerCase(); return LANGS[c] || (c ? c.toUpperCase() : '?'); }
 function trList(q) { return Array.isArray(q.translations) ? q.translations : []; }
 function trTags(q) { return trList(q).map(function (t) { return '<span class="tag">' + esc(String(t.lang || '?').toUpperCase()) + '</span>'; }).join(''); }
+function trTo() { var c = String((S.set && S.set.trTo) || 'he').toLowerCase(); return LANGS[c] ? c : 'he'; }
+function trTarget(q) { if (hasRtl(q.text)) return 'en'; var c = trTo(); return c === 'en' ? 'he' : c; }
+function trSrcCode(q) { return hasRtl(q.text) ? 'HE' : 'EN'; }
 function trSave(id, lang, text, src) {
 var q = byId(id), t = String(text || '').trim(), l = String(lang || '').trim().toLowerCase().replace(/[^a-z-]/g, '').slice(0, 8), so = src || 'manual';
 if (!q || !t || !l) return false;
@@ -822,8 +828,7 @@ $('#trAdd').onclick = function () { trForm(id, ''); };
 }
 function trForm(id, lang, direct) {
 var q = byId(id); if (!q) return; var ex = lang ? trList(q).filter(function (x) { return x.lang === lang; })[0] : null;
-var cur = { lang: ex ? ex.lang : (hasRtl(q.text) ? 'en' : 'he'), auto: '', msg: '' }, runId = 0;
-function codes() { var a = Object.keys(LANGS); if (ex && a.indexOf(ex.lang) < 0) a.push(ex.lang); return a; }
+var cur = { lang: ex ? ex.lang : trTarget(q), auto: '', msg: '' }, runId = 0;
 function run(sh) {
 var my = ++runId; cur.msg = 'Translating...'; var m = $('#trMsg'); if (m) m.textContent = cur.msg;
 trAuto(q.text, cur.lang).then(function (r) {
@@ -833,14 +838,12 @@ box.value = cur.auto = r.t; $('#trMsg').textContent = 'Translated with ' + r.via
 }
 function draw(go) {
 var keep = ($('#trText') || {}).value;
-var h = '<h3>' + (ex ? 'Edit translation' : 'Translate') + '</h3><div class="chips" style="flex-wrap:wrap">' +
-codes().map(function (c) { return '<button class="chip" type="button" data-l="' + c + '" aria-pressed="' + (cur.lang === c) + '">' + esc(trName(c)) + '</button>'; }).join('') + '</div>' +
+var h = '<h3>' + (ex ? 'Edit translation' : 'Translate') + '</h3><div class="trdir" title="' + esc(trName(cur.lang)) + '"><span class="code tr">' + trSrcCode(q) + '</span> &rarr; <span class="code tr">' + esc(cur.lang.toUpperCase()) + '</span></div>' +
 '<textarea id="trText" dir="auto" placeholder="Translation" style="margin-top:8px">' + esc(ex ? ex.text : '') + '</textarea><div class="mut" id="trMsg" style="min-height:18px"></div>' +
-'<div class="row" style="margin-top:6px;flex-wrap:wrap"><button class="btn" id="trNow" type="button">Translate now</button><button class="btn" id="trPaste" type="button">Paste</button><button class="btn" id="trGoo" type="button">Google Translate</button></div>' +
+'<div class="row" style="margin-top:6px;flex-wrap:wrap"><button class="btn" id="trNow" type="button">Translate now</button><button class="btn" id="trPaste" type="button">Paste</button><button class="btn" id="trGoo" type="button">Google</button></div>' +
 '<div class="row" style="margin-top:10px"><button class="btn go grow" id="trSave" type="button">Save</button>' + (ex ? '<button class="btn danger" id="trDel" type="button">Remove</button>' : '') + '<button class="btn" id="trNo" type="button">Cancel</button></div>';
 sheet(h, function (sh) {
 if (keep != null) $('#trText').value = keep; $('#trMsg').textContent = cur.msg;
-$$('[data-l]', sh).forEach(function (b) { b.onclick = function () { cur.lang = b.dataset.l; var v = ($('#trText') || {}).value || ''; var redo = !v.trim() || v === cur.auto; draw(); if (redo) { $('#trText').value = ''; cur.auto = ''; run(); } }; });
 $('#trNow').onclick = function () { $('#trText').value = ''; cur.auto = ''; run(); };
 $('#trPaste').onclick = function () { if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(function (t) { if (t) { $('#trText').value = t; cur.auto = ''; } else toast('Nothing to paste'); }, function () { toast('Paste is not allowed here. Long-press the box and paste.'); }); else toast('Long-press the box and paste'); };
 $('#trGoo').onclick = function () { try { window.open('https://translate.google.com/?sl=auto&tl=' + encodeURIComponent(cur.lang) + '&text=' + encodeURIComponent(q.text) + '&op=translate', '_blank', 'noopener'); } catch (_) {} };
@@ -856,6 +859,12 @@ if (go) run();
 }
 draw(!ex && navigator.onLine !== false);
 }
+function renderTo() {
+var el = $('#toChips'); if (!el) return; var cur = trTo();
+el.innerHTML = ['he', 'ar', 'fr', 'es', 'de', 'ru', 'it', 'pt', 'en'].map(function (c) { return '<button class="chip" type="button" data-t="' + c + '" title="' + esc(LANGS[c]) + '" aria-pressed="' + (cur === c) + '">' + c.toUpperCase() + '</button>'; }).join('');
+$$('[data-t]', el).forEach(function (b) { b.onclick = function () { S.set.trTo = b.dataset.t; save(); renderTo(); toast('Translate to ' + LANGS[b.dataset.t]); }; });
+}
+renderTo();
 $('#gmSave').onclick = function () { gSetKey($('#gmKey').value.trim()); $('#gmKey').value = ''; renderGemini(); toast(gKey() ? 'Gemini key saved on this phone' : 'Gemini key removed'); };
 function renderGemini() { var el = $('#gmTxt'); if (el) el.textContent = gKey() ? 'A key is saved on this phone. Translate now uses Gemini.' : 'No key. Translate now uses Google\'s free translator.'; }
 renderGemini();
@@ -1893,7 +1902,7 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && do
 $('#pasteBtn').onclick = pasteSheet;
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) {}
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
-window.Lite = { fiList: fiList, fiSheet: fiSheet, MODES: MODES, modeList: modeList, moodScore: moodScore, moodPick: moodPick, timePick: timePick, surprisePick: surprisePick, startMode: startMode, setMark: setMark, moodSheet: moodSheet, markSheet: markSheet, moodsData: moodsData, mergeMoods: mergeMoods, moodsNew: moodsNew, seenBump: seenBump, notesOf: notesOf, addNote: addNote, editNote: editNote, delNote: delNote, noteTotal: noteTotal, mergeNotes: mergeNotes, notesNew: notesNew, thisDay: thisDay, orphanNotes: orphanNotes, notesSheet: notesSheet, allNotesSheet: allNotesSheet, daySheet: daySheet, related: related, relatedSheet: relatedSheet, quoteSheet: quoteSheet, importFiles: importFiles, pkOpen: pkOpen, pkChosen: pkChosen, SEL: SEL, selToggleMode: selToggleMode, selTap: selTap, selList: selList, selAddTo: selAddTo, selFav: selFav, libNewList: libNewList, scInfo: scInfo, scTo: scTo, scRefresh: scRefresh, wordsOf: wordsOf, inLen: inLen, lenText: lenText, libLenSheet: libLenSheet, playLenSheet: playLenSheet, playLen: playLen, SYD: SYD, driveSync: driveSync, driveCheck: driveCheck, renderGoogle: renderGoogle, SYNC: SYNC, syncPreview: syncPreview, syncOpenText: syncOpenText, syBundle: syBundle, syncSaveFile: syncSaveFile, trSave: trSave, trRemove: trRemove, trIdx: trIdx, trSheet: trSheet, findDupGroups: findDupGroups, dupJob: dupJob, dupMerge: dupMerge, dupSheet: dupSheet, DS: DS, shOpts: shOpts, pictureSheet: pictureSheet, SHAPES: SHAPES, resetLook: resetLook, bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, makeImage: makeImage, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
+window.Lite = { fiList: fiList, fiSheet: fiSheet, MODES: MODES, modeList: modeList, moodScore: moodScore, moodPick: moodPick, timePick: timePick, surprisePick: surprisePick, startMode: startMode, setMark: setMark, moodSheet: moodSheet, markSheet: markSheet, moodsData: moodsData, mergeMoods: mergeMoods, moodsNew: moodsNew, seenBump: seenBump, notesOf: notesOf, addNote: addNote, editNote: editNote, delNote: delNote, noteTotal: noteTotal, mergeNotes: mergeNotes, notesNew: notesNew, thisDay: thisDay, orphanNotes: orphanNotes, notesSheet: notesSheet, allNotesSheet: allNotesSheet, daySheet: daySheet, related: related, relatedSheet: relatedSheet, quoteSheet: quoteSheet, importFiles: importFiles, pkOpen: pkOpen, pkChosen: pkChosen, SEL: SEL, selToggleMode: selToggleMode, selTap: selTap, selList: selList, selAddTo: selAddTo, selFav: selFav, libNewList: libNewList, scInfo: scInfo, scTo: scTo, scRefresh: scRefresh, wordsOf: wordsOf, inLen: inLen, lenText: lenText, libLenSheet: libLenSheet, playLenSheet: playLenSheet, playLen: playLen, SYD: SYD, driveSync: driveSync, driveCheck: driveCheck, renderGoogle: renderGoogle, SYNC: SYNC, syncPreview: syncPreview, syncOpenText: syncOpenText, syBundle: syBundle, syncSaveFile: syncSaveFile, trSave: trSave, trTarget: trTarget, trTo: trTo, trRemove: trRemove, trIdx: trIdx, trSheet: trSheet, findDupGroups: findDupGroups, dupJob: dupJob, dupMerge: dupMerge, dupSheet: dupSheet, DS: DS, shOpts: shOpts, pictureSheet: pictureSheet, SHAPES: SHAPES, resetLook: resetLook, bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, makeImage: makeImage, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
 })();
 </script>
 </body>
