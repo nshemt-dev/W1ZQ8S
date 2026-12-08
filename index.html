@@ -174,6 +174,7 @@ body.sel #topBtn{bottom:calc(env(safe-area-inset-bottom) + 150px)}
     <div class="mrow" id="gRow"><b>Google Drive sync (automatic)</b><div class="mut" id="gTxt"></div><div class="mut" id="gUri" style="word-break:break-all"></div><input id="gClient" placeholder="Google client ID" autocomplete="off" style="width:100%;margin-top:8px"><div class="row" style="margin-top:8px"><button id="gSaveId" class="btn" type="button">Save ID</button><button id="gIn" class="btn go" type="button">Sign in</button><button id="gNow" class="btn" type="button">Sync now</button><button id="gOut" class="btn" type="button">Sign out</button><button id="gAutoB" class="chip" type="button" aria-pressed="false">Auto-sync</button></div><div class="mut" style="margin-top:6px">Uses a hidden app folder in your Drive. A newer version is never merged without showing you a preview first. Deletions sync here and are Undo-able.</div></div>
     <div class="mrow"><b>Theme</b><div class="seg" style="margin-top:8px" id="themeSeg"><button type="button" data-th="auto">Auto</button><button type="button" data-th="dark">Dark</button><button type="button" data-th="light">Light</button></div></div>
     <div class="mrow"><b>Find duplicates</b><div class="mut">Finds copies and near-copies of a quote. You review each group and choose which to keep.</div><div style="margin-top:8px"><button id="dupBtn" class="btn" type="button">Find duplicates...</button></div></div>
+    <div class="mrow"><b>Front screen icons</b><div class="mut">Choose which 5 buttons show under the quote. Translate is on by default; Share is in the quote menu.</div><div style="margin-top:8px"><button id="icBtn" class="btn" type="button">Choose icons</button></div></div>
     <div class="mrow"><b>Stage look</b><div class="mut">Auto-play, animation, colours, background and picture. Reset gives the plain original Stage. Your quotes are not touched, and you can undo.</div><div style="margin-top:8px"><button id="rstBtn" class="btn" type="button">Reset to the plain original look</button></div></div>
     <div class="mrow"><b>Install on the home screen</b><div class="mut" id="instTxt"></div><div style="margin-top:8px"><button id="instBtn" class="btn" type="button" hidden>Install</button></div></div>
     <div class="mrow"><b>Reflection notes</b><div class="mut" id="notesTxt"></div><div class="row" style="margin-top:8px"><button id="dayBtn" class="btn" type="button">This day</button><button id="notesBtn" class="btn" type="button">All notes</button></div></div>
@@ -195,7 +196,7 @@ body.sel #topBtn{bottom:calc(env(safe-area-inset-bottom) + 150px)}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.10.0';
+var VERSION = '0.12.0';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -444,19 +445,17 @@ sa.textContent = q.attribution || 'Unknown'; if (S.set.wcStage !== false) sa.ins
 var timerOn = S.set.timer > 0;
 sx.textContent = (timerOn && tm.paused) ? 'Paused. Tap the quote to continue.' : (trIdx(q) > 0 ? 'Translation: ' + trName(q.translations[trIdx(q) - 1].lang) : '');
 var hasTr = q.translations && q.translations.length, running = timerOn && !tm.paused;
-acts.innerHTML = '<button class="ic' + (q.favorite ? ' on' : '') + '" id="aFav" type="button" aria-label="Favorite" aria-pressed="' + !!q.favorite + '">' + ic('heart', q.favorite) + '</button>' +
-'<button class="ic" id="aPlay" type="button" aria-label="' + (running ? 'Pause auto-play' : 'Start auto-play') + '">' + ic(running ? 'pause' : 'play') + '</button>' +
-'<button class="ic" id="aListen" type="button" aria-label="Listen">' + ic('speaker') + '</button>' +
-'<button class="ic" id="aShare" type="button" aria-label="Share">' + ic('share') + '</button>' +
-(hasTr ? '<button class="ic" id="aTr" type="button" aria-label="Show translation">' + ic('globe') + '</button>' : '') +
-'<button class="ic" id="aNext" type="button" aria-label="Next quote">' + ic('shuffle') + '</button>' +
-'<button class="ic" id="aMore" type="button" aria-label="More: notes, more like this, lists">' + ic('dots') + '</button>';
-$('#aFav').onclick = function () { toggleFav(q.id); };
-$('#aPlay').onclick = togglePlay;
-$('#aListen').onclick = function () { listen(q); };
-$('#aShare').onclick = function () { shareSheet(q); };
-if (hasTr) $('#aTr').onclick = function () { S.set.tr = (trIdx(q) + 1) % (q.translations.length + 1); save(); renderStage(); };
-$('#aNext').onclick = next; $('#aMore').onclick = function () { quoteSheet(q.id); };
+var BT = {
+fav: ['<button class="ic' + (q.favorite ? ' on' : '') + '" id="aFav" type="button" aria-label="Favorite" aria-pressed="' + !!q.favorite + '">' + ic('heart', q.favorite) + '</button>', function () { toggleFav(q.id); }],
+play: ['<button class="ic" id="aPlay" type="button" aria-label="' + (running ? 'Pause auto-play' : 'Start auto-play') + '">' + ic(running ? 'pause' : 'play') + '</button>', togglePlay],
+listen: ['<button class="ic" id="aListen" type="button" aria-label="Listen">' + ic('speaker') + '</button>', function () { listen(q); }],
+share: ['<button class="ic" id="aShare" type="button" aria-label="Share">' + ic('share') + '</button>', function () { shareSheet(q); }],
+tr: ['<button class="ic' + (trIdx(q) > 0 ? ' on' : '') + '" id="aTr" type="button" aria-label="' + (hasTr ? 'Show translation' : 'Add a translation') + '">' + ic('globe') + '</button>', function () { if (!hasTr) { trForm(q.id, ''); return; } S.set.tr = (trIdx(q) + 1) % (q.translations.length + 1); save(); renderStage(); }],
+next: ['<button class="ic" id="aNext" type="button" aria-label="Next quote">' + ic('shuffle') + '</button>', next]
+}, ids = fiList();
+acts.innerHTML = ids.map(function (k) { return BT[k][0]; }).join('') + '<button class="ic" id="aMore" type="button" aria-label="More: notes, more like this, lists">' + ic('dots') + '</button>';
+ids.forEach(function (k) { $('#a' + k.charAt(0).toUpperCase() + k.slice(1)).onclick = BT[k][1]; });
+$('#aMore').onclick = function () { quoteSheet(q.id); };
 moodBar(q); renderBanner(); updateBar();
 }
 function toggleFav(id) { var q = byId(id); if (!q) return; q.favorite = !q.favorite; touch(); save(); renderAll(); }
@@ -1563,6 +1562,41 @@ return c;
 function moodsNew(o) { return moodsApply(o, true); }
 function mergeMoods(o, remap) { return moodsApply(o, false, remap); }
 $('#moodBtn').onclick = moodSheet;
+var FI = [['fav', 'Favorite'], ['play', 'Auto-play'], ['listen', 'Listen'], ['tr', 'Translate'], ['share', 'Share'], ['next', 'Next quote']];
+var FI_DEF = ['fav', 'play', 'listen', 'tr', 'next'];
+function fiList() {
+var a = Array.isArray(S.set.icons) ? S.set.icons : [], seen = {}, ok = a.every(function (k) { var v = FI.some(function (f) { return f[0] === k; }) && !seen[k]; seen[k] = 1; return v; });
+return ok && a.length === 5 ? a.slice() : FI_DEF.slice();
+}
+function fiName(k) { return FI.filter(function (f) { return f[0] === k; })[0][1]; }
+function fiSheet() {
+var w = fiList();
+function draw(sh) {
+var rest = FI.map(function (f) { return f[0]; }).filter(function (k) { return w.indexOf(k) < 0; });
+var h = '<h3>Front screen icons</h3><div class="mut">Choose 5. More (the dots) is always shown. Left-off items stay in the quote menu.</div>';
+w.forEach(function (k, i) {
+h += '<div class="srow"><button class="chip" type="button" data-t="' + k + '" aria-pressed="true" aria-label="Hide ' + fiName(k) + '">&#10003;</button><span class="grow">' + fiName(k) + '</span>' +
+'<button class="chip" type="button" data-u="' + i + '" aria-label="Move up"' + (i ? '' : ' disabled') + '>&uarr;</button><button class="chip" type="button" data-d="' + i + '" aria-label="Move down"' + (i < w.length - 1 ? '' : ' disabled') + '>&darr;</button></div>';
+});
+rest.forEach(function (k) { h += '<div class="srow"><button class="chip" type="button" data-t="' + k + '" aria-pressed="false" aria-label="Show ' + fiName(k) + '">&nbsp;</button><span class="grow mut">' + fiName(k) + '</span></div>'; });
+h += '<div class="srow"><span class="grow mut">More (dots)</span><span class="mut">always on</span></div>';
+h += '<div class="row" style="margin-top:10px"><button class="btn go grow" id="fiDone" type="button"' + (w.length === 5 ? '' : ' disabled') + '>' + w.length + ' of 5 chosen' + (w.length === 5 ? ' - Done' : '') + '</button><button class="btn" id="fiReset" type="button">Reset</button></div>';
+sh.innerHTML = h; bind(sh);
+}
+function commit() { if (w.length === 5) { S.set.icons = w.slice(); save(); renderStage(); } }
+function bind(sh) {
+$$('[data-t]', sh).forEach(function (b) { b.onclick = function () {
+var k = b.dataset.t, i = w.indexOf(k);
+if (i >= 0) w.splice(i, 1); else if (w.length >= 5) { toast('Untick one first'); return; } else w.push(k);
+commit(); draw(sh); }; });
+$$('[data-u]', sh).forEach(function (b) { b.onclick = function () { var i = +b.dataset.u; w.splice(i - 1, 0, w.splice(i, 1)[0]); commit(); draw(sh); }; });
+$$('[data-d]', sh).forEach(function (b) { b.onclick = function () { var i = +b.dataset.d; w.splice(i + 1, 0, w.splice(i, 1)[0]); commit(); draw(sh); }; });
+$('#fiReset').onclick = function () { w = FI_DEF.slice(); delete S.set.icons; save(); renderStage(); draw(sh); };
+$('#fiDone').onclick = closeSheet;
+}
+sheet('', function (sh) { draw(sh); });
+}
+$('#icBtn').onclick = fiSheet;
 function cleanQuote(x) {
 var q = {}; Object.keys(x).forEach(function (k) { if (k !== 'art' && k !== 'images') q[k] = x[k]; });
 q.text = String(x.text).trim(); q.attribution = String(x.attribution || x.author || 'Unknown').trim() || 'Unknown';
@@ -1573,16 +1607,22 @@ if (!q.originLang) q.originLang = hasRtl(q.text) ? 'he' : 'en';
 if (!q.origin) q.origin = 'import'; q.added = q.added || Date.now();
 return q;
 }
+function mergeTr(ex, q) {
+if (!ex || !Array.isArray(q.translations)) return 0; var n = 0; if (!Array.isArray(ex.translations)) ex.translations = [];
+q.translations.forEach(function (t) { if (t && t.text && t.lang && !ex.translations.some(function (x) { return x.lang === t.lang && x.text; })) { ex.translations.push(t); n++; } });
+return n;
+}
 function importData(data) {
 var arr = Array.isArray(data) ? data : (data && Array.isArray(data.quotes) ? data.quotes : null);
 if (!arr) return null;
-var res = { added: 0, skipped: 0, bad: 0, lists: 0, placed: 0 };
+var res = { added: 0, skipped: 0, bad: 0, lists: 0, placed: 0, tr: 0 };
 var ids = {}, texts = {}; S.quotes.forEach(function (q) { ids[q.id] = q.id; texts[norm(q.text)] = q.id; });
 var added = [];
 arr.forEach(function (x) {
 if (!x || typeof x.text !== 'string' || !x.text.trim()) { res.bad++; return; }
 var q = cleanQuote(x), nt = norm(q.text);
-if (ids[q.id] || texts[nt]) { res.skipped++; return; }
+var hit = ids[q.id] || texts[nt];
+if (hit) { res.skipped++; res.tr += mergeTr(byId(hit) || added.filter(function (a) { return a.id === hit; })[0], q); return; }
 ids[q.id] = q.id; texts[nt] = q.id; added.push(q); res.added++;
 });
 S.quotes = added.concat(S.quotes);
@@ -1601,13 +1641,13 @@ if (data && !Array.isArray(data) && data.notes && typeof data.notes === 'object'
 var nn = {}; Object.keys(data.notes).forEach(function (k) { var t = byId(k) ? k : (idMap[k] || k); nn[t] = (nn[t] || []).concat(data.notes[k] || []); });
 res.notes = mergeNotes(nn);
 }
-if (res.added || res.lists || res.placed || res.notes || res.moods) { touch(res.added + res.lists + (res.notes || 0) + (res.moods || 0)); }
+if (res.added || res.lists || res.placed || res.notes || res.moods || res.tr) { touch(res.added + res.lists + res.tr + (res.notes || 0) + (res.moods || 0)); }
 save(); renderAll(); return res;
 }
 function importText(text) {
 var data; try { data = JSON.parse(String(text).replace(/^﻿/, '')); } catch (_) { toast('That file is not a Subtext JSON file'); return null; }
 var r = importData(data); if (!r) { toast('No quotes found in that file'); return null; }
-toast('Added ' + r.added + ', skipped ' + r.skipped + ' already here' + (r.lists ? ', ' + r.lists + ' list(s)' : '') + (r.notes ? ', ' + r.notes + ' note(s)' : '') + (r.moods ? ', ' + r.moods + ' mood setting(s)' : '') + (r.bad ? ', ' + r.bad + ' unreadable' : ''));
+toast('Added ' + r.added + ', skipped ' + r.skipped + ' already here' + (r.tr ? ', ' + r.tr + ' translation(s) added to quotes you have' : '') + (r.lists ? ', ' + r.lists + ' list(s)' : '') + (r.notes ? ', ' + r.notes + ' note(s)' : '') + (r.moods ? ', ' + r.moods + ' mood setting(s)' : '') + (r.bad ? ', ' + r.bad + ' unreadable' : ''));
 return r;
 }
 function readText(f) { return new Promise(function (res) { var rd = new FileReader(); rd.onload = function () { res({ t: rd.result }); }; rd.onerror = function () { res({ err: 'could not be read' }); }; rd.readAsText(f); }); }
@@ -1618,15 +1658,15 @@ var snap = JSON.stringify([S.quotes, S.lists, S.set.changes]), rows = [];
 fl.forEach(function (f, i) {
 var n = f.name || 'file ' + (i + 1); if (tx[i].err) { rows.push({ n: n, err: tx[i].err }); return; }
 var data; try { data = JSON.parse(String(tx[i].t).replace(/^﻿/, '')); } catch (_) { rows.push({ n: n, err: 'not a Subtext JSON file' }); return; }
-var r = importData(data); rows.push(r ? { n: n, add: r.added, skip: r.skipped } : { n: n, err: 'no quotes found' });
+var r = importData(data); rows.push(r ? { n: n, add: r.added, skip: r.skipped, tr: r.tr } : { n: n, err: 'no quotes found' });
 });
 importReport(rows, snap); return rows;
 });
 }
 function importReport(rows, snap) {
-var ok = rows.filter(function (r) { return !r.err; }), add = 0, skip = 0; ok.forEach(function (r) { add += r.add; skip += r.skip; });
+var ok = rows.filter(function (r) { return !r.err; }), add = 0, skip = 0, trn = 0; ok.forEach(function (r) { add += r.add; skip += r.skip; trn += r.tr || 0; });
 sheet('<h3>Imported ' + rows.length + ' files</h3>' + rows.map(function (r) { return '<div class="srow"><span class="grow" style="word-break:break-all">' + esc(r.n) + '</span><span class="mut">' + (r.err ? esc(r.err) : '+' + r.add + (r.skip ? ' (' + r.skip + ' here)' : '')) + '</span></div>'; }).join('') +
-'<p><b>Total: +' + add + ' added, ' + skip + ' skipped' + (rows.length - ok.length ? ', ' + (rows.length - ok.length) + ' not imported' : '') + '</b></p><div class="row"><button class="btn go grow" id="imDone" type="button">OK</button><button class="btn" id="imUndo" type="button">Undo all</button></div>', function () {
+'<p><b>Total: +' + add + ' added, ' + skip + ' skipped' + (trn ? ', ' + trn + ' translation(s) added to quotes you have' : '') + (rows.length - ok.length ? ', ' + (rows.length - ok.length) + ' not imported' : '') + '</b></p><div class="row"><button class="btn go grow" id="imDone" type="button">OK</button><button class="btn" id="imUndo" type="button">Undo all</button></div>', function () {
 $('#imDone').onclick = closeSheet;
 $('#imUndo').onclick = function () { var r = JSON.parse(snap); S.quotes = r[0]; S.lists = r[1]; S.set.changes = r[2]; save(); renderAll(); closeSheet(); toast('Import undone'); };
 });
@@ -1802,7 +1842,7 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && do
 $('#pasteBtn').onclick = pasteSheet;
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) {}
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
-window.Lite = { MODES: MODES, modeList: modeList, moodScore: moodScore, moodPick: moodPick, timePick: timePick, surprisePick: surprisePick, startMode: startMode, setMark: setMark, moodSheet: moodSheet, markSheet: markSheet, moodsData: moodsData, mergeMoods: mergeMoods, moodsNew: moodsNew, seenBump: seenBump, notesOf: notesOf, addNote: addNote, editNote: editNote, delNote: delNote, noteTotal: noteTotal, mergeNotes: mergeNotes, notesNew: notesNew, thisDay: thisDay, orphanNotes: orphanNotes, notesSheet: notesSheet, allNotesSheet: allNotesSheet, daySheet: daySheet, related: related, relatedSheet: relatedSheet, quoteSheet: quoteSheet, importFiles: importFiles, pkOpen: pkOpen, pkChosen: pkChosen, SEL: SEL, selToggleMode: selToggleMode, selTap: selTap, selList: selList, selAddTo: selAddTo, selFav: selFav, libNewList: libNewList, scInfo: scInfo, scTo: scTo, scRefresh: scRefresh, wordsOf: wordsOf, inLen: inLen, lenText: lenText, libLenSheet: libLenSheet, playLenSheet: playLenSheet, playLen: playLen, SYD: SYD, driveSync: driveSync, driveCheck: driveCheck, renderGoogle: renderGoogle, SYNC: SYNC, syncPreview: syncPreview, syncOpenText: syncOpenText, syBundle: syBundle, syncSaveFile: syncSaveFile, trSave: trSave, trRemove: trRemove, trIdx: trIdx, trSheet: trSheet, findDupGroups: findDupGroups, dupJob: dupJob, dupMerge: dupMerge, dupSheet: dupSheet, DS: DS, shOpts: shOpts, pictureSheet: pictureSheet, SHAPES: SHAPES, resetLook: resetLook, bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, makeImage: makeImage, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
+window.Lite = { fiList: fiList, fiSheet: fiSheet, MODES: MODES, modeList: modeList, moodScore: moodScore, moodPick: moodPick, timePick: timePick, surprisePick: surprisePick, startMode: startMode, setMark: setMark, moodSheet: moodSheet, markSheet: markSheet, moodsData: moodsData, mergeMoods: mergeMoods, moodsNew: moodsNew, seenBump: seenBump, notesOf: notesOf, addNote: addNote, editNote: editNote, delNote: delNote, noteTotal: noteTotal, mergeNotes: mergeNotes, notesNew: notesNew, thisDay: thisDay, orphanNotes: orphanNotes, notesSheet: notesSheet, allNotesSheet: allNotesSheet, daySheet: daySheet, related: related, relatedSheet: relatedSheet, quoteSheet: quoteSheet, importFiles: importFiles, pkOpen: pkOpen, pkChosen: pkChosen, SEL: SEL, selToggleMode: selToggleMode, selTap: selTap, selList: selList, selAddTo: selAddTo, selFav: selFav, libNewList: libNewList, scInfo: scInfo, scTo: scTo, scRefresh: scRefresh, wordsOf: wordsOf, inLen: inLen, lenText: lenText, libLenSheet: libLenSheet, playLenSheet: playLenSheet, playLen: playLen, SYD: SYD, driveSync: driveSync, driveCheck: driveCheck, renderGoogle: renderGoogle, SYNC: SYNC, syncPreview: syncPreview, syncOpenText: syncOpenText, syBundle: syBundle, syncSaveFile: syncSaveFile, trSave: trSave, trRemove: trRemove, trIdx: trIdx, trSheet: trSheet, findDupGroups: findDupGroups, dupJob: dupJob, dupMerge: dupMerge, dupSheet: dupSheet, DS: DS, shOpts: shOpts, pictureSheet: pictureSheet, SHAPES: SHAPES, resetLook: resetLook, bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, makeImage: makeImage, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
 })();
 </script>
 </body>
