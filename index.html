@@ -144,6 +144,9 @@ body.disp #srcCap{display:none}
 .fab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 body.disp #fab,body.sel #fab,body.nofab #fab,body.fabOff #fab{display:none}
 #srcCap{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#srTop{position:sticky;top:-14px;z-index:2;background:var(--card);padding:14px 0 8px;margin-top:-14px}
+#srTop h3{margin:0 0 8px}
+#srQ{margin:0}
 </style>
 </head>
 <body>
@@ -216,7 +219,7 @@ body.disp #fab,body.sel #fab,body.nofab #fab,body.fabOff #fab{display:none}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.16.0';
+var VERSION = '0.16.1';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -1714,7 +1717,7 @@ var full = out.filter(function (m) { return m.full; }); if (full.length) out = f
 return out.sort(function (m, n) { return n.sc - m.sc; });
 }
 function srchSheet(init) {
-sheet('<h3>Search</h3><input id="srQ" type="search" dir="auto" placeholder="Words, author, topic, note" autocomplete="off"><div id="srRes"></div>', function (sh) {
+sheet('<div id="srTop"><h3>Search</h3><form id="srForm" class="row" action="#"><input id="srQ" class="grow" type="search" enterkeyhint="search" dir="auto" placeholder="Ask in your own words" autocomplete="off"><button class="btn go" id="srGo" type="submit">Search</button></form></div><div id="srRes"></div>', function (sh) {
 var inp = $('#srQ'), res = $('#srRes'), cur = [];
 function draw() {
 var q = inp.value; cur = srchRun(q);
@@ -1727,7 +1730,7 @@ res.innerHTML = h;
 $('#srPlay').onclick = function () { var ids = cur.map(function (m) { return m.q.id; }); closeSheet(); S.set.src = { t: 'ids', ids: ids, name: 'Search: ' + clip(q.trim(), 24) }; save(); stageId = null; hist = []; shownKey = ''; show('stage'); toast('Playing ' + ids.length + ' quotes'); };
 $$('.srow', res).forEach(function (b) { b.onclick = function () { closeSheet(); quoteSheet(b.dataset.id); }; });
 }
-inp.oninput = draw; if (init) inp.value = init; draw(); try { inp.focus(); } catch (_) {}
+$('#srForm').onsubmit = function (e) { e.preventDefault(); draw(); try { inp.blur(); } catch (_) {} }; if (init) inp.value = init; draw(); try { inp.focus(); } catch (_) {}
 });
 }
 (function () {
