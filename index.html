@@ -233,7 +233,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.22.0';
+var VERSION = '0.22.1';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -823,15 +823,38 @@ function tFetch(u, o, ms) {
 o = o || {}; var ac = typeof AbortController === 'function' ? new AbortController() : null, t = ac && setTimeout(function () { ac.abort(); }, ms || 7000); if (ac) o.signal = ac.signal;
 return fetch(u, o).then(function (r) { clearTimeout(t); return r; }, function (e) { clearTimeout(t); throw new Error(e && e.name === 'AbortError' ? 'timed out' : 'blocked or offline'); });
 }
-function trGemini(text, lang, key) {
-var i = 0, body = JSON.stringify({ contents: [{ parts: [{ text: 'Translate this quote into ' + trName(lang) + '. Keep the meaning and the tone. Reply with the translation only: no quotation marks, no notes.\n\n' + text }] }] });
+var GMK = 'sublite_gmodels_v1';
+function gPick(list) {
+var names = (list || []).filter(function (m) { return m && m.name && (m.supportedGenerationMethods || ['generateContent']).indexOf('generateContent') >= 0; }).map(function (m) { return String(m.name).replace(/^models\//, ''); })
+.filter(function (n) { return /flash/.test(n) && !/lite|image|tts|live|audio|thinking|embed|robotics|computer|research|exp/.test(n); });
+function ver(n) { var m = n.match(/gemini-(\d+(?:\.\d+)?)/); return m ? parseFloat(m[1]) : 0; }
+names.sort(function (a, b) { return (/preview/.test(a) ? 1 : 0) - (/preview/.test(b) ? 1 : 0) || ver(b) - ver(a); });
+return names.filter(function (n) { return /latest/.test(n); }).concat(names.filter(function (n) { return !/latest/.test(n); })).slice(0, 3);
+}
+function gModels(key, fresh) {
+if (!fresh) { try { var c = JSON.parse(localStorage.getItem(GMK) || 'null'); if (c && c.l && c.l.length && Date.now() - c.t < 3 * 86400000) return Promise.resolve(c.l); } catch (_) {} }
+return tFetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=100&key=' + encodeURIComponent(key), {}, 10000).then(function (r) { if (!r.ok) throw new Error('list ' + r.status); return r.json(); }).then(function (j) {
+var l = gPick(j.models); if (!l.length) throw new Error('none'); try { localStorage.setItem(GMK, JSON.stringify({ t: Date.now(), l: l })); } catch (_) {} return l;
+}).catch(function () { return GMODELS; });
+}
+function gCall(key, bodyObj, ms) {
+var body = JSON.stringify(bodyObj), retried = false;
+function run(models) {
+var i = 0;
 function go() {
-var u = 'https://generativelanguage.googleapis.com/v1beta/models/' + GMODELS[i] + ':generateContent?key=' + encodeURIComponent(key);
-return tFetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body }, 20000).then(function (r) {
-if ([404, 429, 500, 503, 504].indexOf(r.status) >= 0 && ++i < GMODELS.length) return go(); if (!r.ok) throw new Error('Gemini ' + r.status); return r.json();
-}).then(function (j) { var c = j && j.candidates && j.candidates[0], p = c && c.content && c.content.parts && c.content.parts[0]; if (!p || !p.text) throw new Error('empty'); return String(p.text).trim(); });
+var m = models[i], u = 'https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent?key=' + encodeURIComponent(key);
+return tFetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body }, ms).then(function (r) {
+if ([404, 429, 500, 503, 504].indexOf(r.status) >= 0 && ++i < models.length) return go();
+if (!r.ok) { if (r.status === 404 && !retried) { retried = true; try { localStorage.removeItem(GMK); } catch (_) {} return gModels(key, true).then(run); } throw new Error('Gemini ' + r.status + ' (' + m + ')' + (r.status === 503 || r.status === 429 ? ', busy' : '')); }
+return r.json();
+}, function (e) { throw new Error('Gemini ' + e.message + ' (' + m + ')'); });
 }
 return go();
+}
+return gModels(key).then(run);
+}
+function trGemini(text, lang, key) {
+return gCall(key, { contents: [{ parts: [{ text: 'Translate this quote into ' + trName(lang) + '. Keep the meaning and the tone. Reply with the translation only: no quotation marks, no notes.\n\n' + text }] }] }, 20000).then(function (j) { var c = j && j.candidates && j.candidates[0], p = c && c.content && c.content.parts && c.content.parts[0]; if (!p || !p.text) throw new Error('empty'); return String(p.text).trim(); });
 }
 function trFree(text, lang) {
 var u = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=' + encodeURIComponent(lang) + '&dt=t&q=' + encodeURIComponent(text);
@@ -1891,26 +1914,34 @@ if (!a.length) throw new Error('nothing returned'); return a;
 return L;
 }
 var ONA = ['Albert Einstein', 'Mark Twain', 'Oscar Wilde', 'Maya Angelou', 'Winston Churchill', 'Mahatma Gandhi', 'Aristotle', 'Socrates', 'Confucius', 'Marcus Aurelius', 'Abraham Lincoln', 'Eleanor Roosevelt', 'Friedrich Nietzsche', 'Leo Tolstoy', 'Benjamin Franklin', 'Ralph Waldo Emerson', 'Henry David Thoreau', 'Voltaire', 'Plato', 'Nelson Mandela', 'Charles Darwin', 'Bertrand Russell', 'Helen Keller', 'Walt Whitman', 'Ernest Hemingway', 'George Bernard Shaw', 'Seneca the Younger', 'Dalai Lama', 'Anne Frank', 'Vincent van Gogh'];
+var SEENK = 'sublite_seen_v1', SEENC = null;
+function hsh(t) { var h = 5381, s = norm(t); for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return h; }
+function seenLoad() { if (SEENC) return SEENC; try { SEENC = JSON.parse(localStorage.getItem(SEENK) || '[]'); } catch (_) { SEENC = []; } if (!Array.isArray(SEENC)) SEENC = []; return SEENC; }
+function wasSeen(t) { return seenLoad().indexOf(hsh(t)) >= 0; }
+function markSeen(t) { var a = seenLoad(), h = hsh(t); if (a.indexOf(h) < 0) { a.push(h); if (a.length > 1500) a.shift(); try { localStorage.setItem(SEENK, JSON.stringify(a)); } catch (_) {} } }
+function pickNew(arr, any) {
+for (var pass = 0; pass < 2; pass++) {
+for (var i = 0; i < arr.length; i++) { var x = arr[i]; if (findText(x.text)) { arr.splice(i--, 1); continue; } if (pass === 0 && wasSeen(x.text)) continue; arr.splice(i, 1); markSeen(x.text); return x; }
+if (!any) break;
+}
+return null;
+}
 var ONQ = [], ONSEEN = [];
 function onSurprise() {
-function take() { while (ONQ.length) { var x = ONQ.shift(); if (!findText(x.text)) { ONSEEN.push(x); return x; } } return null; }
+function take(any) { var x = pickNew(ONQ, any); if (x) ONSEEN.push(x); return x; }
 function again() { while (ONSEEN.length) { var z = ONSEEN.shift(); if (!findText(z.text)) { ONSEEN.push(z); return z; } } return null; }
 var x = take(); if (x) return Promise.resolve([x]);
 var pick = ONA.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 3);
 return Promise.all(pick.map(function (n) { return onSearchWq('wq', n, norm(n).split(' ')).then(function (a) { return a.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 8); }, function () { return []; }); })).then(function (rs) {
 var seen = {}; ONSEEN.forEach(function (z) { seen[norm(z.text)] = 1; });
 ONQ = [].concat.apply([], rs).filter(function (q) { return !seen[norm(q.text)] && !findText(q.text); }).sort(function () { return Math.random() - 0.5; });
-var y = take() || again(); if (!y) throw new Error('blocked or offline'); return [y];
+var y = take() || again() || take(true); if (!y) throw new Error('blocked or offline'); return [y];
 });
 }
 ONS.ai = 'Gemini AI';
 function aiAsk(q, n) {
 var k = gKey(), prompt = 'Suggest ' + (n || 8) + ' real, well known quotes that fit this request: "' + q.replace(/"/g, "'") + '". Use only quotes you are confident a real person said, with the real author. Reply with a JSON array only: [{"text":"...","author":"..."}]. No notes.';
-var i = 0, body = JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json' } });
-function go() {
-var u = 'https://generativelanguage.googleapis.com/v1beta/models/' + GMODELS[i] + ':generateContent?key=' + encodeURIComponent(k);
-return tFetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body }, 25000).then(function (r) { if ([404, 429, 500, 503, 504].indexOf(r.status) >= 0 && ++i < GMODELS.length) return go(); if (!r.ok) throw new Error('Gemini ' + r.status + (r.status === 503 || r.status === 429 ? ', busy' : '')); return r.json(); });
-}
+var go = function () { return gCall(k, { contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json' } }, 25000); };
 return go().then(function (j) {
 var c = j && j.candidates && j.candidates[0], p = c && c.content && c.content.parts && c.content.parts[0], t = p && p.text; if (!t) throw new Error('empty answer');
 var a; try { a = JSON.parse(t); } catch (_) { var m = t.match(/\[[\s\S]*\]/); try { a = m && JSON.parse(m[0]); } catch (e2) { a = null; } }
@@ -1922,12 +1953,12 @@ if (!items.length) throw new Error('no quotes in the answer'); return items;
 var AIQ = { k: '', q: [], seen: [] };
 function aiNext(q) {
 var k = norm(q); if (AIQ.k !== k) AIQ = { k: k, q: [], seen: [] };
-function take() { while (AIQ.q.length) { var x = AIQ.q.shift(); if (!findText(x.text)) { AIQ.seen.push(x); return x; } } return null; }
+function take(any) { var x = pickNew(AIQ.q, any); if (x) AIQ.seen.push(x); return x; }
 function again() { while (AIQ.seen.length) { var z = AIQ.seen.shift(); if (!findText(z.text)) { AIQ.seen.push(z); return z; } } return null; }
 var x = take(); if (x) return Promise.resolve(x);
 return aiAsk(q, 10).then(function (items) {
 var sk = {}; AIQ.seen.forEach(function (z) { sk[norm(z.text)] = 1; }); AIQ.q = items.filter(function (i) { return !sk[norm(i.text)] && !findText(i.text); });
-var y = take() || again(); if (!y) throw new Error('only quotes you already have'); return y;
+var y = take() || again() || take(true); if (!y) throw new Error('only quotes you already have'); return y;
 }, function (e) { var y = again(); if (y) return y; throw e; });
 }
 function srchAI(res, q) {
@@ -2219,7 +2250,7 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && do
 $('#pasteBtn').onclick = pasteSheet;
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) {}
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
-window.Lite = { goBack: goBack, backPress: backPress, srchRun: srchRun, srchParse: srchParse, srchOnline: srchOnline, onQueue: function () { return ONQ.length; }, onSeen: function () { return ONSEEN.length; }, onReset: function () { ONQ = []; ONSEEN = []; }, aiAsk: aiAsk, aiQueue: function () { return AIQ.q.length; }, onRun: onRun, onAdd: onAdd, wqLines: wqLines, srchFuzzy: srchFuzzy, srchSheet: srchSheet, fiList: fiList, fiSheet: fiSheet, MODES: MODES, modeList: modeList, moodScore: moodScore, moodPick: moodPick, timePick: timePick, surprisePick: surprisePick, startMode: startMode, setMark: setMark, moodSheet: moodSheet, markSheet: markSheet, moodsData: moodsData, mergeMoods: mergeMoods, moodsNew: moodsNew, seenBump: seenBump, notesOf: notesOf, addNote: addNote, editNote: editNote, delNote: delNote, noteTotal: noteTotal, mergeNotes: mergeNotes, notesNew: notesNew, thisDay: thisDay, orphanNotes: orphanNotes, notesSheet: notesSheet, allNotesSheet: allNotesSheet, daySheet: daySheet, related: related, relatedSheet: relatedSheet, quoteSheet: quoteSheet, importFiles: importFiles, pkOpen: pkOpen, pkChosen: pkChosen, SEL: SEL, selToggleMode: selToggleMode, selTap: selTap, selList: selList, selAddTo: selAddTo, selFav: selFav, libNewList: libNewList, scInfo: scInfo, scTo: scTo, scRefresh: scRefresh, wordsOf: wordsOf, inLen: inLen, lenText: lenText, libLenSheet: libLenSheet, playLenSheet: playLenSheet, playLen: playLen, SYD: SYD, driveSync: driveSync, driveCheck: driveCheck, renderGoogle: renderGoogle, SYNC: SYNC, syncPreview: syncPreview, syncOpenText: syncOpenText, syBundle: syBundle, syncSaveFile: syncSaveFile, trSave: trSave, trTarget: trTarget, trTo: trTo, trRemove: trRemove, trIdx: trIdx, trSheet: trSheet, findDupGroups: findDupGroups, dupJob: dupJob, dupMerge: dupMerge, dupSheet: dupSheet, DS: DS, shOpts: shOpts, pictureSheet: pictureSheet, SHAPES: SHAPES, resetLook: resetLook, bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, makeImage: makeImage, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
+window.Lite = { goBack: goBack, backPress: backPress, srchRun: srchRun, srchParse: srchParse, srchOnline: srchOnline, onQueue: function () { return ONQ.length; }, onSeen: function () { return ONSEEN.length; }, onReset: function () { ONQ = []; ONSEEN = []; }, aiAsk: aiAsk, gPick: gPick, trCall: function (k) { return trGemini('x', 'he', k); }, gModels: gModels, wasSeen: wasSeen, seenReset: function () { SEENC = []; try { localStorage.removeItem(SEENK); } catch (_) {} }, aiQueue: function () { return AIQ.q.length; }, onRun: onRun, onAdd: onAdd, wqLines: wqLines, srchFuzzy: srchFuzzy, srchSheet: srchSheet, fiList: fiList, fiSheet: fiSheet, MODES: MODES, modeList: modeList, moodScore: moodScore, moodPick: moodPick, timePick: timePick, surprisePick: surprisePick, startMode: startMode, setMark: setMark, moodSheet: moodSheet, markSheet: markSheet, moodsData: moodsData, mergeMoods: mergeMoods, moodsNew: moodsNew, seenBump: seenBump, notesOf: notesOf, addNote: addNote, editNote: editNote, delNote: delNote, noteTotal: noteTotal, mergeNotes: mergeNotes, notesNew: notesNew, thisDay: thisDay, orphanNotes: orphanNotes, notesSheet: notesSheet, allNotesSheet: allNotesSheet, daySheet: daySheet, related: related, relatedSheet: relatedSheet, quoteSheet: quoteSheet, importFiles: importFiles, pkOpen: pkOpen, pkChosen: pkChosen, SEL: SEL, selToggleMode: selToggleMode, selTap: selTap, selList: selList, selAddTo: selAddTo, selFav: selFav, libNewList: libNewList, scInfo: scInfo, scTo: scTo, scRefresh: scRefresh, wordsOf: wordsOf, inLen: inLen, lenText: lenText, libLenSheet: libLenSheet, playLenSheet: playLenSheet, playLen: playLen, SYD: SYD, driveSync: driveSync, driveCheck: driveCheck, renderGoogle: renderGoogle, SYNC: SYNC, syncPreview: syncPreview, syncOpenText: syncOpenText, syBundle: syBundle, syncSaveFile: syncSaveFile, trSave: trSave, trTarget: trTarget, trTo: trTo, trRemove: trRemove, trIdx: trIdx, trSheet: trSheet, findDupGroups: findDupGroups, dupJob: dupJob, dupMerge: dupMerge, dupSheet: dupSheet, DS: DS, shOpts: shOpts, pictureSheet: pictureSheet, SHAPES: SHAPES, resetLook: resetLook, bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, makeImage: makeImage, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
 })();
 </script>
 </body>
