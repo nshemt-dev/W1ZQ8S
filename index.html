@@ -231,7 +231,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.19.1';
+var VERSION = '0.20.0';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -1762,11 +1762,12 @@ if (!from.length) return null; var res = srchRun(q, p2); return res.length ? { r
 }
 function srchHist(q) { var h = (S.set.srh || []).filter(function (x) { return x !== q; }); h.unshift(q); S.set.srh = h.slice(0, 8); save(); }
 function srchSheet(init) {
-sheet('<div id="srTop"><h3>Search</h3><form id="srForm" class="row" action="#"><input id="srQ" class="grow" type="search" enterkeyhint="search" dir="auto" placeholder="Ask in your own words" autocomplete="off"><button class="btn go" id="srGo" type="submit">Search</button></form></div><div id="srRes"></div>', function (sh) {
-var inp = $('#srQ'), res = $('#srRes'), cur = [], lim = 40, lastQ = '', sel = {}, selMode = false, pend = '';
+sheet('<div id="srTop"><h3>Search</h3><form id="srForm" class="row" action="#"><input id="srQ" class="grow" type="search" enterkeyhint="search" dir="auto" placeholder="Ask in your own words" autocomplete="off"><button class="btn go" id="srGo" type="submit">Search</button></form><div class="chips" id="srScope" style="margin-top:8px"><button class="chip" type="button" data-sc="mine" aria-pressed="true">Mine</button><button class="chip" type="button" data-sc="online" aria-pressed="false">Online</button></div></div><div id="srRes"></div>', function (sh) {
+var inp = $('#srQ'), res = $('#srRes'), cur = [], lim = 40, lastQ = '', sel = {}, selMode = false, pend = '', scope = 'mine';
 function ids(all) { return cur.map(function (m) { return m.q.id; }).filter(function (i) { return all || sel[i]; }); }
 function keep(fn) { var y = $('#sheet').scrollTop; fn(); draw(); $('#sheet').scrollTop = y; sheetTopRefresh(); }
 function draw() {
+if (scope === 'online') { var oq = inp.value.trim(); if (!oq) { res.innerHTML = '<p class="mut">Type a name or a topic and press Search to look on Wikiquote, DummyJSON, Type.fit and QuoteSlate. Results are not checked.</p><button class="btn" id="onSur" type="button">Surprise me (Stoic quotes)</button>'; $('#onSur').onclick = function () { srchOnline(res, ''); }; return; } srchOnline(res, oq); return; }
 var q = inp.value, fz = null; if (q !== lastQ) { lim = 40; lastQ = q; sel = {}; selMode = false; pend = ''; } cur = srchRun(q); if (!cur.length && norm(q)) { fz = srchFuzzy(q); if (fz) cur = fz.res; }
 if (!norm(q)) {
 var hs = S.set.srh || [], h0 = '<p class="mut">Type what you want, then press Search: "short quotes about courage", "by einstein", "my favorites in Hebrew". Searches text, author, topics, notes and translations of your ' + S.quotes.length + ' quotes, offline.</p>';
@@ -1800,7 +1801,8 @@ if ($('#srMore')) $('#srMore').onclick = function () { keep(function () { lim +=
 if ($('#srAll')) $('#srAll').onclick = function () { keep(function () { lim = N; }); };
 $$('.srow', res).forEach(function (b) { b.onclick = function () { if (selMode) { keep(function () { sel[b.dataset.id] = sel[b.dataset.id] ? 0 : 1; }); return; } closeSheet(); quoteSheet(b.dataset.id); }; });
 }
-$('#srForm').onsubmit = function (e) { e.preventDefault(); draw(); if (cur.length && norm(inp.value)) srchHist(inp.value.trim()); try { inp.blur(); } catch (_) {} }; if (init) inp.value = init; draw(); try { inp.focus(); } catch (_) {}
+$('#srForm').onsubmit = function (e) { e.preventDefault(); draw(); if ((scope === 'online' || cur.length) && norm(inp.value)) srchHist(inp.value.trim()); try { inp.blur(); } catch (_) {} };
+$$('[data-sc]', sh).forEach(function (b) { b.onclick = function () { scope = b.dataset.sc; $$('[data-sc]', sh).forEach(function (c) { c.setAttribute('aria-pressed', String(c === b)); }); sel = {}; selMode = false; if (scope === 'online') { res.innerHTML = ''; draw(); } else { lastQ = ''; draw(); } }; }); if (init) inp.value = init; draw(); try { inp.focus(); } catch (_) {}
 });
 }
 (function () {
@@ -1830,6 +1832,89 @@ $('#szDn').onclick = function () { go(-1); }; $('#szUp').onclick = function () {
 }
 $('#srcBtn').onclick = sizeSheet; $('#srcCap').onclick = srcSheet;
 document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+var ONS = { wq: 'Wikiquote', he: 'Wikiquote HE', dj: 'DummyJSON', qs: 'QuoteSlate', tf: 'Type.fit', st: 'Stoic Quotes' };
+var ONH = { wq: 'https://en.wikiquote.org', he: 'https://he.wikiquote.org', dj: 'https://dummyjson.com/quotes?limit=0', tf: 'https://type.fit/api/quotes', qs: 'https://quoteslate.vercel.app/api/quotes/random', st: 'https://stoic-quotes.com/api/quote' };
+var ONC = {}, WQSKIP = /about|external|see also|references|bibliography|further reading|filmography|discography|notes|citations|links|^על\b|אודות|קישורים|ראו גם|הערות|מקורות/i;
+function onDash(s) { return String(s || '').replace(/[\u2014\u2013]/g, '-'); }
+function onJson(url, ms) { return tFetch(url, {}, ms || 8000).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); }
+function onReal(t) {
+if (!t) return false; var w = t.split(/\s+/).filter(Boolean).length; if (t.length < 25 || t.length > 300 || w < 5) return false;
+if (/\bISBN\b|\bpp?\.\s?\d|\bquoted in\b|\binterview\b|\bas quoted\b|\(\s*(19|20)\d\d\s*\)\s*$/i.test(t) || /^(Category:|קטגוריה:)/i.test(t)) return false;
+return /[.!?…”"»)']$/.test(t);
+}
+function wqLines(html) {
+var d = document.createElement('div'); d.innerHTML = html || ''; var root = d.querySelector('.mw-parser-output') || d, h2 = '', h3 = '', out = [];
+Array.prototype.forEach.call(root.children, function (el) {
+var isH = /^H[2-4]$/.test(el.tagName) || (el.className && String(el.className).indexOf('mw-heading') >= 0);
+if (isH) { var h = /^H[2-4]$/.test(el.tagName) ? el : el.querySelector('h2,h3,h4'), tx = ((h && h.textContent) || '').replace(/\[[^\]]*\]/g, '').trim(); if (!h || h.tagName === 'H2') { h2 = tx; h3 = ''; } else h3 = tx; return; }
+if ((el.tagName !== 'UL' && el.tagName !== 'OL') || WQSKIP.test(h2) || WQSKIP.test(h3)) return;
+Array.prototype.forEach.call(el.children, function (li) {
+if (li.tagName !== 'LI') return; var c = li.cloneNode(true); Array.prototype.forEach.call(c.querySelectorAll('ul,ol,sup,.reference'), function (n) { n.parentNode.removeChild(n); });
+var t = (c.textContent || '').replace(/\[[^\]]*\]/g, '').replace(/\s+/g, ' ').trim().replace(/^["“„]\s*/, '').replace(/\s*["”]$/, '').trim();
+if (onReal(t) && out.indexOf(t) < 0) out.push(t);
+});
+});
+return out;
+}
+function onSearchWq(key, term, toks) {
+var base = ONH[key];
+return onJson(base + '/w/api.php?action=query&list=search&srsearch=' + encodeURIComponent(term) + '&srlimit=8&format=json&origin=*', 7000).then(function (j) {
+var hits = ((j.query && j.query.search) || []).map(function (h) { return h.title; });
+var title = hits.filter(function (t) { var n = ' ' + norm(t); return toks.every(function (w) { return wMatch(n, w); }); })[0] || hits[0];
+if (!title) return [];
+return onJson(base + '/w/api.php?action=parse&page=' + encodeURIComponent(title) + '&prop=text&format=json&origin=*', 9000).then(function (p) {
+var lines = wqLines(p.parse && p.parse.text && p.parse.text['*']), url = base + '/wiki/' + encodeURIComponent(title.replace(/\s+/g, '_'));
+return lines.slice(0, 120).map(function (l) { return { text: l, attribution: title, tags: [key === 'he' ? 'hebrew' : 'wikiquote'], src: key, url: url }; });
+});
+});
+}
+function onData(key, map) { if (ONC[key]) return Promise.resolve(ONC[key]); return onJson(ONH[key], 14000).then(function (j) { ONC[key] = map(j); return ONC[key]; }); }
+function onFilter(all, toks) { return all.filter(function (x) { var h = ' ' + norm(x.attribution + ' ' + x.text); return toks.every(function (w) { return wMatch(h, w); }); }).slice(0, 80); }
+function onSources(q) {
+var p = srchParse(q), toks = p.auth.concat(p.words), term = toks.join(' ') || norm(q), he = hasRtl(q), L = [];
+if (!toks.length && !he) toks = norm(q).split(' ').filter(Boolean);
+if (!he) L.push(['wq', onSearchWq('wq', term, toks)]); else L.push(['he', onSearchWq('he', q.trim(), norm(q).split(' ').filter(Boolean))]);
+L.push(['dj', onData('dj', function (j) { return (j.quotes || []).map(function (x) { return { text: onDash(x.quote), attribution: x.author || 'Unknown', tags: [], src: 'dj', url: 'https://dummyjson.com' }; }); }).then(function (a) { return onFilter(a, toks); })]);
+L.push(['tf', onData('tf', function (j) { return (Array.isArray(j) ? j : []).filter(function (x) { return x.text; }).map(function (x) { return { text: onDash(x.text), attribution: String(x.author || 'Unknown').replace(/, type\.fit$/i, ''), tags: [], src: 'tf', url: 'https://type.fit' }; }); }).then(function (a) { return onFilter(a, toks); })]);
+L.push(['qs', Promise.all([1, 2, 3].map(function () { return onJson(ONH.qs + '?tags=' + encodeURIComponent(toks[0] || term), 8000).catch(function () { return null; }); })).then(function (rs) {
+var a = []; rs.forEach(function (r) { (Array.isArray(r) ? r : [r]).forEach(function (x) { if (x && x.quote) a.push({ text: onDash(x.quote), attribution: x.author || 'Unknown', tags: x.tags || [], src: 'qs', url: 'https://quoteslate.vercel.app' }); }); });
+if (!a.length) throw new Error('nothing returned'); return a;
+})]);
+return L;
+}
+function onSurprise() {
+return Promise.all([1, 2, 3].map(function () { return onJson(ONH.st, 7000).catch(function () { return null; }); })).then(function (rs) {
+var a = rs.filter(function (x) { return x && x.text; }).map(function (x) { return { text: onDash(x.text), attribution: x.author || 'Stoic', tags: ['stoicism'], src: 'st', url: 'https://stoic-quotes.com' }; }); if (!a.length) throw new Error('blocked or offline'); return a;
+});
+}
+function onRun(q, prog) {
+var items = [], seen = {}, status = [], jobs = (q === null ? [['st', onSurprise()]] : onSources(q));
+return Promise.all(jobs.map(function (j) {
+return j[1].then(function (a) { var n = 0; a.forEach(function (x) { var k = norm(x.text); if (!seen[k]) { seen[k] = 1; items.push(x); n++; } }); status.push({ k: j[0], n: n }); }, function (e) { status.push({ k: j[0], err: (e && e.message) || 'error' }); }).then(function () { if (prog) prog(items, status, jobs.length); });
+})).then(function () { return { items: items, status: status }; });
+}
+function onAdd(x) {
+var d = findText(x.text); if (d) return false;
+S.quotes.unshift({ id: uid(), text: x.text, attribution: x.attribution || 'Unknown', tags: (x.tags || []).concat(['unverified']).filter(function (t, i, a) { return a.indexOf(t) === i; }), favorite: false, origin: 'online', addedByMe: true, originLang: hasRtl(x.text) ? 'he' : 'en', translations: [], sourceName: ONS[x.src] || '', sourceUrl: x.url || '', added: Date.now() });
+return true;
+}
+function onDraw(res, q, st, items, left, surprise) {
+var h = '<div class="mut" style="font-size:12px;margin:2px 0 6px">' + (left ? 'Searching... ' : '') + st.map(function (s) { return esc(ONS[s.k]) + ': ' + (s.err ? 'failed (' + esc(s.err) + ')' : s.n); }).join(' &middot; ') + '</div>';
+var fresh = items.filter(function (x) { return !findText(x.text); });
+if (!items.length) h += left ? '' : '<p class="mut">Nothing found online' + (st.length && st.every(function (s) { return s.err; }) ? '. Every source failed: check the internet or try another network.' : '.') + '</p>';
+else h += '<div class="row tbr"><button class="tb go" id="onAll" type="button"' + (fresh.length ? '' : ' disabled') + '><i>&#65291;</i>Add all new (' + fresh.length + ')</button></div>';
+items.slice(0, 120).forEach(function (x, i) { var has = !!findText(x.text); h += '<div class="srow on" data-i="' + i + '"><span class="grow" dir="auto">' + esc(clip(x.text, 180)) + '<div class="mut">' + esc(x.attribution) + ' &middot; ' + esc(ONS[x.src] || '') + ' <span class="tag">unverified</span></div></span><button class="btn' + (has ? '' : ' go') + '" type="button" data-a="' + i + '"' + (has ? ' disabled' : '') + '>' + (has ? 'In library' : 'Add') + '</button></div>'; });
+if (items.length > 120) h += '<div class="mut" style="margin-top:6px">Showing the first 120 of ' + items.length + '. Search for a more exact name to narrow it down.</div>';
+h += '<div class="mut" style="margin-top:8px;font-size:12px">Online quotes are not checked. Add only what you trust. Your search words are sent to these sites. (Lite ' + VERSION + ')</div>';
+res.innerHTML = h;
+$$('[data-a]', res).forEach(function (b) { b.onclick = function () { if (onAdd(items[+b.dataset.a])) { touch(); save(); renderAll(); toast('Added to your library'); onDraw(res, q, st, items, left); } }; });
+if ($('#onAll')) $('#onAll').onclick = function () { var l = fresh.slice(); act('Added ' + l.length + ' quotes', function () { l.forEach(onAdd); touch(l.length); }); onDraw(res, q, st, items, left); };
+}
+function srchOnline(res, q) {
+if (navigator.onLine === false) { res.innerHTML = '<p class="mut">You are offline. Online search needs the internet. "Mine" works offline.</p>'; return; }
+var my = srchOnline.run = (srchOnline.run || 0) + 1; res.innerHTML = '<p class="mut">Searching...</p>';
+onRun(q === '' ? null : q, function (items, st, total) { if (my === srchOnline.run && res.isConnected !== false && $('#srRes') === res) onDraw(res, q, st.slice(), items, st.length < total); });
+}
 function cleanQuote(x) {
 var q = {}; Object.keys(x).forEach(function (k) { if (k !== 'art' && k !== 'images') q[k] = x[k]; });
 q.text = String(x.text).trim(); q.attribution = String(x.attribution || x.author || 'Unknown').trim() || 'Unknown';
@@ -2074,7 +2159,7 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && do
 $('#pasteBtn').onclick = pasteSheet;
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) {}
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
-window.Lite = { srchRun: srchRun, srchParse: srchParse, srchFuzzy: srchFuzzy, srchSheet: srchSheet, fiList: fiList, fiSheet: fiSheet, MODES: MODES, modeList: modeList, moodScore: moodScore, moodPick: moodPick, timePick: timePick, surprisePick: surprisePick, startMode: startMode, setMark: setMark, moodSheet: moodSheet, markSheet: markSheet, moodsData: moodsData, mergeMoods: mergeMoods, moodsNew: moodsNew, seenBump: seenBump, notesOf: notesOf, addNote: addNote, editNote: editNote, delNote: delNote, noteTotal: noteTotal, mergeNotes: mergeNotes, notesNew: notesNew, thisDay: thisDay, orphanNotes: orphanNotes, notesSheet: notesSheet, allNotesSheet: allNotesSheet, daySheet: daySheet, related: related, relatedSheet: relatedSheet, quoteSheet: quoteSheet, importFiles: importFiles, pkOpen: pkOpen, pkChosen: pkChosen, SEL: SEL, selToggleMode: selToggleMode, selTap: selTap, selList: selList, selAddTo: selAddTo, selFav: selFav, libNewList: libNewList, scInfo: scInfo, scTo: scTo, scRefresh: scRefresh, wordsOf: wordsOf, inLen: inLen, lenText: lenText, libLenSheet: libLenSheet, playLenSheet: playLenSheet, playLen: playLen, SYD: SYD, driveSync: driveSync, driveCheck: driveCheck, renderGoogle: renderGoogle, SYNC: SYNC, syncPreview: syncPreview, syncOpenText: syncOpenText, syBundle: syBundle, syncSaveFile: syncSaveFile, trSave: trSave, trTarget: trTarget, trTo: trTo, trRemove: trRemove, trIdx: trIdx, trSheet: trSheet, findDupGroups: findDupGroups, dupJob: dupJob, dupMerge: dupMerge, dupSheet: dupSheet, DS: DS, shOpts: shOpts, pictureSheet: pictureSheet, SHAPES: SHAPES, resetLook: resetLook, bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, makeImage: makeImage, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
+window.Lite = { srchRun: srchRun, srchParse: srchParse, srchOnline: srchOnline, onRun: onRun, onAdd: onAdd, wqLines: wqLines, srchFuzzy: srchFuzzy, srchSheet: srchSheet, fiList: fiList, fiSheet: fiSheet, MODES: MODES, modeList: modeList, moodScore: moodScore, moodPick: moodPick, timePick: timePick, surprisePick: surprisePick, startMode: startMode, setMark: setMark, moodSheet: moodSheet, markSheet: markSheet, moodsData: moodsData, mergeMoods: mergeMoods, moodsNew: moodsNew, seenBump: seenBump, notesOf: notesOf, addNote: addNote, editNote: editNote, delNote: delNote, noteTotal: noteTotal, mergeNotes: mergeNotes, notesNew: notesNew, thisDay: thisDay, orphanNotes: orphanNotes, notesSheet: notesSheet, allNotesSheet: allNotesSheet, daySheet: daySheet, related: related, relatedSheet: relatedSheet, quoteSheet: quoteSheet, importFiles: importFiles, pkOpen: pkOpen, pkChosen: pkChosen, SEL: SEL, selToggleMode: selToggleMode, selTap: selTap, selList: selList, selAddTo: selAddTo, selFav: selFav, libNewList: libNewList, scInfo: scInfo, scTo: scTo, scRefresh: scRefresh, wordsOf: wordsOf, inLen: inLen, lenText: lenText, libLenSheet: libLenSheet, playLenSheet: playLenSheet, playLen: playLen, SYD: SYD, driveSync: driveSync, driveCheck: driveCheck, renderGoogle: renderGoogle, SYNC: SYNC, syncPreview: syncPreview, syncOpenText: syncOpenText, syBundle: syBundle, syncSaveFile: syncSaveFile, trSave: trSave, trTarget: trTarget, trTo: trTo, trRemove: trRemove, trIdx: trIdx, trSheet: trSheet, findDupGroups: findDupGroups, dupJob: dupJob, dupMerge: dupMerge, dupSheet: dupSheet, DS: DS, shOpts: shOpts, pictureSheet: pictureSheet, SHAPES: SHAPES, resetLook: resetLook, bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, makeImage: makeImage, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
 })();
 </script>
 </body>
