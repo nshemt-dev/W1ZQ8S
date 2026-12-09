@@ -231,7 +231,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.20.0';
+var VERSION = '0.20.1';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -1762,12 +1762,12 @@ if (!from.length) return null; var res = srchRun(q, p2); return res.length ? { r
 }
 function srchHist(q) { var h = (S.set.srh || []).filter(function (x) { return x !== q; }); h.unshift(q); S.set.srh = h.slice(0, 8); save(); }
 function srchSheet(init) {
-sheet('<div id="srTop"><h3>Search</h3><form id="srForm" class="row" action="#"><input id="srQ" class="grow" type="search" enterkeyhint="search" dir="auto" placeholder="Ask in your own words" autocomplete="off"><button class="btn go" id="srGo" type="submit">Search</button></form><div class="chips" id="srScope" style="margin-top:8px"><button class="chip" type="button" data-sc="mine" aria-pressed="true">Mine</button><button class="chip" type="button" data-sc="online" aria-pressed="false">Online</button></div></div><div id="srRes"></div>', function (sh) {
+sheet('<div id="srTop"><h3>Search</h3><form id="srForm" class="row" action="#"><input id="srQ" class="grow" type="search" enterkeyhint="search" dir="auto" placeholder="Ask in your own words" autocomplete="off"><button class="btn go" id="srGo" type="submit">Search</button></form><div class="chips" id="srScope" style="margin-top:8px"><button class="chip" type="button" data-sc="mine" aria-pressed="true">Mine</button><button class="chip" type="button" data-sc="online" aria-pressed="false">Online</button><button class="chip" type="button" id="onSur" hidden style="margin-left:auto;border-color:var(--acc);color:var(--acc)">&#127922; Surprise me</button></div></div><div id="srRes"></div>', function (sh) {
 var inp = $('#srQ'), res = $('#srRes'), cur = [], lim = 40, lastQ = '', sel = {}, selMode = false, pend = '', scope = 'mine';
 function ids(all) { return cur.map(function (m) { return m.q.id; }).filter(function (i) { return all || sel[i]; }); }
 function keep(fn) { var y = $('#sheet').scrollTop; fn(); draw(); $('#sheet').scrollTop = y; sheetTopRefresh(); }
 function draw() {
-if (scope === 'online') { var oq = inp.value.trim(); if (!oq) { res.innerHTML = '<p class="mut">Type a name or a topic and press Search to look on Wikiquote, DummyJSON, Type.fit and QuoteSlate. Results are not checked.</p><button class="btn" id="onSur" type="button">Surprise me (Stoic quotes)</button>'; $('#onSur').onclick = function () { srchOnline(res, ''); }; return; } srchOnline(res, oq); return; }
+if (scope === 'online') { var oq = inp.value.trim(); if (!oq) { res.innerHTML = '<p class="mut">Type a name or a topic and press Search: Wikiquote, DummyJSON, Type.fit and QuoteSlate are asked. Or press Surprise me above for random quotes. Results are not checked.</p>'; return; } srchOnline(res, oq); return; }
 var q = inp.value, fz = null; if (q !== lastQ) { lim = 40; lastQ = q; sel = {}; selMode = false; pend = ''; } cur = srchRun(q); if (!cur.length && norm(q)) { fz = srchFuzzy(q); if (fz) cur = fz.res; }
 if (!norm(q)) {
 var hs = S.set.srh || [], h0 = '<p class="mut">Type what you want, then press Search: "short quotes about courage", "by einstein", "my favorites in Hebrew". Searches text, author, topics, notes and translations of your ' + S.quotes.length + ' quotes, offline.</p>';
@@ -1802,7 +1802,8 @@ if ($('#srAll')) $('#srAll').onclick = function () { keep(function () { lim = N;
 $$('.srow', res).forEach(function (b) { b.onclick = function () { if (selMode) { keep(function () { sel[b.dataset.id] = sel[b.dataset.id] ? 0 : 1; }); return; } closeSheet(); quoteSheet(b.dataset.id); }; });
 }
 $('#srForm').onsubmit = function (e) { e.preventDefault(); draw(); if ((scope === 'online' || cur.length) && norm(inp.value)) srchHist(inp.value.trim()); try { inp.blur(); } catch (_) {} };
-$$('[data-sc]', sh).forEach(function (b) { b.onclick = function () { scope = b.dataset.sc; $$('[data-sc]', sh).forEach(function (c) { c.setAttribute('aria-pressed', String(c === b)); }); sel = {}; selMode = false; if (scope === 'online') { res.innerHTML = ''; draw(); } else { lastQ = ''; draw(); } }; }); if (init) inp.value = init; draw(); try { inp.focus(); } catch (_) {}
+$('#onSur').onclick = function () { srchOnline(res, ''); };
+$$('[data-sc]', sh).forEach(function (b) { b.onclick = function () { scope = b.dataset.sc; $$('[data-sc]', sh).forEach(function (c) { c.setAttribute('aria-pressed', String(c === b)); }); sel = {}; selMode = false; $('#onSur').hidden = scope !== 'online'; if (scope === 'online') { res.innerHTML = ''; draw(); } else { lastQ = ''; draw(); } }; }); if (init) inp.value = init; draw(); try { inp.focus(); } catch (_) {}
 });
 }
 (function () {
@@ -1832,8 +1833,8 @@ $('#szDn').onclick = function () { go(-1); }; $('#szUp').onclick = function () {
 }
 $('#srcBtn').onclick = sizeSheet; $('#srcCap').onclick = srcSheet;
 document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
-var ONS = { wq: 'Wikiquote', he: 'Wikiquote HE', dj: 'DummyJSON', qs: 'QuoteSlate', tf: 'Type.fit', st: 'Stoic Quotes' };
-var ONH = { wq: 'https://en.wikiquote.org', he: 'https://he.wikiquote.org', dj: 'https://dummyjson.com/quotes?limit=0', tf: 'https://type.fit/api/quotes', qs: 'https://quoteslate.vercel.app/api/quotes/random', st: 'https://stoic-quotes.com/api/quote' };
+var ONS = { wq: 'Wikiquote', he: 'Wikiquote HE', dj: 'DummyJSON', qs: 'QuoteSlate', tf: 'Type.fit' };
+var ONH = { wq: 'https://en.wikiquote.org', he: 'https://he.wikiquote.org', dj: 'https://dummyjson.com/quotes?limit=0', tf: 'https://type.fit/api/quotes', qs: 'https://quoteslate.vercel.app/api/quotes/random' };
 var ONC = {}, WQSKIP = /about|external|see also|references|bibliography|further reading|filmography|discography|notes|citations|links|^על\b|אודות|קישורים|ראו גם|הערות|מקורות/i;
 function onDash(s) { return String(s || '').replace(/[\u2014\u2013]/g, '-'); }
 function onJson(url, ms) { return tFetch(url, {}, ms || 8000).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); }
@@ -1882,13 +1883,15 @@ if (!a.length) throw new Error('nothing returned'); return a;
 })]);
 return L;
 }
+var ONA = ['Albert Einstein', 'Mark Twain', 'Oscar Wilde', 'Maya Angelou', 'Winston Churchill', 'Mahatma Gandhi', 'Aristotle', 'Socrates', 'Confucius', 'Marcus Aurelius', 'Abraham Lincoln', 'Eleanor Roosevelt', 'Friedrich Nietzsche', 'Leo Tolstoy', 'Benjamin Franklin', 'Ralph Waldo Emerson', 'Henry David Thoreau', 'Voltaire', 'Plato', 'Nelson Mandela', 'Charles Darwin', 'Bertrand Russell', 'Helen Keller', 'Walt Whitman', 'Ernest Hemingway', 'George Bernard Shaw', 'Seneca the Younger', 'Dalai Lama', 'Anne Frank', 'Vincent van Gogh'];
 function onSurprise() {
-return Promise.all([1, 2, 3].map(function () { return onJson(ONH.st, 7000).catch(function () { return null; }); })).then(function (rs) {
-var a = rs.filter(function (x) { return x && x.text; }).map(function (x) { return { text: onDash(x.text), attribution: x.author || 'Stoic', tags: ['stoicism'], src: 'st', url: 'https://stoic-quotes.com' }; }); if (!a.length) throw new Error('blocked or offline'); return a;
+var pick = ONA.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 3);
+return Promise.all(pick.map(function (n) { return onSearchWq('wq', n, norm(n).split(' ')).then(function (a) { return a.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 4); }, function () { return []; }); })).then(function (rs) {
+var a = [].concat.apply([], rs); if (!a.length) throw new Error('blocked or offline'); return a;
 });
 }
 function onRun(q, prog) {
-var items = [], seen = {}, status = [], jobs = (q === null ? [['st', onSurprise()]] : onSources(q));
+var items = [], seen = {}, status = [], jobs = (q === null ? [['wq', onSurprise()]] : onSources(q));
 return Promise.all(jobs.map(function (j) {
 return j[1].then(function (a) { var n = 0; a.forEach(function (x) { var k = norm(x.text); if (!seen[k]) { seen[k] = 1; items.push(x); n++; } }); status.push({ k: j[0], n: n }); }, function (e) { status.push({ k: j[0], err: (e && e.message) || 'error' }); }).then(function () { if (prog) prog(items, status, jobs.length); });
 })).then(function () { return { items: items, status: status }; });
