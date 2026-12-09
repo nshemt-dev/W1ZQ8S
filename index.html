@@ -231,7 +231,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.20.2';
+var VERSION = '0.21.0';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -1762,11 +1762,12 @@ if (!from.length) return null; var res = srchRun(q, p2); return res.length ? { r
 }
 function srchHist(q) { var h = (S.set.srh || []).filter(function (x) { return x !== q; }); h.unshift(q); S.set.srh = h.slice(0, 8); save(); }
 function srchSheet(init) {
-sheet('<div id="srTop"><h3>Search</h3><form id="srForm" class="row" action="#"><input id="srQ" class="grow" type="search" enterkeyhint="search" dir="auto" placeholder="Ask in your own words" autocomplete="off"><button class="btn go" id="srGo" type="submit">Search</button></form><div class="chips" id="srScope" style="margin-top:8px"><button class="chip" type="button" data-sc="mine" aria-pressed="true">Mine</button><button class="chip" type="button" data-sc="online" aria-pressed="false">Online</button><button class="chip" type="button" id="onSur" hidden style="margin-left:auto;border-color:var(--acc);color:var(--acc)">&#127922; Surprise me</button></div></div><div id="srRes"></div>', function (sh) {
+sheet('<div id="srTop"><h3>Search</h3><form id="srForm" class="row" action="#"><input id="srQ" class="grow" type="search" enterkeyhint="search" dir="auto" placeholder="Ask in your own words" autocomplete="off"><button class="btn go" id="srGo" type="submit">Search</button></form><div class="chips" id="srScope" style="margin-top:8px"><button class="chip" type="button" data-sc="mine" aria-pressed="true">Mine</button><button class="chip" type="button" data-sc="online" aria-pressed="false">Online</button><button class="chip" type="button" data-sc="ai" aria-pressed="false">Ask AI</button><button class="chip" type="button" id="onSur" hidden style="margin-left:auto;border-color:var(--acc);color:var(--acc)">&#127922; Surprise me</button></div></div><div id="srRes"></div>', function (sh) {
 var inp = $('#srQ'), res = $('#srRes'), cur = [], lim = 40, lastQ = '', sel = {}, selMode = false, pend = '', scope = 'mine';
 function ids(all) { return cur.map(function (m) { return m.q.id; }).filter(function (i) { return all || sel[i]; }); }
 function keep(fn) { var y = $('#sheet').scrollTop; fn(); draw(); $('#sheet').scrollTop = y; sheetTopRefresh(); }
 function draw() {
+if (scope === 'ai') { var aq = inp.value.trim(); if (!aq) { res.innerHTML = gKey() ? '<p class="mut">Describe what you want, for example "courage in hard times" or "funny quotes about work", and press Search. Gemini proposes quotes; they are not checked.</p>' : '<p class="mut">Ask AI needs your Gemini key.</p><button class="btn go" id="aiKey" type="button">Add it in More</button>'; if ($('#aiKey')) $('#aiKey').onclick = function () { closeSheet(); show('more'); }; return; } srchAI(res, aq); return; }
 if (scope === 'online') { var oq = inp.value.trim(); if (!oq) { res.innerHTML = '<p class="mut">Type a name or a topic and press Search: Wikiquote, DummyJSON, Type.fit and QuoteSlate are asked. Or press Surprise me above for random quotes. Results are not checked.</p>'; return; } srchOnline(res, oq); return; }
 var q = inp.value, fz = null; if (q !== lastQ) { lim = 40; lastQ = q; sel = {}; selMode = false; pend = ''; } cur = srchRun(q); if (!cur.length && norm(q)) { fz = srchFuzzy(q); if (fz) cur = fz.res; }
 if (!norm(q)) {
@@ -1801,9 +1802,9 @@ if ($('#srMore')) $('#srMore').onclick = function () { keep(function () { lim +=
 if ($('#srAll')) $('#srAll').onclick = function () { keep(function () { lim = N; }); };
 $$('.srow', res).forEach(function (b) { b.onclick = function () { if (selMode) { keep(function () { sel[b.dataset.id] = sel[b.dataset.id] ? 0 : 1; }); return; } closeSheet(); quoteSheet(b.dataset.id); }; });
 }
-$('#srForm').onsubmit = function (e) { e.preventDefault(); draw(); if ((scope === 'online' || cur.length) && norm(inp.value)) srchHist(inp.value.trim()); try { inp.blur(); } catch (_) {} };
+$('#srForm').onsubmit = function (e) { e.preventDefault(); draw(); if ((scope !== 'mine' || cur.length) && norm(inp.value)) srchHist(inp.value.trim()); try { inp.blur(); } catch (_) {} };
 $('#onSur').onclick = function () { srchOnline(res, ''); };
-$$('[data-sc]', sh).forEach(function (b) { b.onclick = function () { scope = b.dataset.sc; $$('[data-sc]', sh).forEach(function (c) { c.setAttribute('aria-pressed', String(c === b)); }); sel = {}; selMode = false; $('#onSur').hidden = scope !== 'online'; if (scope === 'online') { res.innerHTML = ''; draw(); } else { lastQ = ''; draw(); } }; }); if (init) inp.value = init; draw();
+$$('[data-sc]', sh).forEach(function (b) { b.onclick = function () { scope = b.dataset.sc; $$('[data-sc]', sh).forEach(function (c) { c.setAttribute('aria-pressed', String(c === b)); }); sel = {}; selMode = false; $('#onSur').hidden = scope !== 'online'; if (scope !== 'mine') { res.innerHTML = ''; draw(); } else { lastQ = ''; draw(); } }; }); if (init) inp.value = init; draw();
 });
 }
 (function () {
@@ -1884,14 +1885,39 @@ if (!a.length) throw new Error('nothing returned'); return a;
 return L;
 }
 var ONA = ['Albert Einstein', 'Mark Twain', 'Oscar Wilde', 'Maya Angelou', 'Winston Churchill', 'Mahatma Gandhi', 'Aristotle', 'Socrates', 'Confucius', 'Marcus Aurelius', 'Abraham Lincoln', 'Eleanor Roosevelt', 'Friedrich Nietzsche', 'Leo Tolstoy', 'Benjamin Franklin', 'Ralph Waldo Emerson', 'Henry David Thoreau', 'Voltaire', 'Plato', 'Nelson Mandela', 'Charles Darwin', 'Bertrand Russell', 'Helen Keller', 'Walt Whitman', 'Ernest Hemingway', 'George Bernard Shaw', 'Seneca the Younger', 'Dalai Lama', 'Anne Frank', 'Vincent van Gogh'];
-var ONQ = [];
+var ONQ = [], ONSEEN = [];
 function onSurprise() {
-function take() { while (ONQ.length) { var x = ONQ.shift(); if (!findText(x.text)) return x; } return null; }
+function take() { while (ONQ.length) { var x = ONQ.shift(); if (!findText(x.text)) { ONSEEN.push(x); return x; } } return null; }
+function again() { while (ONSEEN.length) { var z = ONSEEN.shift(); if (!findText(z.text)) { ONSEEN.push(z); return z; } } return null; }
 var x = take(); if (x) return Promise.resolve([x]);
 var pick = ONA.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 3);
 return Promise.all(pick.map(function (n) { return onSearchWq('wq', n, norm(n).split(' ')).then(function (a) { return a.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 8); }, function () { return []; }); })).then(function (rs) {
-ONQ = [].concat.apply([], rs).sort(function () { return Math.random() - 0.5; }); var y = take(); if (!y) throw new Error('blocked or offline'); return [y];
+var seen = {}; ONSEEN.forEach(function (z) { seen[norm(z.text)] = 1; });
+ONQ = [].concat.apply([], rs).filter(function (q) { return !seen[norm(q.text)] && !findText(q.text); }).sort(function () { return Math.random() - 0.5; });
+var y = take() || again(); if (!y) throw new Error('blocked or offline'); return [y];
 });
+}
+ONS.ai = 'Gemini AI';
+function aiAsk(q) {
+var k = gKey(), prompt = 'Suggest 6 real, well known quotes that fit this request: "' + q.replace(/"/g, "'") + '". Use only quotes you are confident a real person said, with the real author. Reply with a JSON array only: [{"text":"...","author":"..."}]. No notes.';
+var i = 0, body = JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json' } });
+function go() {
+var u = 'https://generativelanguage.googleapis.com/v1beta/models/' + GMODELS[i] + ':generateContent?key=' + encodeURIComponent(k);
+return tFetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body }, 25000).then(function (r) { if (r.status === 404 && ++i < GMODELS.length) return go(); if (!r.ok) throw new Error('Gemini ' + r.status); return r.json(); });
+}
+return go().then(function (j) {
+var c = j && j.candidates && j.candidates[0], p = c && c.content && c.content.parts && c.content.parts[0], t = p && p.text; if (!t) throw new Error('empty answer');
+var a; try { a = JSON.parse(t); } catch (_) { var m = t.match(/\[[\s\S]*\]/); try { a = m && JSON.parse(m[0]); } catch (e2) { a = null; } }
+if (!Array.isArray(a)) throw new Error('could not read the answer');
+var items = a.filter(function (x) { return x && x.text && String(x.text).length > 10; }).map(function (x) { return { text: onDash(String(x.text).trim()), attribution: String(x.author || 'Unknown').trim(), tags: ['ai'], src: 'ai', url: '' }; });
+if (!items.length) throw new Error('no quotes in the answer'); return items;
+});
+}
+function srchAI(res, q) {
+if (!gKey()) { res.innerHTML = '<p class="mut">Ask AI needs your Gemini key.</p><button class="btn go" id="aiKey" type="button">Add it in More</button>'; $('#aiKey').onclick = function () { closeSheet(); show('more'); }; return; }
+if (navigator.onLine === false) { res.innerHTML = '<p class="mut">You are offline. Ask AI needs the internet.</p>'; return; }
+var my = srchOnline.run = (srchOnline.run || 0) + 1; res.innerHTML = '<p class="mut">Asking Gemini...</p>';
+aiAsk(q).then(function (items) { if (my === srchOnline.run && $('#srRes') === res) onDraw(res, q, [{ k: 'ai', n: items.length }], items, false); }, function (e) { if (my === srchOnline.run && $('#srRes') === res) res.innerHTML = '<p class="mut">Gemini did not answer (' + esc((e && e.message) || 'error') + '). Try again, or check the key in More.</p>'; });
 }
 function onRun(q, prog) {
 var items = [], seen = {}, status = [], jobs = (q === null ? [['wq', onSurprise()]] : onSources(q));
@@ -1908,10 +1934,10 @@ function onDraw(res, q, st, items, left, surprise) {
 var h = '<div class="mut" style="font-size:12px;margin:2px 0 6px">' + (left ? 'Searching... ' : '') + st.map(function (s) { return esc(ONS[s.k]) + ': ' + (s.err ? 'failed (' + esc(s.err) + ')' : s.n); }).join(' &middot; ') + '</div>';
 var fresh = items.filter(function (x) { return !findText(x.text); });
 if (!items.length) h += left ? '' : '<p class="mut">Nothing found online' + (st.length && st.every(function (s) { return s.err; }) ? '. Every source failed: check the internet or try another network.' : '.') + '</p>';
-else h += '<div class="row tbr"><button class="tb go" id="onAll" type="button"' + (fresh.length ? '' : ' disabled') + '><i>&#65291;</i>Add all new (' + fresh.length + ')</button></div>';
+else if (items.length > 1) h += '<div class="row tbr"><button class="tb go" id="onAll" type="button"' + (fresh.length ? '' : ' disabled') + '><i>&#65291;</i>Add all new (' + fresh.length + ')</button></div>';
 items.slice(0, 120).forEach(function (x, i) { var has = !!findText(x.text); h += '<div class="srow on" data-i="' + i + '"><span class="grow" dir="auto">' + esc(clip(x.text, 180)) + '<div class="mut">' + esc(x.attribution) + ' &middot; ' + esc(ONS[x.src] || '') + ' <span class="tag">unverified</span></div></span><button class="btn' + (has ? '' : ' go') + '" type="button" data-a="' + i + '"' + (has ? ' disabled' : '') + '>' + (has ? 'In library' : 'Add') + '</button></div>'; });
 if (items.length > 120) h += '<div class="mut" style="margin-top:6px">Showing the first 120 of ' + items.length + '. Search for a more exact name to narrow it down.</div>';
-h += '<div class="mut" style="margin-top:8px;font-size:12px">Online quotes are not checked. Add only what you trust. Your search words are sent to these sites. (Lite ' + VERSION + ')</div>';
+h += '<div class="mut" style="margin-top:8px;font-size:12px">' + (items[0] && items[0].src === 'ai' ? 'AI quotes can be wrong or misattributed: check them before you trust them. Your request is sent to Google (Gemini).' : 'Online quotes are not checked. Add only what you trust. Your search words are sent to these sites.') + ' (Lite ' + VERSION + ')</div>';
 res.innerHTML = h;
 $$('[data-a]', res).forEach(function (b) { b.onclick = function () { if (onAdd(items[+b.dataset.a])) { touch(); save(); renderAll(); toast('Added to your library'); onDraw(res, q, st, items, left); } }; });
 if ($('#onAll')) $('#onAll').onclick = function () { var l = fresh.slice(); act('Added ' + l.length + ' quotes', function () { l.forEach(onAdd); touch(l.length); }); onDraw(res, q, st, items, left); };
@@ -2165,7 +2191,7 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && do
 $('#pasteBtn').onclick = pasteSheet;
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) {}
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
-window.Lite = { srchRun: srchRun, srchParse: srchParse, srchOnline: srchOnline, onQueue: function () { return ONQ.length; }, onRun: onRun, onAdd: onAdd, wqLines: wqLines, srchFuzzy: srchFuzzy, srchSheet: srchSheet, fiList: fiList, fiSheet: fiSheet, MODES: MODES, modeList: modeList, moodScore: moodScore, moodPick: moodPick, timePick: timePick, surprisePick: surprisePick, startMode: startMode, setMark: setMark, moodSheet: moodSheet, markSheet: markSheet, moodsData: moodsData, mergeMoods: mergeMoods, moodsNew: moodsNew, seenBump: seenBump, notesOf: notesOf, addNote: addNote, editNote: editNote, delNote: delNote, noteTotal: noteTotal, mergeNotes: mergeNotes, notesNew: notesNew, thisDay: thisDay, orphanNotes: orphanNotes, notesSheet: notesSheet, allNotesSheet: allNotesSheet, daySheet: daySheet, related: related, relatedSheet: relatedSheet, quoteSheet: quoteSheet, importFiles: importFiles, pkOpen: pkOpen, pkChosen: pkChosen, SEL: SEL, selToggleMode: selToggleMode, selTap: selTap, selList: selList, selAddTo: selAddTo, selFav: selFav, libNewList: libNewList, scInfo: scInfo, scTo: scTo, scRefresh: scRefresh, wordsOf: wordsOf, inLen: inLen, lenText: lenText, libLenSheet: libLenSheet, playLenSheet: playLenSheet, playLen: playLen, SYD: SYD, driveSync: driveSync, driveCheck: driveCheck, renderGoogle: renderGoogle, SYNC: SYNC, syncPreview: syncPreview, syncOpenText: syncOpenText, syBundle: syBundle, syncSaveFile: syncSaveFile, trSave: trSave, trTarget: trTarget, trTo: trTo, trRemove: trRemove, trIdx: trIdx, trSheet: trSheet, findDupGroups: findDupGroups, dupJob: dupJob, dupMerge: dupMerge, dupSheet: dupSheet, DS: DS, shOpts: shOpts, pictureSheet: pictureSheet, SHAPES: SHAPES, resetLook: resetLook, bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, makeImage: makeImage, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
+window.Lite = { srchRun: srchRun, srchParse: srchParse, srchOnline: srchOnline, onQueue: function () { return ONQ.length; }, onSeen: function () { return ONSEEN.length; }, onReset: function () { ONQ = []; ONSEEN = []; }, aiAsk: aiAsk, onRun: onRun, onAdd: onAdd, wqLines: wqLines, srchFuzzy: srchFuzzy, srchSheet: srchSheet, fiList: fiList, fiSheet: fiSheet, MODES: MODES, modeList: modeList, moodScore: moodScore, moodPick: moodPick, timePick: timePick, surprisePick: surprisePick, startMode: startMode, setMark: setMark, moodSheet: moodSheet, markSheet: markSheet, moodsData: moodsData, mergeMoods: mergeMoods, moodsNew: moodsNew, seenBump: seenBump, notesOf: notesOf, addNote: addNote, editNote: editNote, delNote: delNote, noteTotal: noteTotal, mergeNotes: mergeNotes, notesNew: notesNew, thisDay: thisDay, orphanNotes: orphanNotes, notesSheet: notesSheet, allNotesSheet: allNotesSheet, daySheet: daySheet, related: related, relatedSheet: relatedSheet, quoteSheet: quoteSheet, importFiles: importFiles, pkOpen: pkOpen, pkChosen: pkChosen, SEL: SEL, selToggleMode: selToggleMode, selTap: selTap, selList: selList, selAddTo: selAddTo, selFav: selFav, libNewList: libNewList, scInfo: scInfo, scTo: scTo, scRefresh: scRefresh, wordsOf: wordsOf, inLen: inLen, lenText: lenText, libLenSheet: libLenSheet, playLenSheet: playLenSheet, playLen: playLen, SYD: SYD, driveSync: driveSync, driveCheck: driveCheck, renderGoogle: renderGoogle, SYNC: SYNC, syncPreview: syncPreview, syncOpenText: syncOpenText, syBundle: syBundle, syncSaveFile: syncSaveFile, trSave: trSave, trTarget: trTarget, trTo: trTo, trRemove: trRemove, trIdx: trIdx, trSheet: trSheet, findDupGroups: findDupGroups, dupJob: dupJob, dupMerge: dupMerge, dupSheet: dupSheet, DS: DS, shOpts: shOpts, pictureSheet: pictureSheet, SHAPES: SHAPES, resetLook: resetLook, bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, makeImage: makeImage, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
 })();
 </script>
 </body>
