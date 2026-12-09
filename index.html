@@ -207,7 +207,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <div class="mrow"><b>Theme</b><div class="seg" style="margin-top:8px" id="themeSeg"><button type="button" data-th="auto">Auto</button><button type="button" data-th="dark">Dark</button><button type="button" data-th="light">Light</button></div></div>
     <div class="mrow"><b>Search button</b><div class="mut">The round magnifier floats over the Stage and Library. Drag it anywhere. Hide it if it is in the way.</div><div class="row" style="margin-top:8px;flex-wrap:wrap"><button id="fabTog" class="btn" type="button">Hide</button><button id="fabReset" class="btn" type="button">Reset place</button><button id="moreSearch" class="btn go" type="button">Search quotes</button></div></div>
     <div class="mrow"><b>Translate to</b><div class="mut">Hebrew quotes go to English. Other quotes go to this language.</div><div class="chips" id="toChips" style="flex-wrap:wrap;margin-top:6px"></div></div>
-    <div class="mrow"><b>Gemini key (optional)</b><div class="mut" id="gmTxt"></div><div class="row" style="margin-top:8px"><input id="gmKey" type="password" autocomplete="off" placeholder="Paste a Gemini key" style="flex:1"><button id="gmSave" class="btn" type="button">Save</button></div><div class="mut">For Translate now. Stays on this phone only, not in backups or sync. Leave empty and save to remove it.</div></div>
+    <div class="mrow"><b>Gemini key (optional)</b><div class="mut" id="gmTxt"></div><div class="row" style="margin-top:8px"><input id="gmKey" type="password" autocomplete="off" placeholder="Paste a Gemini key" style="flex:1"><button id="gmSave" class="btn" type="button">Save</button></div><div class="row" style="margin-top:8px"><input id="gmMod" autocomplete="off" placeholder="Model name (optional), e.g. gemini-2.5-flash" style="flex:1"><button id="gmModSave" class="btn" type="button">Save</button></div><div class="mut">For Translate now and Ask AI. Stays on this phone only, not in backups or sync. Leave the key empty and save to remove it. If Gemini answers 429, try another model name here; leave it empty and save for automatic.</div></div>
     <div class="mrow"><b>Find duplicates</b><div class="mut">Finds copies and near-copies of a quote. You review each group and choose which to keep.</div><div style="margin-top:8px"><button id="dupBtn" class="btn" type="button">Find duplicates...</button></div></div>
     <div class="mrow"><b>Front screen icons</b><div class="mut">Choose which 5 buttons show under the quote. Translate is on by default; Share is in the quote menu.</div><div style="margin-top:8px"><button id="icBtn" class="btn" type="button">Choose icons</button></div></div>
     <div class="mrow"><b>Stage look</b><div class="mut">Auto-play, animation, colours, background and picture. Reset gives the plain original Stage. Your quotes are not touched, and you can undo.</div><div style="margin-top:8px"><button id="rstBtn" class="btn" type="button">Reset to the plain original look</button></div></div>
@@ -233,7 +233,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.22.1';
+var VERSION = '0.22.2';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -818,24 +818,28 @@ touch(); save(); renderAll(); return true;
 }
 var GKEY = 'sublite_gemini_v1', GMODELS = ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.0-flash'];
 function gKey() { try { return (localStorage.getItem(GKEY) || '').trim(); } catch (_) { return ''; } }
+function gSetModel(v) { return gModelSet(String(v || '').trim().replace(/^models\//, '')); }
 function gSetKey(v) { try { if (v) localStorage.setItem(GKEY, v); else localStorage.removeItem(GKEY); } catch (_) {} }
 function tFetch(u, o, ms) {
 o = o || {}; var ac = typeof AbortController === 'function' ? new AbortController() : null, t = ac && setTimeout(function () { ac.abort(); }, ms || 7000); if (ac) o.signal = ac.signal;
 return fetch(u, o).then(function (r) { clearTimeout(t); return r; }, function (e) { clearTimeout(t); throw new Error(e && e.name === 'AbortError' ? 'timed out' : 'blocked or offline'); });
 }
-var GMK = 'sublite_gmodels_v1';
+var GMK = 'sublite_gmodels_v1', GMO = 'sublite_gmodel_v1';
+function gModelSet(v) { try { if (v !== undefined) { if (v) localStorage.setItem(GMO, v); else localStorage.removeItem(GMO); } return (localStorage.getItem(GMO) || '').trim(); } catch (_) { return ''; } }
 function gPick(list) {
 var names = (list || []).filter(function (m) { return m && m.name && (m.supportedGenerationMethods || ['generateContent']).indexOf('generateContent') >= 0; }).map(function (m) { return String(m.name).replace(/^models\//, ''); })
-.filter(function (n) { return /flash/.test(n) && !/lite|image|tts|live|audio|thinking|embed|robotics|computer|research|exp/.test(n); });
+.filter(function (n) { return /flash/.test(n) && !/image|tts|live|audio|thinking|embed|robotics|computer|research|exp/.test(n); });
 function ver(n) { var m = n.match(/gemini-(\d+(?:\.\d+)?)/); return m ? parseFloat(m[1]) : 0; }
-names.sort(function (a, b) { return (/preview/.test(a) ? 1 : 0) - (/preview/.test(b) ? 1 : 0) || ver(b) - ver(a); });
-return names.filter(function (n) { return /latest/.test(n); }).concat(names.filter(function (n) { return !/latest/.test(n); })).slice(0, 3);
+function rank(n) { return /lite/.test(n) ? 1 : /preview/.test(n) ? 2 : 0; }
+names.sort(function (a, b) { return rank(a) - rank(b) || ver(b) - ver(a); });
+var out = names.filter(function (n) { return /latest/.test(n); }).concat(names.filter(function (n) { return !/latest/.test(n); })).slice(0, 5), mo = gModelSet(); if (mo) out = [mo].concat(out.filter(function (n) { return n !== mo; }));
+return out;
 }
 function gModels(key, fresh) {
 if (!fresh) { try { var c = JSON.parse(localStorage.getItem(GMK) || 'null'); if (c && c.l && c.l.length && Date.now() - c.t < 3 * 86400000) return Promise.resolve(c.l); } catch (_) {} }
 return tFetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=100&key=' + encodeURIComponent(key), {}, 10000).then(function (r) { if (!r.ok) throw new Error('list ' + r.status); return r.json(); }).then(function (j) {
 var l = gPick(j.models); if (!l.length) throw new Error('none'); try { localStorage.setItem(GMK, JSON.stringify({ t: Date.now(), l: l })); } catch (_) {} return l;
-}).catch(function () { return GMODELS; });
+}).catch(function () { var mo = gModelSet(); return mo ? [mo].concat(GMODELS) : GMODELS; });
 }
 function gCall(key, bodyObj, ms) {
 var body = JSON.stringify(bodyObj), retried = false;
@@ -845,7 +849,11 @@ function go() {
 var m = models[i], u = 'https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent?key=' + encodeURIComponent(key);
 return tFetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body }, ms).then(function (r) {
 if ([404, 429, 500, 503, 504].indexOf(r.status) >= 0 && ++i < models.length) return go();
-if (!r.ok) { if (r.status === 404 && !retried) { retried = true; try { localStorage.removeItem(GMK); } catch (_) {} return gModels(key, true).then(run); } throw new Error('Gemini ' + r.status + ' (' + m + ')' + (r.status === 503 || r.status === 429 ? ', busy' : '')); }
+if (!r.ok) {
+if (r.status === 404 && !retried) { retried = true; try { localStorage.removeItem(GMK); } catch (_) {} return gModels(key, true).then(run); }
+var fin = function (why) { throw new Error('Gemini ' + r.status + ' (' + m + ')' + (r.status === 503 || r.status === 429 ? ', busy or over its limit' : '') + (why ? ': ' + why : '')); };
+return (typeof r.json === 'function' ? r.json() : Promise.resolve(null)).then(function (j) { var msg = j && j.error && j.error.message; fin(msg ? String(msg).replace(/\s+/g, ' ').slice(0, 140) : ''); }, function () { fin(''); });
+}
 return r.json();
 }, function (e) { throw new Error('Gemini ' + e.message + ' (' + m + ')'); });
 }
@@ -925,7 +933,8 @@ $$('[data-t]', el).forEach(function (b) { b.onclick = function () { S.set.trTo =
 }
 renderTo();
 $('#gmSave').onclick = function () { gSetKey($('#gmKey').value.trim()); $('#gmKey').value = ''; renderGemini(); toast(gKey() ? 'Gemini key saved on this phone' : 'Gemini key removed'); };
-function renderGemini() { var el = $('#gmTxt'); if (el) el.textContent = gKey() ? 'A key is saved on this phone. Translate now uses Gemini.' : 'No key. Translate now uses Google\'s free translator.'; }
+function renderGemini() { var el = $('#gmTxt'); if (el) el.textContent = (gKey() ? 'A key is saved on this phone. Translate now and Ask AI use Gemini.' : 'No key. Translate now uses Google\'s free translator.') + (gModelSet() ? ' Model: ' + gModelSet() + '.' : ' Model: chosen automatically.'); }
+if ($('#gmModSave')) $('#gmModSave').onclick = function () { gSetModel($('#gmMod').value); $('#gmMod').value = ''; renderGemini(); try { localStorage.removeItem(GMK); } catch (_) {} toast(gModelSet() ? 'Model saved: ' + gModelSet() : 'Model: automatic'); };
 renderGemini();
 var DUPMODE = { exact: 1, close: 0.85, loose: 0.65 };
 function pairKey(a, b) { return a < b ? a + '|' + b : b + '|' + a; }
@@ -2250,7 +2259,7 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && do
 $('#pasteBtn').onclick = pasteSheet;
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) {}
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
-window.Lite = { goBack: goBack, backPress: backPress, srchRun: srchRun, srchParse: srchParse, srchOnline: srchOnline, onQueue: function () { return ONQ.length; }, onSeen: function () { return ONSEEN.length; }, onReset: function () { ONQ = []; ONSEEN = []; }, aiAsk: aiAsk, gPick: gPick, trCall: function (k) { return trGemini('x', 'he', k); }, gModels: gModels, wasSeen: wasSeen, seenReset: function () { SEENC = []; try { localStorage.removeItem(SEENK); } catch (_) {} }, aiQueue: function () { return AIQ.q.length; }, onRun: onRun, onAdd: onAdd, wqLines: wqLines, srchFuzzy: srchFuzzy, srchSheet: srchSheet, fiList: fiList, fiSheet: fiSheet, MODES: MODES, modeList: modeList, moodScore: moodScore, moodPick: moodPick, timePick: timePick, surprisePick: surprisePick, startMode: startMode, setMark: setMark, moodSheet: moodSheet, markSheet: markSheet, moodsData: moodsData, mergeMoods: mergeMoods, moodsNew: moodsNew, seenBump: seenBump, notesOf: notesOf, addNote: addNote, editNote: editNote, delNote: delNote, noteTotal: noteTotal, mergeNotes: mergeNotes, notesNew: notesNew, thisDay: thisDay, orphanNotes: orphanNotes, notesSheet: notesSheet, allNotesSheet: allNotesSheet, daySheet: daySheet, related: related, relatedSheet: relatedSheet, quoteSheet: quoteSheet, importFiles: importFiles, pkOpen: pkOpen, pkChosen: pkChosen, SEL: SEL, selToggleMode: selToggleMode, selTap: selTap, selList: selList, selAddTo: selAddTo, selFav: selFav, libNewList: libNewList, scInfo: scInfo, scTo: scTo, scRefresh: scRefresh, wordsOf: wordsOf, inLen: inLen, lenText: lenText, libLenSheet: libLenSheet, playLenSheet: playLenSheet, playLen: playLen, SYD: SYD, driveSync: driveSync, driveCheck: driveCheck, renderGoogle: renderGoogle, SYNC: SYNC, syncPreview: syncPreview, syncOpenText: syncOpenText, syBundle: syBundle, syncSaveFile: syncSaveFile, trSave: trSave, trTarget: trTarget, trTo: trTo, trRemove: trRemove, trIdx: trIdx, trSheet: trSheet, findDupGroups: findDupGroups, dupJob: dupJob, dupMerge: dupMerge, dupSheet: dupSheet, DS: DS, shOpts: shOpts, pictureSheet: pictureSheet, SHAPES: SHAPES, resetLook: resetLook, bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, makeImage: makeImage, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
+window.Lite = { goBack: goBack, backPress: backPress, srchRun: srchRun, srchParse: srchParse, srchOnline: srchOnline, onQueue: function () { return ONQ.length; }, onSeen: function () { return ONSEEN.length; }, onReset: function () { ONQ = []; ONSEEN = []; }, aiAsk: aiAsk, gPick: gPick, gSetModel: gSetModel, trCall: function (k) { return trGemini('x', 'he', k); }, gModels: gModels, wasSeen: wasSeen, seenReset: function () { SEENC = []; try { localStorage.removeItem(SEENK); } catch (_) {} }, aiQueue: function () { return AIQ.q.length; }, onRun: onRun, onAdd: onAdd, wqLines: wqLines, srchFuzzy: srchFuzzy, srchSheet: srchSheet, fiList: fiList, fiSheet: fiSheet, MODES: MODES, modeList: modeList, moodScore: moodScore, moodPick: moodPick, timePick: timePick, surprisePick: surprisePick, startMode: startMode, setMark: setMark, moodSheet: moodSheet, markSheet: markSheet, moodsData: moodsData, mergeMoods: mergeMoods, moodsNew: moodsNew, seenBump: seenBump, notesOf: notesOf, addNote: addNote, editNote: editNote, delNote: delNote, noteTotal: noteTotal, mergeNotes: mergeNotes, notesNew: notesNew, thisDay: thisDay, orphanNotes: orphanNotes, notesSheet: notesSheet, allNotesSheet: allNotesSheet, daySheet: daySheet, related: related, relatedSheet: relatedSheet, quoteSheet: quoteSheet, importFiles: importFiles, pkOpen: pkOpen, pkChosen: pkChosen, SEL: SEL, selToggleMode: selToggleMode, selTap: selTap, selList: selList, selAddTo: selAddTo, selFav: selFav, libNewList: libNewList, scInfo: scInfo, scTo: scTo, scRefresh: scRefresh, wordsOf: wordsOf, inLen: inLen, lenText: lenText, libLenSheet: libLenSheet, playLenSheet: playLenSheet, playLen: playLen, SYD: SYD, driveSync: driveSync, driveCheck: driveCheck, renderGoogle: renderGoogle, SYNC: SYNC, syncPreview: syncPreview, syncOpenText: syncOpenText, syBundle: syBundle, syncSaveFile: syncSaveFile, trSave: trSave, trTarget: trTarget, trTo: trTo, trRemove: trRemove, trIdx: trIdx, trSheet: trSheet, findDupGroups: findDupGroups, dupJob: dupJob, dupMerge: dupMerge, dupSheet: dupSheet, DS: DS, shOpts: shOpts, pictureSheet: pictureSheet, SHAPES: SHAPES, resetLook: resetLook, bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, makeImage: makeImage, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
 })();
 </script>
 </body>
