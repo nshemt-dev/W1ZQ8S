@@ -140,9 +140,9 @@ button.code{background:none;font:inherit;font-size:11px;font-weight:700;cursor:p
 #srcBtn.aa{font-weight:700;min-width:40px}
 body.disp #srcCap{display:none}
 #srQ{width:100%;margin-bottom:8px}
-.fab{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));width:52px;height:52px;border-radius:50%;background:var(--acc);color:var(--bg);border:0;box-shadow:0 3px 12px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:15}
+.fab{position:fixed;right:16px;bottom:calc(150px + env(safe-area-inset-bottom));touch-action:none;width:52px;height:52px;border-radius:50%;background:var(--acc);color:var(--bg);border:0;box-shadow:0 3px 12px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:15}
 .fab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-body.disp #fab,body.sel #fab,body.nofab #fab{display:none}
+body.disp #fab,body.sel #fab,body.nofab #fab,body.fabOff #fab{display:none}
 #srcCap{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </head>
@@ -189,6 +189,7 @@ body.disp #fab,body.sel #fab,body.nofab #fab{display:none}
     <div class="mrow"><b>Sync with the PC app</b><div class="mut" id="syTxt"></div><div class="mut">Moves quotes, lists, favorites and translations both ways. Nothing is deleted or overwritten silently, and you see a preview first.</div><div class="row" style="margin-top:8px"><button id="sySave" class="btn go" type="button">Save sync file</button><label class="btn" for="syFile" style="margin:0;color:var(--txt)">Open sync file</label><input id="syFile" type="file" accept=".json,application/json,text/plain" style="display:none"></div><div id="syFolderRow" class="row" style="margin-top:8px"><button id="syPick" class="btn" type="button">Choose folder</button><button id="syNow" class="btn" type="button">Sync now</button><button id="syAutoB" class="chip" type="button" aria-pressed="false">Auto-save after changes</button><button id="syOpenB" class="chip" type="button" aria-pressed="false">Check on open</button></div></div>
     <div class="mrow" id="gRow"><b>Google Drive sync (automatic)</b><div class="mut" id="gTxt"></div><div class="mut" id="gUri" style="word-break:break-all"></div><input id="gClient" placeholder="Google client ID" autocomplete="off" style="width:100%;margin-top:8px"><div class="row" style="margin-top:8px"><button id="gSaveId" class="btn" type="button">Save ID</button><button id="gIn" class="btn go" type="button">Sign in</button><button id="gNow" class="btn" type="button">Sync now</button><button id="gOut" class="btn" type="button">Sign out</button><button id="gAutoB" class="chip" type="button" aria-pressed="false">Auto-sync</button></div><div class="mut" style="margin-top:6px">Uses a hidden app folder in your Drive. A newer version is never merged without showing you a preview first. Deletions sync here and are Undo-able.</div></div>
     <div class="mrow"><b>Theme</b><div class="seg" style="margin-top:8px" id="themeSeg"><button type="button" data-th="auto">Auto</button><button type="button" data-th="dark">Dark</button><button type="button" data-th="light">Light</button></div></div>
+    <div class="mrow"><b>Search button</b><div class="mut">The round magnifier floats over the Stage and Library. Drag it anywhere. Hide it if it is in the way.</div><div class="row" style="margin-top:8px;flex-wrap:wrap"><button id="fabTog" class="btn" type="button">Hide</button><button id="fabReset" class="btn" type="button">Reset place</button><button id="moreSearch" class="btn go" type="button">Search quotes</button></div></div>
     <div class="mrow"><b>Translate to</b><div class="mut">Hebrew quotes go to English. Other quotes go to this language.</div><div class="chips" id="toChips" style="flex-wrap:wrap;margin-top:6px"></div></div>
     <div class="mrow"><b>Gemini key (optional)</b><div class="mut" id="gmTxt"></div><div class="row" style="margin-top:8px"><input id="gmKey" type="password" autocomplete="off" placeholder="Paste a Gemini key" style="flex:1"><button id="gmSave" class="btn" type="button">Save</button></div><div class="mut">For Translate now. Stays on this phone only, not in backups or sync. Leave empty and save to remove it.</div></div>
     <div class="mrow"><b>Find duplicates</b><div class="mut">Finds copies and near-copies of a quote. You review each group and choose which to keep.</div><div style="margin-top:8px"><button id="dupBtn" class="btn" type="button">Find duplicates...</button></div></div>
@@ -215,7 +216,7 @@ body.disp #fab,body.sel #fab,body.nofab #fab{display:none}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.15.1';
+var VERSION = '0.16.0';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -409,7 +410,7 @@ bgPic = url; S.set.bg = 'photo'; save(); applyLook(); return true;
 function removePicture() { bgPic = ''; try { localStorage.removeItem(K.bg); } catch (_) {} if (S.set.bg === 'photo') S.set.bg = 'default'; save(); applyLook(); }
 function resetLook() {
 var snap = { set: JSON.parse(JSON.stringify(S.set)), pic: bgPic };
-var keep = { src: S.set.src, tr: S.set.tr, theme: S.set.theme, changes: S.set.changes, lastExport: S.set.lastExport, snooze: S.set.snooze, trTo: S.set.trTo, icons: S.set.icons };
+var keep = { src: S.set.src, tr: S.set.tr, theme: S.set.theme, changes: S.set.changes, lastExport: S.set.lastExport, snooze: S.set.snooze, trTo: S.set.trTo, fab: S.set.fab, fabOff: S.set.fabOff, icons: S.set.icons };
 Object.assign(S.set, { timer: 0, timerLast: 10, anim: 'none', speak: false, awake: true, size: 1, bg: 'default', tcol: 'plain', shift: 0, pat: true, dim: 45, blur: 0 }, keep);
 bgPic = ''; try { localStorage.removeItem(K.bg); } catch (_) {}
 tm.paused = false; tm.left = 0; shownKey = ''; save(); setDisp(false); applyLook(); timerSync(); if (cur === 'stage') renderStage();
@@ -1676,13 +1677,40 @@ function srchHay(x) {
 var n = notesOf(x.id).map(function (m) { return m.t; }).join(' '), t = (x.translations || []).map(function (m) { return m.text; }).join(' ');
 return norm([x.text, (x.tags || []).join(' '), n, t].join(' '));
 }
+var STOP = ' a an the some any all me my i we you to of in on for with and or is are was be that this these those it its quote quotes saying sayings said says say find show give get want need please something anything about regarding related like what who which ';
+function wMatch(hay, t) { if (hay.indexOf(' ' + t) >= 0) return true; return t.length >= 7 && hay.indexOf(' ' + t.slice(0, t.length - 3)) >= 0; }
+function srchParse(q) {
+var raw = norm(q), toks = raw.split(' ').filter(Boolean), p = { fav: false, tr: false, he: false, short: false, long: false, auth: [], words: [], notes: [] };
+var i = 0, mode = '';
+while (i < toks.length) {
+var t = toks[i];
+if (t === 'favorites' || t === 'favorite' || t === 'favourites' || t === 'favourite' || t === 'liked') { p.fav = true; p.notes.push('favorites'); }
+else if (t === 'hebrew' || t === 'עברית') { p.he = true; p.notes.push('Hebrew'); }
+else if (t === 'translated' || t === 'translation' || t === 'translations') { p.tr = true; p.notes.push('translated'); }
+else if (t === 'short' || t === 'brief' || t === 'quick') { p.short = true; p.notes.push('short'); }
+else if (t === 'long' || t === 'longer') { p.long = true; p.notes.push('long'); }
+else if ((t === 'by' || t === 'from') && i + 1 < toks.length) { mode = 'a'; }
+else if (t === 'about' || t === 'on' || t === 'regarding') { mode = 'w'; }
+else if (STOP.indexOf(' ' + t + ' ') >= 0) { /* filler */ }
+else if (mode === 'a') p.auth.push(t); else p.words.push(t);
+i++;
+}
+if (p.auth.length) p.notes.push('author ' + p.auth.join(' ')); if (p.words.length) p.notes.push('about ' + p.words.join(' '));
+return p;
+}
 function srchRun(q) {
-var toks = norm(q).split(' ').filter(Boolean), out = []; if (!toks.length) return out;
+var p = srchParse(q), out = []; if (!norm(q)) return out;
+var any = p.words.length || p.auth.length || p.fav || p.tr || p.he || p.short || p.long; if (!any) return out;
 S.quotes.forEach(function (x) {
-var a = norm(x.attribution), b = srchHay(x), sc = 0, ok = true;
-toks.forEach(function (t) { var ia = a.indexOf(t) >= 0, ib = b.indexOf(t) >= 0; if (!ia && !ib) ok = false; else sc += (ia ? 3 : 0) + (ib ? 1 : 0); });
-if (ok) out.push({ q: x, sc: sc });
+var a = ' ' + norm(x.attribution), b = ' ' + srchHay(x), n = wordsOf(x.text), sc = 0, hit = 0, need = p.words.length;
+if (p.fav && !x.favorite) return; if (p.tr && !(x.translations || []).length) return;
+if (p.he && !(hasRtl(x.text) || (x.translations || []).some(function (m) { return m.lang === 'he'; }))) return;
+if (p.short && n > 14) return; if (p.long && n < 25) return;
+for (var i = 0; i < p.auth.length; i++) { if (!wMatch(a, p.auth[i])) return; sc += 3; }
+p.words.forEach(function (t) { var ia = wMatch(a, t), ib = wMatch(b, t) || b.indexOf(t) >= 0; if (ia || ib) { hit++; sc += (ia ? 3 : 0) + (ib ? 1 : 0); } });
+if (hit === need) out.push({ q: x, sc: sc + 1, full: true }); else if (need > 1 && hit * 2 >= need && hit > 0) out.push({ q: x, sc: sc, full: false });
 });
+var full = out.filter(function (m) { return m.full; }); if (full.length) out = full;
 return out.sort(function (m, n) { return n.sc - m.sc; });
 }
 function srchSheet(init) {
@@ -1690,9 +1718,10 @@ sheet('<h3>Search</h3><input id="srQ" type="search" dir="auto" placeholder="Word
 var inp = $('#srQ'), res = $('#srRes'), cur = [];
 function draw() {
 var q = inp.value; cur = srchRun(q);
-if (!norm(q)) { res.innerHTML = '<p class="mut">Searches the text, author, topics, notes and translations of your ' + S.quotes.length + ' quotes. Works offline.</p>'; return; }
+if (!norm(q)) { res.innerHTML = '<p class="mut">Ask in your own words: "short quotes about courage", "by einstein", "my favorites in Hebrew". Searches text, author, topics, notes and translations of your ' + S.quotes.length + ' quotes, offline.</p>'; return; }
+var pr = srchParse(q), why = '<div class="mut" style="font-size:12px;margin-bottom:4px">Understood: ' + esc(pr.notes.join(' - ') || q) + (cur.length && !cur[0].full ? ' (closest matches)' : '') + '</div>';
 if (!cur.length) { res.innerHTML = '<p class="mut">Nothing found.</p>'; return; }
-var h = '<div class="row" style="margin:4px 0"><span class="mut grow">' + cur.length + (cur.length === 1 ? ' quote' : ' quotes') + (cur.length > 40 ? ' (first 40 shown)' : '') + '</span><button class="btn go" id="srPlay" type="button">Play these</button></div>';
+var h = why + '<div class="row" style="margin:4px 0"><span class="mut grow">' + cur.length + (cur.length === 1 ? ' quote' : ' quotes') + (cur.length > 40 ? ' (first 40 shown)' : '') + '</span><button class="btn go" id="srPlay" type="button">Play these</button></div>';
 cur.slice(0, 40).forEach(function (m) { h += '<button class="srow" data-id="' + esc(m.q.id) + '"><span class="grow" dir="auto">' + esc(clip(m.q.text, 110)) + '<div class="mut">' + esc(m.q.attribution || '') + '</div></span></button>'; });
 res.innerHTML = h;
 $('#srPlay').onclick = function () { var ids = cur.map(function (m) { return m.q.id; }); closeSheet(); S.set.src = { t: 'ids', ids: ids, name: 'Search: ' + clip(q.trim(), 24) }; save(); stageId = null; hist = []; shownKey = ''; show('stage'); toast('Playing ' + ids.length + ' quotes'); };
@@ -1701,7 +1730,21 @@ $$('.srow', res).forEach(function (b) { b.onclick = function () { closeSheet(); 
 inp.oninput = draw; if (init) inp.value = init; draw(); try { inp.focus(); } catch (_) {}
 });
 }
-$('#fab').onclick = function () { srchSheet(); };
+(function () {
+var f = $('#fab'), drag = null, moved = false;
+function place() { var q = S.set.fab; if (q && typeof q.x === 'number') { f.style.right = 'auto'; f.style.bottom = 'auto'; f.style.left = Math.min(Math.max(q.x * window.innerWidth, 4), window.innerWidth - 56) + 'px'; f.style.top = Math.min(Math.max(q.y * window.innerHeight, 4), window.innerHeight - 56) + 'px'; } }
+f.addEventListener('pointerdown', function (e) { var r = f.getBoundingClientRect(); drag = { dx: e.clientX - r.left, dy: e.clientY - r.top, x: e.clientX, y: e.clientY }; moved = false; try { f.setPointerCapture(e.pointerId); } catch (_) {} });
+f.addEventListener('pointermove', function (e) { if (!drag) return; if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 8) moved = true; if (!moved) return;
+S.set.fab = { x: (e.clientX - drag.dx) / window.innerWidth, y: (e.clientY - drag.dy) / window.innerHeight }; place(); e.preventDefault(); });
+f.addEventListener('pointerup', function () { if (drag && moved) save(); drag = null; });
+f.onclick = function () { if (moved) { moved = false; return; } srchSheet(); };
+place();
+window.fabApply = function () { document.body.classList.toggle('fabOff', !!S.set.fabOff); var b = $('#fabTog'); if (b) b.textContent = S.set.fabOff ? 'Show' : 'Hide'; };
+window.fabApply();
+})();
+$('#fabTog').onclick = function () { S.set.fabOff = !S.set.fabOff; save(); window.fabApply(); toast(S.set.fabOff ? 'Search button hidden. Search is in More.' : 'Search button shown'); };
+$('#fabReset').onclick = function () { delete S.set.fab; var f = $('#fab'); f.style.left = f.style.top = ''; f.style.right = ''; f.style.bottom = ''; save(); toast('Search button back in its place'); };
+$('#moreSearch').onclick = function () { srchSheet(); };
 function sizeSheet() {
 var n = SIZES.length;
 sheet('<h3>Text size</h3><div class="row" style="justify-content:center;gap:14px;align-items:center"><button class="btn" id="szDn" type="button" aria-label="Smaller" style="font-size:14px">A-</button><span class="mut" id="szSt"></span><button class="btn" id="szUp" type="button" aria-label="Bigger" style="font-size:22px">A+</button></div>', function () {
@@ -1955,7 +1998,7 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && do
 $('#pasteBtn').onclick = pasteSheet;
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) {}
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
-window.Lite = { srchRun: srchRun, srchSheet: srchSheet, fiList: fiList, fiSheet: fiSheet, MODES: MODES, modeList: modeList, moodScore: moodScore, moodPick: moodPick, timePick: timePick, surprisePick: surprisePick, startMode: startMode, setMark: setMark, moodSheet: moodSheet, markSheet: markSheet, moodsData: moodsData, mergeMoods: mergeMoods, moodsNew: moodsNew, seenBump: seenBump, notesOf: notesOf, addNote: addNote, editNote: editNote, delNote: delNote, noteTotal: noteTotal, mergeNotes: mergeNotes, notesNew: notesNew, thisDay: thisDay, orphanNotes: orphanNotes, notesSheet: notesSheet, allNotesSheet: allNotesSheet, daySheet: daySheet, related: related, relatedSheet: relatedSheet, quoteSheet: quoteSheet, importFiles: importFiles, pkOpen: pkOpen, pkChosen: pkChosen, SEL: SEL, selToggleMode: selToggleMode, selTap: selTap, selList: selList, selAddTo: selAddTo, selFav: selFav, libNewList: libNewList, scInfo: scInfo, scTo: scTo, scRefresh: scRefresh, wordsOf: wordsOf, inLen: inLen, lenText: lenText, libLenSheet: libLenSheet, playLenSheet: playLenSheet, playLen: playLen, SYD: SYD, driveSync: driveSync, driveCheck: driveCheck, renderGoogle: renderGoogle, SYNC: SYNC, syncPreview: syncPreview, syncOpenText: syncOpenText, syBundle: syBundle, syncSaveFile: syncSaveFile, trSave: trSave, trTarget: trTarget, trTo: trTo, trRemove: trRemove, trIdx: trIdx, trSheet: trSheet, findDupGroups: findDupGroups, dupJob: dupJob, dupMerge: dupMerge, dupSheet: dupSheet, DS: DS, shOpts: shOpts, pictureSheet: pictureSheet, SHAPES: SHAPES, resetLook: resetLook, bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, makeImage: makeImage, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
+window.Lite = { srchRun: srchRun, srchParse: srchParse, srchSheet: srchSheet, fiList: fiList, fiSheet: fiSheet, MODES: MODES, modeList: modeList, moodScore: moodScore, moodPick: moodPick, timePick: timePick, surprisePick: surprisePick, startMode: startMode, setMark: setMark, moodSheet: moodSheet, markSheet: markSheet, moodsData: moodsData, mergeMoods: mergeMoods, moodsNew: moodsNew, seenBump: seenBump, notesOf: notesOf, addNote: addNote, editNote: editNote, delNote: delNote, noteTotal: noteTotal, mergeNotes: mergeNotes, notesNew: notesNew, thisDay: thisDay, orphanNotes: orphanNotes, notesSheet: notesSheet, allNotesSheet: allNotesSheet, daySheet: daySheet, related: related, relatedSheet: relatedSheet, quoteSheet: quoteSheet, importFiles: importFiles, pkOpen: pkOpen, pkChosen: pkChosen, SEL: SEL, selToggleMode: selToggleMode, selTap: selTap, selList: selList, selAddTo: selAddTo, selFav: selFav, libNewList: libNewList, scInfo: scInfo, scTo: scTo, scRefresh: scRefresh, wordsOf: wordsOf, inLen: inLen, lenText: lenText, libLenSheet: libLenSheet, playLenSheet: playLenSheet, playLen: playLen, SYD: SYD, driveSync: driveSync, driveCheck: driveCheck, renderGoogle: renderGoogle, SYNC: SYNC, syncPreview: syncPreview, syncOpenText: syncOpenText, syBundle: syBundle, syncSaveFile: syncSaveFile, trSave: trSave, trTarget: trTarget, trTo: trTo, trRemove: trRemove, trIdx: trIdx, trSheet: trSheet, findDupGroups: findDupGroups, dupJob: dupJob, dupMerge: dupMerge, dupSheet: dupSheet, DS: DS, shOpts: shOpts, pictureSheet: pictureSheet, SHAPES: SHAPES, resetLook: resetLook, bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, makeImage: makeImage, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
 })();
 </script>
 </body>
