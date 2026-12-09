@@ -147,9 +147,9 @@ body.disp #fab,body.sel #fab,body.nofab #fab,body.fabOff #fab{display:none}
 #srTop{position:sticky;top:-14px;z-index:2;background:var(--card);padding:14px 0 8px;margin-top:-14px}
 #srTop h3{margin:0 0 8px}
 #srQ{margin:0}
+.srck{font-size:20px;color:var(--acc);min-width:26px}
 .fabtip{position:fixed;right:76px;bottom:calc(160px + env(safe-area-inset-bottom));max-width:200px;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 10px;font-size:12px;z-index:16;box-shadow:0 2px 10px rgba(0,0,0,.4)}
 body.disp .fabtip,body.sel .fabtip,body.nofab .fabtip,body.fabOff .fabtip{display:none}
-.fab::after{content:'';position:absolute;right:-2px;top:-2px;width:14px;height:14px;border-radius:50%;background:var(--card);border:1px solid var(--acc)}
 button,.btn,.srow,.chip,.ic{touch-action:manipulation}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #szDn,#szUp{min-width:64px;min-height:48px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
@@ -226,7 +226,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.17.1';
+var VERSION = '0.18.0';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -420,7 +420,7 @@ bgPic = url; S.set.bg = 'photo'; save(); applyLook(); return true;
 function removePicture() { bgPic = ''; try { localStorage.removeItem(K.bg); } catch (_) {} if (S.set.bg === 'photo') S.set.bg = 'default'; save(); applyLook(); }
 function resetLook() {
 var snap = { set: JSON.parse(JSON.stringify(S.set)), pic: bgPic };
-var keep = { src: S.set.src, tr: S.set.tr, theme: S.set.theme, changes: S.set.changes, lastExport: S.set.lastExport, snooze: S.set.snooze, trTo: S.set.trTo, fab: S.set.fab, fabOff: S.set.fabOff, icons: S.set.icons };
+var keep = { src: S.set.src, tr: S.set.tr, theme: S.set.theme, changes: S.set.changes, lastExport: S.set.lastExport, snooze: S.set.snooze, trTo: S.set.trTo, fab: S.set.fab, fabOff: S.set.fabOff, srh: S.set.srh, icons: S.set.icons };
 Object.assign(S.set, { timer: 0, timerLast: 10, anim: 'none', speak: false, awake: true, size: 1, bg: 'default', tcol: 'plain', shift: 0, pat: true, dim: 45, blur: 0 }, keep);
 bgPic = ''; try { localStorage.removeItem(K.bg); } catch (_) {}
 tm.paused = false; tm.left = 0; shownKey = ''; save(); setDisp(false); applyLook(); timerSync(); if (cur === 'stage') renderStage();
@@ -1755,30 +1755,44 @@ function fx(a) { return a.map(function (t) { var g = srchFix(t, v); if (g !== t)
 var p2 = { fav: p.fav, tr: p.tr, he: p.he, short: p.short, long: p.long, notes: p.notes, auth: fx(p.auth), words: fx(p.words) };
 if (!from.length) return null; var res = srchRun(q, p2); return res.length ? { res: res, from: from, to: to } : null;
 }
+function srchHist(q) { var h = (S.set.srh || []).filter(function (x) { return x !== q; }); h.unshift(q); S.set.srh = h.slice(0, 8); save(); }
 function srchSheet(init) {
 sheet('<div id="srTop"><h3>Search</h3><form id="srForm" class="row" action="#"><input id="srQ" class="grow" type="search" enterkeyhint="search" dir="auto" placeholder="Ask in your own words" autocomplete="off"><button class="btn go" id="srGo" type="submit">Search</button></form></div><div id="srRes"></div>', function (sh) {
-var inp = $('#srQ'), res = $('#srRes'), cur = [], lim = 40, lastQ = '';
+var inp = $('#srQ'), res = $('#srRes'), cur = [], lim = 40, lastQ = '', sel = {}, selMode = false;
+function ids(all) { return cur.map(function (m) { return m.q.id; }).filter(function (i) { return all || sel[i]; }); }
+function keep(fn) { var y = $('#sheet').scrollTop; fn(); draw(); $('#sheet').scrollTop = y; sheetTopRefresh(); }
 function draw() {
-var q = inp.value, fz = null; if (q !== lastQ) { lim = 40; lastQ = q; } cur = srchRun(q); if (!cur.length && norm(q)) { fz = srchFuzzy(q); if (fz) cur = fz.res; }
-if (!norm(q)) { res.innerHTML = '<p class="mut">Ask in your own words: "short quotes about courage", "by einstein", "my favorites in Hebrew". Searches text, author, topics, notes and translations of your ' + S.quotes.length + ' quotes, offline.</p>'; return; }
+var q = inp.value, fz = null; if (q !== lastQ) { lim = 40; lastQ = q; sel = {}; selMode = false; } cur = srchRun(q); if (!cur.length && norm(q)) { fz = srchFuzzy(q); if (fz) cur = fz.res; }
+if (!norm(q)) {
+var hs = S.set.srh || [], h0 = '<p class="mut">Type what you want, then press Search: "short quotes about courage", "by einstein", "my favorites in Hebrew". Searches text, author, topics, notes and translations of your ' + S.quotes.length + ' quotes, offline.</p>';
+if (hs.length) h0 += '<div class="mut" style="font-size:12px;margin:8px 0 4px">Recent searches</div><div class="chips" style="flex-wrap:wrap">' + hs.map(function (x, i) { return '<button class="chip" type="button" data-h="' + i + '">' + esc(clip(x, 28)) + '</button>'; }).join('') + '<button class="chip" type="button" id="srHClr">Clear</button></div>';
+res.innerHTML = h0 + '<div class="mut" style="margin-top:10px;font-size:12px">Lite ' + VERSION + '</div>';
+$$('[data-h]', res).forEach(function (b) { b.onclick = function () { inp.value = hs[+b.dataset.h]; draw(); srchHist(inp.value); }; });
+if ($('#srHClr')) $('#srHClr').onclick = function () { S.set.srh = []; save(); draw(); };
+return;
+}
 var pr = srchParse(q), why = '<div class="mut" style="font-size:12px;margin-bottom:4px">Understood: ' + esc(pr.notes.join(' - ') || q) + (cur.length && !cur[0].full ? ' (closest matches)' : '') + '</div>' + (fz ? '<div style="font-size:13px;margin-bottom:4px">No exact match for <b>' + esc(fz.from.join(', ')) + '</b>. Showing <b>' + esc(fz.to.join(', ')) + '</b>.</div>' : '');
 if (!cur.length) { res.innerHTML = '<p class="mut">Nothing found.</p>'; return; }
-var N = cur.length, shown = Math.min(lim, N);
-var h = why + '<div class="mut" style="margin:4px 0">' + N + (N === 1 ? ' quote' : ' quotes') + (N > shown ? ', showing ' + shown : '') + '</div><div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:6px"><button class="btn go" id="srPlay" type="button">Play these</button><button class="btn" id="srFav" type="button">Favorite all</button><button class="btn" id="srList" type="button">Add all to a list</button></div>';
-cur.slice(0, shown).forEach(function (m) { h += '<button class="srow" data-id="' + esc(m.q.id) + '"><span class="grow" dir="auto">' + esc(clip(m.q.text, 110)) + '<div class="mut">' + esc(m.q.attribution || '') + '</div></span></button>'; });
+var N = cur.length, shown = Math.min(lim, N), ns = ids(false).length;
+var h = why + '<div class="mut" style="margin:4px 0">' + N + (N === 1 ? ' quote' : ' quotes') + (N > shown ? ', showing ' + shown : '') + (selMode ? ' - ' + ns + ' selected' : '') + '</div><div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:6px">';
+if (!selMode) h += '<button class="btn go" id="srPlay" type="button">Play these</button><button class="btn" id="srFav" type="button">Favorite all</button><button class="btn" id="srList" type="button">Add all to a list</button><button class="btn" id="srSel" type="button">Select</button>';
+else h += '<button class="btn go" id="srPlay" type="button">Play selected</button><button class="btn" id="srFav" type="button">Favorite</button><button class="btn" id="srList" type="button">Add to a list</button><button class="btn" id="srAllSel" type="button">Select all ' + N + '</button><button class="btn" id="srNone" type="button">None</button><button class="btn" id="srSel" type="button">Done</button>';
+h += '</div>';
+cur.slice(0, shown).forEach(function (m) { h += '<button class="srow" data-id="' + esc(m.q.id) + '">' + (selMode ? '<span class="srck">' + (sel[m.q.id] ? '&#9745;' : '&#9744;') + '</span>' : '') + '<span class="grow" dir="auto">' + esc(clip(m.q.text, 110)) + '<div class="mut">' + esc(m.q.attribution || '') + '</div></span></button>'; });
 if (N > shown) h += '<div class="row" style="margin-top:8px;gap:6px"><button class="btn grow" id="srMore" type="button">Show ' + Math.min(40, N - shown) + ' more (' + (N - shown) + ' left)</button><button class="btn" id="srAll" type="button">Show all</button></div>';
-h += '<button class="btn" id="srTopBtn" type="button" style="width:100%;margin-top:8px">&#8593; Back to the top</button>';
-h += '<div class="mut" style="margin-top:8px;font-size:12px">Tap a quote for its menu: favorite, add to a list, notes, translate, edit, delete. The round arrow at the corner jumps back to the top. (Lite ' + VERSION + ')</div>';
+h += '<div class="mut" style="margin-top:8px;font-size:12px">' + (selMode ? 'Tick quotes, then use the buttons above.' : 'Tap a quote for its menu, or press Select to tick several.') + ' The round arrow jumps back to the top. (Lite ' + VERSION + ')</div>';
 res.innerHTML = h;
-$('#srPlay').onclick = function () { var ids = cur.map(function (m) { return m.q.id; }); closeSheet(); S.set.src = { t: 'ids', ids: ids, name: 'Search: ' + clip(q.trim(), 24) }; save(); stageId = null; hist = []; shownKey = ''; show('stage'); toast('Playing ' + ids.length + ' quotes'); };
-$('#srFav').onclick = function () { var ids = cur.map(function (m) { return m.q.id; }).filter(function (i) { return !byId(i).favorite; }); act(ids.length + ' added to favorites', function () { ids.forEach(function (i) { byId(i).favorite = true; }); touch(ids.length); }); draw(); };
-$('#srList').onclick = function () { srchAddSheet(cur.map(function (m) { return m.q.id; }), q); };
-if ($('#srMore')) $('#srMore').onclick = function () { lim += 40; var y = $('#sheet').scrollTop; draw(); $('#sheet').scrollTop = y; };
-if ($('#srAll')) $('#srAll').onclick = function () { lim = N; var y = $('#sheet').scrollTop; draw(); $('#sheet').scrollTop = y; };
-$('#srTopBtn').onclick = function () { try { $('#sheet').scrollTo({ top: 0, behavior: 'smooth' }); } catch (_) { $('#sheet').scrollTop = 0; } };
-$$('.srow', res).forEach(function (b) { b.onclick = function () { closeSheet(); quoteSheet(b.dataset.id); }; });
+$('#srPlay').onclick = function () { var l = ids(!selMode); if (!l.length) { toast('Tick some quotes first'); return; } closeSheet(); S.set.src = { t: 'ids', ids: l, name: 'Search: ' + clip(q.trim(), 24) }; save(); stageId = null; hist = []; shownKey = ''; show('stage'); toast('Playing ' + l.length + ' quotes'); };
+$('#srFav').onclick = function () { var l = ids(!selMode).filter(function (i) { return !byId(i).favorite; }); if (selMode && !ids(false).length) { toast('Tick some quotes first'); return; } act(l.length + ' added to favorites', function () { l.forEach(function (i) { byId(i).favorite = true; }); touch(l.length); }); draw(); };
+$('#srList').onclick = function () { var l = ids(!selMode); if (!l.length) { toast('Tick some quotes first'); return; } srchAddSheet(l, q); };
+$('#srSel').onclick = function () { keep(function () { selMode = !selMode; sel = {}; }); };
+if ($('#srAllSel')) $('#srAllSel').onclick = function () { keep(function () { cur.forEach(function (m) { sel[m.q.id] = 1; }); }); };
+if ($('#srNone')) $('#srNone').onclick = function () { keep(function () { sel = {}; }); };
+if ($('#srMore')) $('#srMore').onclick = function () { keep(function () { lim += 40; }); };
+if ($('#srAll')) $('#srAll').onclick = function () { keep(function () { lim = N; }); };
+$$('.srow', res).forEach(function (b) { b.onclick = function () { if (selMode) { keep(function () { sel[b.dataset.id] = sel[b.dataset.id] ? 0 : 1; }); return; } closeSheet(); quoteSheet(b.dataset.id); }; });
 }
-$('#srForm').onsubmit = function (e) { e.preventDefault(); draw(); try { inp.blur(); } catch (_) {} }; if (init) inp.value = init; draw(); try { inp.focus(); } catch (_) {}
+$('#srForm').onsubmit = function (e) { e.preventDefault(); draw(); if (cur.length && norm(inp.value)) srchHist(inp.value.trim()); try { inp.blur(); } catch (_) {} }; if (init) inp.value = init; draw(); try { inp.focus(); } catch (_) {}
 });
 }
 (function () {
