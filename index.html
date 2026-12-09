@@ -137,6 +137,9 @@ body.sel #topBtn{bottom:calc(env(safe-area-inset-bottom) + 150px)}
 
 .trdir{display:flex;align-items:center;gap:6px;margin:4px 0 8px;color:var(--mut)}
 button.code{background:none;font:inherit;font-size:11px;font-weight:700;cursor:pointer}
+#srcBtn.aa{font-weight:700;min-width:40px}
+body.disp #srcCap{display:none}
+#srQ{width:100%;margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -146,7 +149,7 @@ button.code{background:none;font:inherit;font-size:11px;font-weight:700;cursor:p
     <div id="tbar"><i></i></div>
     <div class="top" style="padding-left:0;padding-right:0"><span class="dot"></span><h1>Subtext Lite</h1></div>
     <div id="banner"></div>
-    <div class="row src" id="srcRow"><button id="srcBtn" class="btn sm" type="button"></button><button id="setBtn" class="btn sm" type="button" aria-label="Auto-play and look settings" data-ic="sliders"></button><button id="dispBtn" class="btn sm" type="button" aria-label="Display mode, hide the controls" data-ic="eye"></button><button id="moodBtn" class="btn sm" type="button" aria-label="Mood and situation: play quotes that fit how you feel" data-ic="mood"></button></div>
+    <div class="row src" id="srcRow"><button id="srcBtn" class="btn sm aa" type="button" aria-label="What plays on the Stage" title="What plays">Aa</button><button id="setBtn" class="btn sm" type="button" aria-label="Auto-play and look settings" data-ic="sliders"></button><button id="dispBtn" class="btn sm" type="button" aria-label="Display mode, hide the controls" data-ic="eye"></button><button id="srchBtn" class="btn sm" type="button" aria-label="Search quotes" data-ic="search"></button></div><div id="srcCap" class="mut" style="text-align:center;font-size:12px;margin-top:4px" hidden></div>
     <div class="stageBody" id="stageBody"><p id="sq" dir="auto"></p><div id="sa" dir="auto"></div><div id="sx"></div><div id="sm" class="row" style="justify-content:center;flex-wrap:wrap;gap:6px;margin-top:8px"></div></div>
     <div class="actions" id="stageActions"></div>
     <div class="mut hint" style="text-align:center">Swipe left for the next quote, right to go back</div>
@@ -207,7 +210,7 @@ button.code{background:none;font:inherit;font-size:11px;font-weight:700;cursor:p
 <script>
 (function () {
 'use strict';
-var VERSION = '0.14.1';
+var VERSION = '0.15.0';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -228,6 +231,7 @@ plus: 'M12 5v14M5 12h14',
 check: 'M20 6L9 17l-5-5',
 up: 'M12 19V5M5 12l7-7 7 7',
 menu: 'M3 6h18M3 12h18M3 18h18',
+search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-4.3-4.3',
 mood: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01',
 dots: 'M5 12h.01M12 12h.01M19 12h.01',
 lines: 'M4 6h16M4 12h16M4 18h9',
@@ -445,7 +449,7 @@ layer.style.backgroundImage = img.length ? img.join(',') : 'none'; layer.style.b
 function renderStage() {
 var q = stageId ? byId(stageId) : null;
 if (!q || (pool().indexOf(q) < 0)) { q = pick(null); stageId = q ? q.id : null; }
-var pln = playLen(); $('#srcBtn').textContent = 'Playing: ' + srcName() + ' (' + pool().length + ')' + (pln.min || pln.max ? ' - ' + lenText(pln.min, pln.max).toLowerCase() : '');
+var pln = playLen(); var cap = $('#srcCap'), nl = pln.min || pln.max, nf = srcName() !== 'All quotes'; cap.hidden = !(nl || nf); cap.textContent = 'Playing: ' + srcName() + ' (' + pool().length + ')' + (nl ? ' - ' + lenText(pln.min, pln.max).toLowerCase() : ''); $('#srcBtn').classList.toggle('on', nl || nf);
 var sq = $('#sq'), sa = $('#sa'), sx = $('#sx'), acts = $('#stageActions');
 if (!q) {
 shownKey = ''; setQuoteText(sq, 'No quotes here yet.', 'none'); sq.className = 's3'; sa.textContent = (pln.min || pln.max) ? 'No quotes of this length. Change what plays.' : 'Add a quote, import a file, or change what is playing.'; sx.textContent = ''; acts.innerHTML = ''; moodBar(null); renderBanner(); updateBar(); return;
@@ -516,9 +520,10 @@ var h = '<h3>What plays on the Stage</h3><button class="srow" data-s="all">' + i
 '<button class="srow" data-s="fav">' + ic('heart') + ' Favorites (' + S.quotes.filter(function (q) { return q.favorite; }).length + ')</button>' +
 '<button class="srow" data-s="topicmenu">' + ic('list') + ' By topic...</button><button class="srow" data-s="authormenu">' + ic('list') + ' By author...</button>';
 S.lists.forEach(function (l) { h += '<button class="srow" data-s="list" data-id="' + esc(l.id) + '">' + ic('list') + ' List: ' + esc(l.name) + ' (' + l.ids.length + ')</button>'; });
+h += '<button class="srow" data-s="mood">' + ic('mood') + ' Mood and situation...</button>';
 var pl = playLen(); h += '<button class="srow" data-s="len">' + ic('list') + ' Quote length (words): ' + (pl.min || pl.max ? esc(lenText(pl.min, pl.max).replace(' words', '').toLowerCase()) : 'any') + '...</button>';
 sheet(h, function (sh) { $$('.srow', sh).forEach(function (b) { b.onclick = function () {
-var s = b.dataset.s; if (s === 'len') return playLenSheet(); if (s === 'topicmenu') return pickSheet('topic'); if (s === 'authormenu') return pickSheet('author');
+var s = b.dataset.s; if (s === 'mood') return moodSheet(); if (s === 'len') return playLenSheet(); if (s === 'topicmenu') return pickSheet('topic'); if (s === 'authormenu') return pickSheet('author');
 setSrc({ t: s, id: b.dataset.id || '' }); closeSheet();
 }; }); });
 }
@@ -789,15 +794,15 @@ touch(); save(); renderAll(); return true;
 var GKEY = 'sublite_gemini_v1', GMODELS = ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.0-flash'];
 function gKey() { try { return (localStorage.getItem(GKEY) || '').trim(); } catch (_) { return ''; } }
 function gSetKey(v) { try { if (v) localStorage.setItem(GKEY, v); else localStorage.removeItem(GKEY); } catch (_) {} }
-function tFetch(u, o) {
-o = o || {}; var ac = typeof AbortController === 'function' ? new AbortController() : null, t = ac && setTimeout(function () { ac.abort(); }, 7000); if (ac) o.signal = ac.signal;
+function tFetch(u, o, ms) {
+o = o || {}; var ac = typeof AbortController === 'function' ? new AbortController() : null, t = ac && setTimeout(function () { ac.abort(); }, ms || 7000); if (ac) o.signal = ac.signal;
 return fetch(u, o).then(function (r) { clearTimeout(t); return r; }, function (e) { clearTimeout(t); throw new Error(e && e.name === 'AbortError' ? 'timed out' : 'blocked or offline'); });
 }
 function trGemini(text, lang, key) {
 var i = 0, body = JSON.stringify({ contents: [{ parts: [{ text: 'Translate this quote into ' + trName(lang) + '. Keep the meaning and the tone. Reply with the translation only: no quotation marks, no notes.\n\n' + text }] }] });
 function go() {
 var u = 'https://generativelanguage.googleapis.com/v1beta/models/' + GMODELS[i] + ':generateContent?key=' + encodeURIComponent(key);
-return tFetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body }).then(function (r) {
+return tFetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body }, 20000).then(function (r) {
 if (r.status === 404 && ++i < GMODELS.length) return go(); if (!r.ok) throw new Error('Gemini ' + r.status); return r.json();
 }).then(function (j) { var c = j && j.candidates && j.candidates[0], p = c && c.content && c.content.parts && c.content.parts[0]; if (!p || !p.text) throw new Error('empty'); return String(p.text).trim(); });
 }
@@ -1627,7 +1632,6 @@ return c;
 }
 function moodsNew(o) { return moodsApply(o, true); }
 function mergeMoods(o, remap) { return moodsApply(o, false, remap); }
-$('#moodBtn').onclick = moodSheet;
 var FI = [['fav', 'Favorite'], ['play', 'Auto-play'], ['listen', 'Listen'], ['tr', 'Translate'], ['share', 'Share'], ['next', 'Next quote']];
 var FI_DEF = ['fav', 'play', 'listen', 'tr', 'next'];
 function fiList() {
@@ -1663,6 +1667,36 @@ $('#fiDone').onclick = closeSheet;
 sheet('', function (sh) { draw(sh); });
 }
 $('#icBtn').onclick = fiSheet;
+function srchHay(x) {
+var n = notesOf(x.id).map(function (m) { return m.t; }).join(' '), t = (x.translations || []).map(function (m) { return m.text; }).join(' ');
+return norm([x.text, (x.tags || []).join(' '), n, t].join(' '));
+}
+function srchRun(q) {
+var toks = norm(q).split(' ').filter(Boolean), out = []; if (!toks.length) return out;
+S.quotes.forEach(function (x) {
+var a = norm(x.attribution), b = srchHay(x), sc = 0, ok = true;
+toks.forEach(function (t) { var ia = a.indexOf(t) >= 0, ib = b.indexOf(t) >= 0; if (!ia && !ib) ok = false; else sc += (ia ? 3 : 0) + (ib ? 1 : 0); });
+if (ok) out.push({ q: x, sc: sc });
+});
+return out.sort(function (m, n) { return n.sc - m.sc; });
+}
+function srchSheet(init) {
+sheet('<h3>Search</h3><input id="srQ" type="search" dir="auto" placeholder="Words, author, topic, note" autocomplete="off"><div id="srRes"></div>', function (sh) {
+var inp = $('#srQ'), res = $('#srRes'), cur = [];
+function draw() {
+var q = inp.value; cur = srchRun(q);
+if (!norm(q)) { res.innerHTML = '<p class="mut">Searches the text, author, topics, notes and translations of your ' + S.quotes.length + ' quotes. Works offline.</p>'; return; }
+if (!cur.length) { res.innerHTML = '<p class="mut">Nothing found.</p>'; return; }
+var h = '<div class="row" style="margin:4px 0"><span class="mut grow">' + cur.length + (cur.length === 1 ? ' quote' : ' quotes') + (cur.length > 40 ? ' (first 40 shown)' : '') + '</span><button class="btn go" id="srPlay" type="button">Play these</button></div>';
+cur.slice(0, 40).forEach(function (m) { h += '<button class="srow" data-id="' + esc(m.q.id) + '"><span class="grow" dir="auto">' + esc(clip(m.q.text, 110)) + '<div class="mut">' + esc(m.q.attribution || '') + '</div></span></button>'; });
+res.innerHTML = h;
+$('#srPlay').onclick = function () { var ids = cur.map(function (m) { return m.q.id; }); closeSheet(); S.set.src = { t: 'ids', ids: ids, name: 'Search: ' + clip(q.trim(), 24) }; save(); stageId = null; hist = []; shownKey = ''; show('stage'); toast('Playing ' + ids.length + ' quotes'); };
+$$('.srow', res).forEach(function (b) { b.onclick = function () { closeSheet(); quoteSheet(b.dataset.id); }; });
+}
+inp.oninput = draw; if (init) inp.value = init; draw(); try { inp.focus(); } catch (_) {}
+});
+}
+$('#srchBtn').onclick = function () { srchSheet(); };
 function cleanQuote(x) {
 var q = {}; Object.keys(x).forEach(function (k) { if (k !== 'art' && k !== 'images') q[k] = x[k]; });
 q.text = String(x.text).trim(); q.attribution = String(x.attribution || x.author || 'Unknown').trim() || 'Unknown';
@@ -1908,7 +1942,7 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && do
 $('#pasteBtn').onclick = pasteSheet;
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) {}
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
-window.Lite = { fiList: fiList, fiSheet: fiSheet, MODES: MODES, modeList: modeList, moodScore: moodScore, moodPick: moodPick, timePick: timePick, surprisePick: surprisePick, startMode: startMode, setMark: setMark, moodSheet: moodSheet, markSheet: markSheet, moodsData: moodsData, mergeMoods: mergeMoods, moodsNew: moodsNew, seenBump: seenBump, notesOf: notesOf, addNote: addNote, editNote: editNote, delNote: delNote, noteTotal: noteTotal, mergeNotes: mergeNotes, notesNew: notesNew, thisDay: thisDay, orphanNotes: orphanNotes, notesSheet: notesSheet, allNotesSheet: allNotesSheet, daySheet: daySheet, related: related, relatedSheet: relatedSheet, quoteSheet: quoteSheet, importFiles: importFiles, pkOpen: pkOpen, pkChosen: pkChosen, SEL: SEL, selToggleMode: selToggleMode, selTap: selTap, selList: selList, selAddTo: selAddTo, selFav: selFav, libNewList: libNewList, scInfo: scInfo, scTo: scTo, scRefresh: scRefresh, wordsOf: wordsOf, inLen: inLen, lenText: lenText, libLenSheet: libLenSheet, playLenSheet: playLenSheet, playLen: playLen, SYD: SYD, driveSync: driveSync, driveCheck: driveCheck, renderGoogle: renderGoogle, SYNC: SYNC, syncPreview: syncPreview, syncOpenText: syncOpenText, syBundle: syBundle, syncSaveFile: syncSaveFile, trSave: trSave, trTarget: trTarget, trTo: trTo, trRemove: trRemove, trIdx: trIdx, trSheet: trSheet, findDupGroups: findDupGroups, dupJob: dupJob, dupMerge: dupMerge, dupSheet: dupSheet, DS: DS, shOpts: shOpts, pictureSheet: pictureSheet, SHAPES: SHAPES, resetLook: resetLook, bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, makeImage: makeImage, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
+window.Lite = { srchRun: srchRun, srchSheet: srchSheet, fiList: fiList, fiSheet: fiSheet, MODES: MODES, modeList: modeList, moodScore: moodScore, moodPick: moodPick, timePick: timePick, surprisePick: surprisePick, startMode: startMode, setMark: setMark, moodSheet: moodSheet, markSheet: markSheet, moodsData: moodsData, mergeMoods: mergeMoods, moodsNew: moodsNew, seenBump: seenBump, notesOf: notesOf, addNote: addNote, editNote: editNote, delNote: delNote, noteTotal: noteTotal, mergeNotes: mergeNotes, notesNew: notesNew, thisDay: thisDay, orphanNotes: orphanNotes, notesSheet: notesSheet, allNotesSheet: allNotesSheet, daySheet: daySheet, related: related, relatedSheet: relatedSheet, quoteSheet: quoteSheet, importFiles: importFiles, pkOpen: pkOpen, pkChosen: pkChosen, SEL: SEL, selToggleMode: selToggleMode, selTap: selTap, selList: selList, selAddTo: selAddTo, selFav: selFav, libNewList: libNewList, scInfo: scInfo, scTo: scTo, scRefresh: scRefresh, wordsOf: wordsOf, inLen: inLen, lenText: lenText, libLenSheet: libLenSheet, playLenSheet: playLenSheet, playLen: playLen, SYD: SYD, driveSync: driveSync, driveCheck: driveCheck, renderGoogle: renderGoogle, SYNC: SYNC, syncPreview: syncPreview, syncOpenText: syncOpenText, syBundle: syBundle, syncSaveFile: syncSaveFile, trSave: trSave, trTarget: trTarget, trTo: trTo, trRemove: trRemove, trIdx: trIdx, trSheet: trSheet, findDupGroups: findDupGroups, dupJob: dupJob, dupMerge: dupMerge, dupSheet: dupSheet, DS: DS, shOpts: shOpts, pictureSheet: pictureSheet, SHAPES: SHAPES, resetLook: resetLook, bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, makeImage: makeImage, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
 })();
 </script>
 </body>
