@@ -147,6 +147,10 @@ body.disp #fab,body.sel #fab,body.nofab #fab,body.fabOff #fab{display:none}
 #srTop{position:sticky;top:-14px;z-index:2;background:var(--card);padding:14px 0 8px;margin-top:-14px}
 #srTop h3{margin:0 0 8px}
 #srQ{margin:0}
+.fabtip{position:fixed;right:76px;bottom:calc(160px + env(safe-area-inset-bottom));max-width:200px;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 10px;font-size:12px;z-index:16;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+body.disp .fabtip,body.sel .fabtip,body.nofab .fabtip,body.fabOff .fabtip{display:none}
+.fab::after{content:'';position:absolute;right:-2px;top:-2px;width:14px;height:14px;border-radius:50%;background:var(--card);border:1px solid var(--acc)}
+button,.btn,.srow,.chip,.ic{touch-action:manipulation}
 </style>
 </head>
 <body>
@@ -204,6 +208,7 @@ body.disp #fab,body.sel #fab,body.nofab #fab,body.fabOff #fab{display:none}
     <div class="mrow" style="border:0"><b>About</b><div class="mut" id="aboutTxt"></div></div>
   </section>
 
+  <div id="fabTip" class="fabtip" hidden>Drag the magnifier anywhere. Hide it in More.</div>
   <button id="fab" class="fab" type="button" aria-label="Search quotes" data-ic="search"></button>
   <nav id="tabs" aria-label="Main">
     <button type="button" data-v="stage" aria-current="true"><span data-ic="play"></span>Stage</button>
@@ -219,7 +224,7 @@ body.disp #fab,body.sel #fab,body.nofab #fab,body.fabOff #fab{display:none}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.16.1';
+var VERSION = '0.17.0';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -1716,18 +1721,33 @@ if (hit === need) out.push({ q: x, sc: sc + 1, full: true }); else if (need > 1 
 var full = out.filter(function (m) { return m.full; }); if (full.length) out = full;
 return out.sort(function (m, n) { return n.sc - m.sc; });
 }
+function srchAddSheet(ids, q) {
+var h = '<h3>Add ' + ids.length + ' quotes to a list</h3><button class="srow" id="slNew">' + ic('plus') + ' New list: ' + esc(clip(q.trim(), 24)) + '</button>';
+S.lists.forEach(function (l) { h += '<button class="srow" data-l="' + esc(l.id) + '">' + ic('list') + ' ' + esc(l.name) + ' (' + l.ids.length + ')</button>'; });
+sheet(h, function (sh) {
+function put(lid) { closeSheet(); selAddTo(lid, ids); }
+$('#slNew').onclick = function () { var l = createList(clip(q.trim(), 24)); if (l) put(l.id); };
+$$('[data-l]', sh).forEach(function (b) { b.onclick = function () { put(b.dataset.l); }; });
+});
+}
 function srchSheet(init) {
 sheet('<div id="srTop"><h3>Search</h3><form id="srForm" class="row" action="#"><input id="srQ" class="grow" type="search" enterkeyhint="search" dir="auto" placeholder="Ask in your own words" autocomplete="off"><button class="btn go" id="srGo" type="submit">Search</button></form></div><div id="srRes"></div>', function (sh) {
-var inp = $('#srQ'), res = $('#srRes'), cur = [];
+var inp = $('#srQ'), res = $('#srRes'), cur = [], lim = 40, lastQ = '';
 function draw() {
-var q = inp.value; cur = srchRun(q);
+var q = inp.value; if (q !== lastQ) { lim = 40; lastQ = q; } cur = srchRun(q);
 if (!norm(q)) { res.innerHTML = '<p class="mut">Ask in your own words: "short quotes about courage", "by einstein", "my favorites in Hebrew". Searches text, author, topics, notes and translations of your ' + S.quotes.length + ' quotes, offline.</p>'; return; }
 var pr = srchParse(q), why = '<div class="mut" style="font-size:12px;margin-bottom:4px">Understood: ' + esc(pr.notes.join(' - ') || q) + (cur.length && !cur[0].full ? ' (closest matches)' : '') + '</div>';
 if (!cur.length) { res.innerHTML = '<p class="mut">Nothing found.</p>'; return; }
-var h = why + '<div class="row" style="margin:4px 0"><span class="mut grow">' + cur.length + (cur.length === 1 ? ' quote' : ' quotes') + (cur.length > 40 ? ' (first 40 shown)' : '') + '</span><button class="btn go" id="srPlay" type="button">Play these</button></div>';
-cur.slice(0, 40).forEach(function (m) { h += '<button class="srow" data-id="' + esc(m.q.id) + '"><span class="grow" dir="auto">' + esc(clip(m.q.text, 110)) + '<div class="mut">' + esc(m.q.attribution || '') + '</div></span></button>'; });
+var N = cur.length, shown = Math.min(lim, N);
+var h = why + '<div class="mut" style="margin:4px 0">' + N + (N === 1 ? ' quote' : ' quotes') + (N > shown ? ', showing ' + shown : '') + '</div><div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:6px"><button class="btn go" id="srPlay" type="button">Play these</button><button class="btn" id="srFav" type="button">Favorite all</button><button class="btn" id="srList" type="button">Add all to a list</button></div>';
+cur.slice(0, shown).forEach(function (m) { h += '<button class="srow" data-id="' + esc(m.q.id) + '"><span class="grow" dir="auto">' + esc(clip(m.q.text, 110)) + '<div class="mut">' + esc(m.q.attribution || '') + '</div></span></button>'; });
+if (N > shown) h += '<button class="btn" id="srMore" type="button" style="width:100%;margin-top:8px">Show ' + Math.min(40, N - shown) + ' more (' + (N - shown) + ' left)</button>';
+h += '<div class="mut" style="margin-top:8px;font-size:12px">Tap a quote for its menu: favorite, add to a list, notes, translate, edit, delete. The round arrow at the corner jumps back to the top.</div>';
 res.innerHTML = h;
 $('#srPlay').onclick = function () { var ids = cur.map(function (m) { return m.q.id; }); closeSheet(); S.set.src = { t: 'ids', ids: ids, name: 'Search: ' + clip(q.trim(), 24) }; save(); stageId = null; hist = []; shownKey = ''; show('stage'); toast('Playing ' + ids.length + ' quotes'); };
+$('#srFav').onclick = function () { var ids = cur.map(function (m) { return m.q.id; }).filter(function (i) { return !byId(i).favorite; }); act(ids.length + ' added to favorites', function () { ids.forEach(function (i) { byId(i).favorite = true; }); touch(ids.length); }); draw(); };
+$('#srList').onclick = function () { srchAddSheet(cur.map(function (m) { return m.q.id; }), q); };
+if ($('#srMore')) $('#srMore').onclick = function () { lim += 40; var y = $('#sheet').scrollTop; draw(); $('#sheet').scrollTop = y; };
 $$('.srow', res).forEach(function (b) { b.onclick = function () { closeSheet(); quoteSheet(b.dataset.id); }; });
 }
 $('#srForm').onsubmit = function (e) { e.preventDefault(); draw(); try { inp.blur(); } catch (_) {} }; if (init) inp.value = init; draw(); try { inp.focus(); } catch (_) {}
@@ -1744,6 +1764,8 @@ f.onclick = function () { if (moved) { moved = false; return; } srchSheet(); };
 place();
 window.fabApply = function () { document.body.classList.toggle('fabOff', !!S.set.fabOff); var b = $('#fabTog'); if (b) b.textContent = S.set.fabOff ? 'Show' : 'Hide'; };
 window.fabApply();
+setTimeout(function () { if ((S.set.fabTip || 0) < 3 && !S.set.fab) { S.set.fabTip = (S.set.fabTip || 0) + 1; save(); var tp = $('#fabTip'); if (tp) { tp.hidden = false; setTimeout(function () { tp.hidden = true; }, 7000); } } }, 400);
+f.addEventListener('pointerdown', function () { var tp = $('#fabTip'); if (tp) tp.hidden = true; S.set.fabTip = 9; });
 })();
 $('#fabTog').onclick = function () { S.set.fabOff = !S.set.fabOff; save(); window.fabApply(); toast(S.set.fabOff ? 'Search button hidden. Search is in More.' : 'Search button shown'); };
 $('#fabReset').onclick = function () { delete S.set.fab; var f = $('#fab'); f.style.left = f.style.top = ''; f.style.right = ''; f.style.bottom = ''; save(); toast('Search button back in its place'); };
