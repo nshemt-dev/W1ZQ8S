@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Subtext Lite</title>
 <meta name="theme-color" content="#0b0f19">
 <meta name="description" content="Subtext Lite: your quotes on your phone, offline.">
@@ -151,6 +151,8 @@ body.disp #fab,body.sel #fab,body.nofab #fab,body.fabOff #fab{display:none}
 body.disp .fabtip,body.sel .fabtip,body.nofab .fabtip,body.fabOff .fabtip{display:none}
 .fab::after{content:'';position:absolute;right:-2px;top:-2px;width:14px;height:14px;border-radius:50%;background:var(--card);border:1px solid var(--acc)}
 button,.btn,.srow,.chip,.ic{touch-action:manipulation}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#szDn,#szUp{min-width:64px;min-height:48px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 </style>
 </head>
 <body>
@@ -224,7 +226,7 @@ button,.btn,.srow,.chip,.ic{touch-action:manipulation}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.17.0';
+var VERSION = '0.17.1';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -1706,8 +1708,8 @@ i++;
 if (p.auth.length) p.notes.push('author ' + p.auth.join(' ')); if (p.words.length) p.notes.push('about ' + p.words.join(' '));
 return p;
 }
-function srchRun(q) {
-var p = srchParse(q), out = []; if (!norm(q)) return out;
+function srchRun(q, pp) {
+var p = pp || srchParse(q), out = []; if (!norm(q)) return out;
 var any = p.words.length || p.auth.length || p.fav || p.tr || p.he || p.short || p.long; if (!any) return out;
 S.quotes.forEach(function (x) {
 var a = ' ' + norm(x.attribution), b = ' ' + srchHay(x), n = wordsOf(x.text), sc = 0, hit = 0, need = p.words.length;
@@ -1730,24 +1732,50 @@ $('#slNew').onclick = function () { var l = createList(clip(q.trim(), 24)); if (
 $$('[data-l]', sh).forEach(function (b) { b.onclick = function () { put(b.dataset.l); }; });
 });
 }
+var VOC = { n: -1, w: [], h: {} };
+function srchVocab() {
+if (VOC.n === S.quotes.length) return VOC; var h = {};
+S.quotes.forEach(function (x) { (norm(x.attribution + ' ' + (x.tags || []).join(' ') + ' ' + x.text)).split(' ').forEach(function (t) { if (t.length > 2) h[t] = (h[t] || 0) + 1; }); });
+VOC = { n: S.quotes.length, w: Object.keys(h), h: h }; return VOC;
+}
+function lev(a, b, max) {
+if (Math.abs(a.length - b.length) > max) return max + 1; var prev = [], cur, i, j;
+for (j = 0; j <= b.length; j++) prev[j] = j;
+for (i = 1; i <= a.length; i++) { cur = [i]; var lo = i; for (j = 1; j <= b.length; j++) { cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1)); if (cur[j] < lo) lo = cur[j]; } if (lo > max) return max + 1; prev = cur; }
+return prev[b.length];
+}
+function srchFix(t, v) {
+if (v.h[t] || t.length < 4) return t; var max = t.length <= 5 ? 1 : 2, best = t, bd = max + 1, bc = 0;
+v.w.forEach(function (w) { var d = lev(t, w, max); if (d < bd || (d === bd && v.h[w] > bc)) { bd = d; best = w; bc = v.h[w]; } });
+return bd <= max ? best : t;
+}
+function srchFuzzy(q) {
+var p = srchParse(q), v = srchVocab(), from = [], to = [];
+function fx(a) { return a.map(function (t) { var g = srchFix(t, v); if (g !== t) { from.push(t); to.push(g); } return g; }); }
+var p2 = { fav: p.fav, tr: p.tr, he: p.he, short: p.short, long: p.long, notes: p.notes, auth: fx(p.auth), words: fx(p.words) };
+if (!from.length) return null; var res = srchRun(q, p2); return res.length ? { res: res, from: from, to: to } : null;
+}
 function srchSheet(init) {
 sheet('<div id="srTop"><h3>Search</h3><form id="srForm" class="row" action="#"><input id="srQ" class="grow" type="search" enterkeyhint="search" dir="auto" placeholder="Ask in your own words" autocomplete="off"><button class="btn go" id="srGo" type="submit">Search</button></form></div><div id="srRes"></div>', function (sh) {
 var inp = $('#srQ'), res = $('#srRes'), cur = [], lim = 40, lastQ = '';
 function draw() {
-var q = inp.value; if (q !== lastQ) { lim = 40; lastQ = q; } cur = srchRun(q);
+var q = inp.value, fz = null; if (q !== lastQ) { lim = 40; lastQ = q; } cur = srchRun(q); if (!cur.length && norm(q)) { fz = srchFuzzy(q); if (fz) cur = fz.res; }
 if (!norm(q)) { res.innerHTML = '<p class="mut">Ask in your own words: "short quotes about courage", "by einstein", "my favorites in Hebrew". Searches text, author, topics, notes and translations of your ' + S.quotes.length + ' quotes, offline.</p>'; return; }
-var pr = srchParse(q), why = '<div class="mut" style="font-size:12px;margin-bottom:4px">Understood: ' + esc(pr.notes.join(' - ') || q) + (cur.length && !cur[0].full ? ' (closest matches)' : '') + '</div>';
+var pr = srchParse(q), why = '<div class="mut" style="font-size:12px;margin-bottom:4px">Understood: ' + esc(pr.notes.join(' - ') || q) + (cur.length && !cur[0].full ? ' (closest matches)' : '') + '</div>' + (fz ? '<div style="font-size:13px;margin-bottom:4px">No exact match for <b>' + esc(fz.from.join(', ')) + '</b>. Showing <b>' + esc(fz.to.join(', ')) + '</b>.</div>' : '');
 if (!cur.length) { res.innerHTML = '<p class="mut">Nothing found.</p>'; return; }
 var N = cur.length, shown = Math.min(lim, N);
 var h = why + '<div class="mut" style="margin:4px 0">' + N + (N === 1 ? ' quote' : ' quotes') + (N > shown ? ', showing ' + shown : '') + '</div><div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:6px"><button class="btn go" id="srPlay" type="button">Play these</button><button class="btn" id="srFav" type="button">Favorite all</button><button class="btn" id="srList" type="button">Add all to a list</button></div>';
 cur.slice(0, shown).forEach(function (m) { h += '<button class="srow" data-id="' + esc(m.q.id) + '"><span class="grow" dir="auto">' + esc(clip(m.q.text, 110)) + '<div class="mut">' + esc(m.q.attribution || '') + '</div></span></button>'; });
-if (N > shown) h += '<button class="btn" id="srMore" type="button" style="width:100%;margin-top:8px">Show ' + Math.min(40, N - shown) + ' more (' + (N - shown) + ' left)</button>';
-h += '<div class="mut" style="margin-top:8px;font-size:12px">Tap a quote for its menu: favorite, add to a list, notes, translate, edit, delete. The round arrow at the corner jumps back to the top.</div>';
+if (N > shown) h += '<div class="row" style="margin-top:8px;gap:6px"><button class="btn grow" id="srMore" type="button">Show ' + Math.min(40, N - shown) + ' more (' + (N - shown) + ' left)</button><button class="btn" id="srAll" type="button">Show all</button></div>';
+h += '<button class="btn" id="srTopBtn" type="button" style="width:100%;margin-top:8px">&#8593; Back to the top</button>';
+h += '<div class="mut" style="margin-top:8px;font-size:12px">Tap a quote for its menu: favorite, add to a list, notes, translate, edit, delete. The round arrow at the corner jumps back to the top. (Lite ' + VERSION + ')</div>';
 res.innerHTML = h;
 $('#srPlay').onclick = function () { var ids = cur.map(function (m) { return m.q.id; }); closeSheet(); S.set.src = { t: 'ids', ids: ids, name: 'Search: ' + clip(q.trim(), 24) }; save(); stageId = null; hist = []; shownKey = ''; show('stage'); toast('Playing ' + ids.length + ' quotes'); };
 $('#srFav').onclick = function () { var ids = cur.map(function (m) { return m.q.id; }).filter(function (i) { return !byId(i).favorite; }); act(ids.length + ' added to favorites', function () { ids.forEach(function (i) { byId(i).favorite = true; }); touch(ids.length); }); draw(); };
 $('#srList').onclick = function () { srchAddSheet(cur.map(function (m) { return m.q.id; }), q); };
 if ($('#srMore')) $('#srMore').onclick = function () { lim += 40; var y = $('#sheet').scrollTop; draw(); $('#sheet').scrollTop = y; };
+if ($('#srAll')) $('#srAll').onclick = function () { lim = N; var y = $('#sheet').scrollTop; draw(); $('#sheet').scrollTop = y; };
+$('#srTopBtn').onclick = function () { try { $('#sheet').scrollTo({ top: 0, behavior: 'smooth' }); } catch (_) { $('#sheet').scrollTop = 0; } };
 $$('.srow', res).forEach(function (b) { b.onclick = function () { closeSheet(); quoteSheet(b.dataset.id); }; });
 }
 $('#srForm').onsubmit = function (e) { e.preventDefault(); draw(); try { inp.blur(); } catch (_) {} }; if (init) inp.value = init; draw(); try { inp.focus(); } catch (_) {}
@@ -1779,6 +1807,7 @@ $('#szDn').onclick = function () { go(-1); }; $('#szUp').onclick = function () {
 });
 }
 $('#srcBtn').onclick = sizeSheet; $('#srcCap').onclick = srcSheet;
+document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
 function cleanQuote(x) {
 var q = {}; Object.keys(x).forEach(function (k) { if (k !== 'art' && k !== 'images') q[k] = x[k]; });
 q.text = String(x.text).trim(); q.attribution = String(x.attribution || x.author || 'Unknown').trim() || 'Unknown';
@@ -2023,7 +2052,7 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && do
 $('#pasteBtn').onclick = pasteSheet;
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) {}
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
-window.Lite = { srchRun: srchRun, srchParse: srchParse, srchSheet: srchSheet, fiList: fiList, fiSheet: fiSheet, MODES: MODES, modeList: modeList, moodScore: moodScore, moodPick: moodPick, timePick: timePick, surprisePick: surprisePick, startMode: startMode, setMark: setMark, moodSheet: moodSheet, markSheet: markSheet, moodsData: moodsData, mergeMoods: mergeMoods, moodsNew: moodsNew, seenBump: seenBump, notesOf: notesOf, addNote: addNote, editNote: editNote, delNote: delNote, noteTotal: noteTotal, mergeNotes: mergeNotes, notesNew: notesNew, thisDay: thisDay, orphanNotes: orphanNotes, notesSheet: notesSheet, allNotesSheet: allNotesSheet, daySheet: daySheet, related: related, relatedSheet: relatedSheet, quoteSheet: quoteSheet, importFiles: importFiles, pkOpen: pkOpen, pkChosen: pkChosen, SEL: SEL, selToggleMode: selToggleMode, selTap: selTap, selList: selList, selAddTo: selAddTo, selFav: selFav, libNewList: libNewList, scInfo: scInfo, scTo: scTo, scRefresh: scRefresh, wordsOf: wordsOf, inLen: inLen, lenText: lenText, libLenSheet: libLenSheet, playLenSheet: playLenSheet, playLen: playLen, SYD: SYD, driveSync: driveSync, driveCheck: driveCheck, renderGoogle: renderGoogle, SYNC: SYNC, syncPreview: syncPreview, syncOpenText: syncOpenText, syBundle: syBundle, syncSaveFile: syncSaveFile, trSave: trSave, trTarget: trTarget, trTo: trTo, trRemove: trRemove, trIdx: trIdx, trSheet: trSheet, findDupGroups: findDupGroups, dupJob: dupJob, dupMerge: dupMerge, dupSheet: dupSheet, DS: DS, shOpts: shOpts, pictureSheet: pictureSheet, SHAPES: SHAPES, resetLook: resetLook, bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, makeImage: makeImage, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
+window.Lite = { srchRun: srchRun, srchParse: srchParse, srchFuzzy: srchFuzzy, srchSheet: srchSheet, fiList: fiList, fiSheet: fiSheet, MODES: MODES, modeList: modeList, moodScore: moodScore, moodPick: moodPick, timePick: timePick, surprisePick: surprisePick, startMode: startMode, setMark: setMark, moodSheet: moodSheet, markSheet: markSheet, moodsData: moodsData, mergeMoods: mergeMoods, moodsNew: moodsNew, seenBump: seenBump, notesOf: notesOf, addNote: addNote, editNote: editNote, delNote: delNote, noteTotal: noteTotal, mergeNotes: mergeNotes, notesNew: notesNew, thisDay: thisDay, orphanNotes: orphanNotes, notesSheet: notesSheet, allNotesSheet: allNotesSheet, daySheet: daySheet, related: related, relatedSheet: relatedSheet, quoteSheet: quoteSheet, importFiles: importFiles, pkOpen: pkOpen, pkChosen: pkChosen, SEL: SEL, selToggleMode: selToggleMode, selTap: selTap, selList: selList, selAddTo: selAddTo, selFav: selFav, libNewList: libNewList, scInfo: scInfo, scTo: scTo, scRefresh: scRefresh, wordsOf: wordsOf, inLen: inLen, lenText: lenText, libLenSheet: libLenSheet, playLenSheet: playLenSheet, playLen: playLen, SYD: SYD, driveSync: driveSync, driveCheck: driveCheck, renderGoogle: renderGoogle, SYNC: SYNC, syncPreview: syncPreview, syncOpenText: syncOpenText, syBundle: syBundle, syncSaveFile: syncSaveFile, trSave: trSave, trTarget: trTarget, trTo: trTo, trRemove: trRemove, trIdx: trIdx, trSheet: trSheet, findDupGroups: findDupGroups, dupJob: dupJob, dupMerge: dupMerge, dupSheet: dupSheet, DS: DS, shOpts: shOpts, pictureSheet: pictureSheet, SHAPES: SHAPES, resetLook: resetLook, bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, makeImage: makeImage, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
 })();
 </script>
 </body>
