@@ -140,6 +140,10 @@ button.code{background:none;font:inherit;font-size:11px;font-weight:700;cursor:p
 #srcBtn.aa{font-weight:700;min-width:40px}
 body.disp #srcCap{display:none}
 #srQ{width:100%;margin-bottom:8px}
+.fab{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));width:52px;height:52px;border-radius:50%;background:var(--acc);color:var(--bg);border:0;box-shadow:0 3px 12px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:15}
+.fab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+body.disp #fab,body.sel #fab,body.nofab #fab{display:none}
+#srcCap{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -149,7 +153,7 @@ body.disp #srcCap{display:none}
     <div id="tbar"><i></i></div>
     <div class="top" style="padding-left:0;padding-right:0"><span class="dot"></span><h1>Subtext Lite</h1></div>
     <div id="banner"></div>
-    <div class="row src" id="srcRow"><button id="srcBtn" class="btn sm aa" type="button" aria-label="What plays on the Stage" title="What plays">Aa</button><button id="setBtn" class="btn sm" type="button" aria-label="Auto-play and look settings" data-ic="sliders"></button><button id="dispBtn" class="btn sm" type="button" aria-label="Display mode, hide the controls" data-ic="eye"></button><button id="srchBtn" class="btn sm" type="button" aria-label="Search quotes" data-ic="search"></button></div><div id="srcCap" class="mut" style="text-align:center;font-size:12px;margin-top:4px" hidden></div>
+    <div class="row src" id="srcRow"><button id="srcBtn" class="btn sm aa" type="button" aria-label="Text size" title="Text size">Aa</button><button id="setBtn" class="btn sm" type="button" aria-label="Auto-play and look settings" data-ic="sliders"></button><button id="dispBtn" class="btn sm" type="button" aria-label="Display mode, hide the controls" data-ic="eye"></button></div><div style="text-align:center"><button id="srcCap" class="btn sm" type="button" aria-label="What plays on the Stage" style="margin-top:6px;font-size:12px"></button></div>
     <div class="stageBody" id="stageBody"><p id="sq" dir="auto"></p><div id="sa" dir="auto"></div><div id="sx"></div><div id="sm" class="row" style="justify-content:center;flex-wrap:wrap;gap:6px;margin-top:8px"></div></div>
     <div class="actions" id="stageActions"></div>
     <div class="mut hint" style="text-align:center">Swipe left for the next quote, right to go back</div>
@@ -196,6 +200,7 @@ body.disp #srcCap{display:none}
     <div class="mrow" style="border:0"><b>About</b><div class="mut" id="aboutTxt"></div></div>
   </section>
 
+  <button id="fab" class="fab" type="button" aria-label="Search quotes" data-ic="search"></button>
   <nav id="tabs" aria-label="Main">
     <button type="button" data-v="stage" aria-current="true"><span data-ic="play"></span>Stage</button>
     <button type="button" data-v="lib"><span data-ic="book"></span>Library</button>
@@ -210,7 +215,7 @@ body.disp #srcCap{display:none}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.15.0';
+var VERSION = '0.15.1';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -318,7 +323,7 @@ $$('#tabs button').forEach(function (b) { b.setAttribute('aria-current', b.datas
 if (v !== 'lib') { if (SEL.on) selOff(); scHide(); topRefresh(); }
 if (v === 'lib') renderLib(); if (v === 'more') renderMore(); if (v === 'stage') renderStage();
 if (v === 'add') renderAdd();
-timerSync();
+document.body.classList.toggle('nofab', v !== 'stage' && v !== 'lib'); timerSync();
 }
 var stageId = null, hist = [], shownKey = '', animT = [], tm = { left: 0, paused: false, iv: 0 }, wl = null, wlBusy = false;
 var SIZES = [0.85, 1, 1.2, 1.45], ANIMS = ['none', 'fade', 'words', 'type', 'spot', 'wave'], TIMERS = [0, 5, 10, 20, 60];
@@ -449,7 +454,7 @@ layer.style.backgroundImage = img.length ? img.join(',') : 'none'; layer.style.b
 function renderStage() {
 var q = stageId ? byId(stageId) : null;
 if (!q || (pool().indexOf(q) < 0)) { q = pick(null); stageId = q ? q.id : null; }
-var pln = playLen(); var cap = $('#srcCap'), nl = pln.min || pln.max, nf = srcName() !== 'All quotes'; cap.hidden = !(nl || nf); cap.textContent = 'Playing: ' + srcName() + ' (' + pool().length + ')' + (nl ? ' - ' + lenText(pln.min, pln.max).toLowerCase() : ''); $('#srcBtn').classList.toggle('on', nl || nf);
+var pln = playLen(); $('#srcCap').textContent = 'Playing: ' + srcName() + ' (' + pool().length + ')' + (pln.min || pln.max ? ' - ' + lenText(pln.min, pln.max).toLowerCase() : '');
 var sq = $('#sq'), sa = $('#sa'), sx = $('#sx'), acts = $('#stageActions');
 if (!q) {
 shownKey = ''; setQuoteText(sq, 'No quotes here yet.', 'none'); sq.className = 's3'; sa.textContent = (pln.min || pln.max) ? 'No quotes of this length. Change what plays.' : 'Add a quote, import a file, or change what is playing.'; sx.textContent = ''; acts.innerHTML = ''; moodBar(null); renderBanner(); updateBar(); return;
@@ -1696,7 +1701,16 @@ $$('.srow', res).forEach(function (b) { b.onclick = function () { closeSheet(); 
 inp.oninput = draw; if (init) inp.value = init; draw(); try { inp.focus(); } catch (_) {}
 });
 }
-$('#srchBtn').onclick = function () { srchSheet(); };
+$('#fab').onclick = function () { srchSheet(); };
+function sizeSheet() {
+var n = SIZES.length;
+sheet('<h3>Text size</h3><div class="row" style="justify-content:center;gap:14px;align-items:center"><button class="btn" id="szDn" type="button" aria-label="Smaller" style="font-size:14px">A-</button><span class="mut" id="szSt"></span><button class="btn" id="szUp" type="button" aria-label="Bigger" style="font-size:22px">A+</button></div>', function () {
+function draw() { var i = Math.min(Math.max(+S.set.size || 0, 0), n - 1); $('#szSt').textContent = (i + 1) + ' of ' + n; $('#szDn').disabled = i === 0; $('#szUp').disabled = i === n - 1; }
+function go(d) { S.set.size = Math.min(Math.max((+S.set.size || 0) + d, 0), n - 1); save(); applyLook(); draw(); }
+$('#szDn').onclick = function () { go(-1); }; $('#szUp').onclick = function () { go(1); }; draw();
+});
+}
+$('#srcBtn').onclick = sizeSheet; $('#srcCap').onclick = srcSheet;
 function cleanQuote(x) {
 var q = {}; Object.keys(x).forEach(function (k) { if (k !== 'art' && k !== 'images') q[k] = x[k]; });
 q.text = String(x.text).trim(); q.attribution = String(x.attribution || x.author || 'Unknown').trim() || 'Unknown';
@@ -1934,7 +1948,6 @@ $('#clrNo').onclick = closeSheet; $('#clrYes').onclick = function () { closeShee
 function renderAll() { renderBanner(); if (cur === 'stage') renderStage(); else if (cur === 'lib') renderLib(); else if (cur === 'more') renderMore(); else if (cur === 'add') renderAdd(); }
 $$('[data-ic]').forEach(function (e) { e.innerHTML = ic(e.dataset.ic); });
 $$('#tabs button').forEach(function (b) { b.onclick = function () { if (b.dataset.v !== 'add' && E.id) clearForm(); show(b.dataset.v); }; });
-$('#srcBtn').onclick = srcSheet;
 $('#sheetBg').addEventListener('click', function (e) { if (e.target.id === 'sheetBg') closeSheet(); });
 load(); SYNC.prime(); try { driveBoot(); } catch (_) {} tm.left = (S.set.timer || 0) * 1000; applyTheme(); applyLook(); show('stage');
 document.addEventListener('visibilitychange', timerSync);
