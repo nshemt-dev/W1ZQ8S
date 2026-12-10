@@ -233,7 +233,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.24.0';
+var VERSION = '0.25.0';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -1876,6 +1876,14 @@ var ONS = { wq: 'Wikiquote', he: 'Wikiquote HE', dj: 'DummyJSON', qs: 'QuoteSlat
 var ONH = { wq: 'https://en.wikiquote.org', he: 'https://he.wikiquote.org', dj: 'https://dummyjson.com/quotes?limit=0', tf: 'https://type.fit/api/quotes', qs: 'https://quoteslate.vercel.app/api/quotes/random' };
 var ONC = {}, WQSKIP = /about|external|see also|references|bibliography|further reading|filmography|discography|notes|citations|links|^על\b|אודות|קישורים|ראו גם|הערות|מקורות/i;
 function onDash(s) { return String(s || '').replace(/[\u2014\u2013]/g, '-'); }
+var DUPC = {}, ONHID = 0;
+function wset(t) { var o = { n: 0 }; norm(t).split(' ').forEach(function (w) { if (w && !o['_' + w]) { o['_' + w] = 1; o.n++; } }); return o; }
+function dupOf(t) {
+var a = wset(t), best = null, bs = 0; if (!a.n) return null;
+S.quotes.forEach(function (q) { var c = DUPC[q.id]; if (!c || c.t !== q.text) c = DUPC[q.id] = { t: q.text, s: wset(q.text) }; var m = 0, w; for (w in a) if (w.charAt(0) === '_' && c.s[w]) m++; var sc = 2 * m / (a.n + c.s.n || 1); if (sc > bs) { bs = sc; best = q; } });
+return best && bs >= 0.6 ? { q: best, sc: bs } : null;
+}
+function isDup(t) { var d = dupOf(t); return !!d && d.sc >= 0.85; }
 function onJson(url, ms) { return tFetch(url, {}, ms || 8000).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); }
 function onReal(t) {
 if (!t) return false; var w = t.split(/\s+/).filter(Boolean).length; if (t.length < 25 || t.length > 300 || w < 5) return false;
@@ -1930,7 +1938,7 @@ function wasSeen(t) { return seenLoad().indexOf(hsh(t)) >= 0; }
 function markSeen(t) { var a = seenLoad(), h = hsh(t); if (a.indexOf(h) < 0) { a.push(h); if (a.length > 1500) a.shift(); try { localStorage.setItem(SEENK, JSON.stringify(a)); } catch (_) {} } }
 function pickNew(arr, any) {
 for (var pass = 0; pass < 2; pass++) {
-for (var i = 0; i < arr.length; i++) { var x = arr[i]; if (findText(x.text)) { arr.splice(i--, 1); continue; } if (pass === 0 && wasSeen(x.text)) continue; arr.splice(i, 1); markSeen(x.text); return x; }
+for (var i = 0; i < arr.length; i++) { var x = arr[i]; if (isDup(x.text)) { ONHID++; arr.splice(i--, 1); continue; } if (pass === 0 && wasSeen(x.text)) continue; arr.splice(i, 1); markSeen(x.text); return x; }
 if (!any) break;
 }
 return null;
@@ -1943,7 +1951,7 @@ var x = take(); if (x) return Promise.resolve([x]);
 var pick = ONA.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 3);
 return Promise.all(pick.map(function (n) { return onSearchWq('wq', n, norm(n).split(' ')).then(function (a) { return a.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 8); }, function () { return []; }); })).then(function (rs) {
 var seen = {}; ONSEEN.forEach(function (z) { seen[norm(z.text)] = 1; });
-ONQ = [].concat.apply([], rs).filter(function (q) { return !seen[norm(q.text)] && !findText(q.text); }).sort(function () { return Math.random() - 0.5; });
+ONHID = 0; ONQ = [].concat.apply([], rs).filter(function (q) { return !seen[norm(q.text)]; }).sort(function () { return Math.random() - 0.5; });
 var y = take() || again() || take(true); if (!y) throw new Error('blocked or offline'); return [y];
 });
 }
@@ -1951,7 +1959,7 @@ ONS.ai = 'Gemini AI';
 function onRun(q, prog) {
 var items = [], seen = {}, status = [], jobs = (q === null ? [['wq', onSurprise()]] : onSources(q));
 return Promise.all(jobs.map(function (j) {
-return j[1].then(function (a) { var n = 0; a.forEach(function (x) { var k = norm(x.text); if (!seen[k]) { seen[k] = 1; items.push(x); n++; } }); status.push({ k: j[0], n: n }); }, function (e) { status.push({ k: j[0], err: (e && e.message) || 'error' }); }).then(function () { if (prog) prog(items, status, jobs.length); });
+return j[1].then(function (a) { var n = 0, hid = 0; a.forEach(function (x) { var k = norm(x.text); if (!seen[k]) { seen[k] = 1; if (q !== null && isDup(x.text)) hid++; else { items.push(x); n++; } } }); status.push({ k: j[0], n: n, hid: q === null ? ONHID : hid }); }, function (e) { status.push({ k: j[0], err: (e && e.message) || 'error' }); }).then(function () { if (prog) prog(items, status, jobs.length); });
 })).then(function () { return { items: items, status: status }; });
 }
 function onAdd(x) {
@@ -1961,10 +1969,11 @@ return true;
 }
 function onDraw(res, q, st, items, left, surprise) {
 var h = '<div class="mut" style="font-size:12px;margin:2px 0 6px">' + (left ? 'Searching... ' : '') + st.map(function (s) { return esc(ONS[s.k]) + ': ' + (s.err ? 'failed (' + esc(s.err) + ')' : (s.txt || s.n)); }).join(' &middot; ') + '</div>';
-var fresh = items.filter(function (x) { return !findText(x.text); });
+var hid = st.reduce(function (a, s) { return a + (s.hid || 0); }, 0); if (hid) h += '<div class="mut" style="font-size:12px;margin:0 0 6px">' + hid + ' already in your library (hidden)</div>';
+var fresh = items.filter(function (x) { return !findText(x.text) && !dupOf(x.text); });
 if (!items.length) h += left ? '' : '<p class="mut">Nothing found online' + (st.length && st.every(function (s) { return s.err; }) ? '. Every source failed: check the internet or try another network.' : '.') + '</p>';
 else if (items.length > 1) h += '<div class="row tbr"><button class="tb go" id="onAll" type="button"' + (fresh.length ? '' : ' disabled') + '><i>&#65291;</i>Add all new (' + fresh.length + ')</button></div>';
-items.slice(0, 120).forEach(function (x, i) { var has = !!findText(x.text); h += '<div class="srow on" data-i="' + i + '"><span class="grow" dir="auto">' + esc(x.text) + '<div class="mut">' + esc(x.attribution) + ' &middot; ' + esc(ONS[x.src] || '') + ' <span class="tag">unverified</span></div></span><button class="btn' + (has ? '' : ' go') + '" type="button" data-a="' + i + '"' + (has ? ' disabled' : '') + '>' + (has ? 'In library' : 'Add') + '</button></div>'; });
+items.slice(0, 120).forEach(function (x, i) { var has = !!findText(x.text), dd = has ? null : dupOf(x.text), mb = dd && dd.sc < 0.85; h += '<div class="srow on" data-i="' + i + '"><span class="grow" dir="auto">' + esc(x.text) + '<div class="mut">' + esc(x.attribution) + ' &middot; ' + esc(ONS[x.src] || '') + ' <span class="tag">unverified</span></div>' + (mb ? '<div class="mut" style="color:#e8cf8a">Looks similar to a quote you have: "' + esc(dd.q.text.slice(0, 90)) + '"</div>' : '') + '</span><button class="btn' + (has ? '' : ' go') + '" type="button" data-a="' + i + '"' + (has ? ' disabled' : '') + '>' + (has ? 'In library' : mb ? 'Add anyway' : 'Add') + '</button></div>'; });
 if (items.length > 120) h += '<div class="mut" style="margin-top:6px">Showing the first 120 of ' + items.length + '. Search for a more exact name to narrow it down.</div>';
 h += '<div class="mut" style="margin-top:8px;font-size:12px">' + (items[0] && items[0].src === 'ai' ? 'AI quotes can be wrong or misattributed: check them before you trust them. Your request is sent to Google (Gemini).' : 'Online quotes are not checked. Add only what you trust. Your search words are sent to these sites.') + ' (Lite ' + VERSION + ')</div>';
 res.innerHTML = h;
@@ -1995,7 +2004,7 @@ if (!items.length) throw new Error('no quotes in the answer'); return items;
 });
 }
 var AIQ = { k: '', list: [], i: -1 };
-function aiAddAll(items) { var have = {}, n = 0; AIQ.list.forEach(function (x) { have[norm(x.text)] = 1; }); items.forEach(function (x) { if (!have[norm(x.text)] && !findText(x.text)) { have[norm(x.text)] = 1; AIQ.list.push(x); n++; } }); return n; }
+function aiAddAll(items) { var have = {}, n = 0; AIQ.list.forEach(function (x) { have[norm(x.text)] = 1; }); items.forEach(function (x) { if (!have[norm(x.text)]) { if (isDup(x.text)) { AIQ.hid = (AIQ.hid || 0) + 1; return; } have[norm(x.text)] = 1; AIQ.list.push(x); n++; } }); return n; }
 function aiMove(dir) {
 var n = AIQ.list.length, i = AIQ.i;
 for (var c = 0; c < n; c++) { i += dir; if (i >= n || i < 0) return -1; if (!findText(AIQ.list[i].text)) return i; }
@@ -2012,7 +2021,7 @@ if ($('#aiKey')) $('#aiKey').onclick = function () { closeSheet(); show('more');
 }
 function aiView(res, q) {
 var x = AIQ.list[AIQ.i], n = AIQ.list.length;
-onDraw(res, q, [{ k: 'ai', txt: 'quote ' + (AIQ.i + 1) + ' of ' + n }], [x], false);
+onDraw(res, q, [{ k: 'ai', txt: 'quote ' + (AIQ.i + 1) + ' of ' + n + (AIQ.hid ? ' &middot; ' + AIQ.hid + ' already in your library (hidden)' : '') }], [x], false);
 var bar = document.createElement('div'); bar.className = 'row tbr'; bar.style.marginTop = '8px';
 bar.innerHTML = '<button class="tb" id="aiPrev" type="button"><i>&#9664;</i>Previous</button><button class="tb go" id="aiNext" type="button"><i>&#9654;</i>Next</button><button class="tb" id="aiAll" type="button"><i>&#9776;</i>All ' + n + '</button>';
 res.insertBefore(bar, res.lastChild);
@@ -2290,7 +2299,7 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && do
 $('#pasteBtn').onclick = pasteSheet;
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) {}
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
-window.Lite = { goBack: goBack, backPress: backPress, srchRun: srchRun, srchParse: srchParse, srchOnline: srchOnline, onQueue: function () { return ONQ.length; }, onSeen: function () { return ONSEEN.length; }, onReset: function () { ONQ = []; ONSEEN = []; }, aiAsk: aiAsk, aiParse: aiParse, gPick: gPick, gSetModel: gSetModel, trCall: function (k) { return trGemini('x', 'he', k); }, gModels: gModels, wasSeen: wasSeen, seenReset: function () { SEENC = []; try { localStorage.removeItem(SEENK); } catch (_) {} }, aiState: function () { return { i: AIQ.i, n: AIQ.list.length }; }, onRun: onRun, onAdd: onAdd, wqLines: wqLines, srchFuzzy: srchFuzzy, srchSheet: srchSheet, fiList: fiList, fiSheet: fiSheet, MODES: MODES, modeList: modeList, moodScore: moodScore, moodPick: moodPick, timePick: timePick, surprisePick: surprisePick, startMode: startMode, setMark: setMark, moodSheet: moodSheet, markSheet: markSheet, moodsData: moodsData, mergeMoods: mergeMoods, moodsNew: moodsNew, seenBump: seenBump, notesOf: notesOf, addNote: addNote, editNote: editNote, delNote: delNote, noteTotal: noteTotal, mergeNotes: mergeNotes, notesNew: notesNew, thisDay: thisDay, orphanNotes: orphanNotes, notesSheet: notesSheet, allNotesSheet: allNotesSheet, daySheet: daySheet, related: related, relatedSheet: relatedSheet, quoteSheet: quoteSheet, importFiles: importFiles, pkOpen: pkOpen, pkChosen: pkChosen, SEL: SEL, selToggleMode: selToggleMode, selTap: selTap, selList: selList, selAddTo: selAddTo, selFav: selFav, libNewList: libNewList, scInfo: scInfo, scTo: scTo, scRefresh: scRefresh, wordsOf: wordsOf, inLen: inLen, lenText: lenText, libLenSheet: libLenSheet, playLenSheet: playLenSheet, playLen: playLen, SYD: SYD, driveSync: driveSync, driveCheck: driveCheck, renderGoogle: renderGoogle, SYNC: SYNC, syncPreview: syncPreview, syncOpenText: syncOpenText, syBundle: syBundle, syncSaveFile: syncSaveFile, trSave: trSave, trTarget: trTarget, trTo: trTo, trRemove: trRemove, trIdx: trIdx, trSheet: trSheet, findDupGroups: findDupGroups, dupJob: dupJob, dupMerge: dupMerge, dupSheet: dupSheet, DS: DS, shOpts: shOpts, pictureSheet: pictureSheet, SHAPES: SHAPES, resetLook: resetLook, bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, makeImage: makeImage, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
+window.Lite = { goBack: goBack, backPress: backPress, srchRun: srchRun, srchParse: srchParse, srchOnline: srchOnline, onQueue: function () { return ONQ.length; }, onSeen: function () { return ONSEEN.length; }, onReset: function () { ONQ = []; ONSEEN = []; }, aiAsk: aiAsk, aiParse: aiParse, gPick: gPick, gSetModel: gSetModel, trCall: function (k) { return trGemini('x', 'he', k); }, gModels: gModels, wasSeen: wasSeen, seenReset: function () { SEENC = []; try { localStorage.removeItem(SEENK); } catch (_) {} }, dupOf: function (t) { return dupOf(t); }, aiState: function () { return { i: AIQ.i, n: AIQ.list.length }; }, onRun: onRun, onAdd: onAdd, wqLines: wqLines, srchFuzzy: srchFuzzy, srchSheet: srchSheet, fiList: fiList, fiSheet: fiSheet, MODES: MODES, modeList: modeList, moodScore: moodScore, moodPick: moodPick, timePick: timePick, surprisePick: surprisePick, startMode: startMode, setMark: setMark, moodSheet: moodSheet, markSheet: markSheet, moodsData: moodsData, mergeMoods: mergeMoods, moodsNew: moodsNew, seenBump: seenBump, notesOf: notesOf, addNote: addNote, editNote: editNote, delNote: delNote, noteTotal: noteTotal, mergeNotes: mergeNotes, notesNew: notesNew, thisDay: thisDay, orphanNotes: orphanNotes, notesSheet: notesSheet, allNotesSheet: allNotesSheet, daySheet: daySheet, related: related, relatedSheet: relatedSheet, quoteSheet: quoteSheet, importFiles: importFiles, pkOpen: pkOpen, pkChosen: pkChosen, SEL: SEL, selToggleMode: selToggleMode, selTap: selTap, selList: selList, selAddTo: selAddTo, selFav: selFav, libNewList: libNewList, scInfo: scInfo, scTo: scTo, scRefresh: scRefresh, wordsOf: wordsOf, inLen: inLen, lenText: lenText, libLenSheet: libLenSheet, playLenSheet: playLenSheet, playLen: playLen, SYD: SYD, driveSync: driveSync, driveCheck: driveCheck, renderGoogle: renderGoogle, SYNC: SYNC, syncPreview: syncPreview, syncOpenText: syncOpenText, syBundle: syBundle, syncSaveFile: syncSaveFile, trSave: trSave, trTarget: trTarget, trTo: trTo, trRemove: trRemove, trIdx: trIdx, trSheet: trSheet, findDupGroups: findDupGroups, dupJob: dupJob, dupMerge: dupMerge, dupSheet: dupSheet, DS: DS, shOpts: shOpts, pictureSheet: pictureSheet, SHAPES: SHAPES, resetLook: resetLook, bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, makeImage: makeImage, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
 })();
 </script>
 </body>
