@@ -233,7 +233,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.23.0';
+var VERSION = '0.23.1';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -1949,8 +1949,9 @@ var y = take() || again() || take(true); if (!y) throw new Error('blocked or off
 }
 ONS.ai = 'Gemini AI';
 function aiPrompt(q, n) { return 'Suggest ' + (n || 8) + ' real, well known quotes that fit this request: "' + q.replace(/"/g, "'") + '". Use only quotes you are confident a real person said, with the real author. Reply with a JSON array only: [{"text":"...","author":"..."}]. No notes.'; }
+function aiClean(t) { var d = document.createElement('textarea'); d.innerHTML = String(t || ''); return d.value.replace(/\u00a0/g, ' ').replace(/```[a-z]*\n?/gi, '').replace(/\\[ \t]*$/gm, '').replace(/\\([_*\[\]()#>~`-])/g, '$1'); }
 function aiParse(t) {
-var a; try { a = JSON.parse(t); } catch (_) { var m = String(t).match(/\[[\s\S]*\]/); try { a = m && JSON.parse(m[0]); } catch (e2) { a = null; } }
+t = aiClean(t); var a; try { a = JSON.parse(t); } catch (_) { var m = String(t).match(/\[[\s\S]*\]/); try { a = m && JSON.parse(m[0].replace(/[\u201c\u201d]/g, '"')); } catch (e2) { a = null; } }
 if (!Array.isArray(a)) a = parseMany(t).filter(function (x) { return x.attribution !== 'Unknown' && x.text.split(/\s+/).length >= 5; }).map(function (x) { return { text: x.text, author: x.attribution }; });
 return a.filter(function (x) { return x && x.text && String(x.text).length > 10; }).map(function (x) { return { text: onDash(String(x.text).trim()), attribution: String(x.author || 'Unknown').trim(), tags: ['ai'], src: 'ai', url: '' }; });
 }
