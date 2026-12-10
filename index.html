@@ -233,7 +233,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.23.1';
+var VERSION = '0.24.0';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -1948,50 +1948,6 @@ var y = take() || again() || take(true); if (!y) throw new Error('blocked or off
 });
 }
 ONS.ai = 'Gemini AI';
-function aiPrompt(q, n) { return 'Suggest ' + (n || 8) + ' real, well known quotes that fit this request: "' + q.replace(/"/g, "'") + '". Use only quotes you are confident a real person said, with the real author. Reply with a JSON array only: [{"text":"...","author":"..."}]. No notes.'; }
-function aiClean(t) { var d = document.createElement('textarea'); d.innerHTML = String(t || ''); return d.value.replace(/\u00a0/g, ' ').replace(/```[a-z]*\n?/gi, '').replace(/\\[ \t]*$/gm, '').replace(/\\([_*\[\]()#>~`-])/g, '$1'); }
-function aiParse(t) {
-t = aiClean(t); var a; try { a = JSON.parse(t); } catch (_) { var m = String(t).match(/\[[\s\S]*\]/); try { a = m && JSON.parse(m[0].replace(/[\u201c\u201d]/g, '"')); } catch (e2) { a = null; } }
-if (!Array.isArray(a)) a = parseMany(t).filter(function (x) { return x.attribution !== 'Unknown' && x.text.split(/\s+/).length >= 5; }).map(function (x) { return { text: x.text, author: x.attribution }; });
-return a.filter(function (x) { return x && x.text && String(x.text).length > 10; }).map(function (x) { return { text: onDash(String(x.text).trim()), attribution: String(x.author || 'Unknown').trim(), tags: ['ai'], src: 'ai', url: '' }; });
-}
-function aiAsk(q, n) {
-var k = gKey(), prompt = aiPrompt(q, n);
-var go = function () { return gCall(k, { contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json' } }, 25000); };
-return go().then(function (j) {
-var c = j && j.candidates && j.candidates[0], p = c && c.content && c.content.parts && c.content.parts[0], t = p && p.text; if (!t) throw new Error('empty answer');
-var a; try { a = JSON.parse(t); } catch (_) { var m = t.match(/\[[\s\S]*\]/); try { a = m && JSON.parse(m[0]); } catch (e2) { a = null; } }
-if (!Array.isArray(a)) throw new Error('could not read the answer');
-var items = a.filter(function (x) { return x && x.text && String(x.text).length > 10; }).map(function (x) { return { text: onDash(String(x.text).trim()), attribution: String(x.author || 'Unknown').trim(), tags: ['ai'], src: 'ai', url: '' }; });
-if (!items.length) throw new Error('no quotes in the answer'); return items;
-});
-}
-var AIQ = { k: '', q: [], seen: [] };
-function aiNext(q) {
-var k = norm(q); if (AIQ.k !== k) AIQ = { k: k, q: [], seen: [] };
-function take(any) { var x = pickNew(AIQ.q, any); if (x) AIQ.seen.push(x); return x; }
-function again() { while (AIQ.seen.length) { var z = AIQ.seen.shift(); if (!findText(z.text)) { AIQ.seen.push(z); return z; } } return null; }
-var x = take(); if (x) return Promise.resolve(x);
-return aiAsk(q, 10).then(function (items) {
-var sk = {}; AIQ.seen.forEach(function (z) { sk[norm(z.text)] = 1; }); AIQ.q = items.filter(function (i) { return !sk[norm(i.text)] && !findText(i.text); });
-var y = take() || again() || take(true); if (!y) throw new Error('only quotes you already have'); return y;
-}, function (e) { var y = again(); if (y) return y; throw e; });
-}
-function aiWeb(res, q, why) {
-res.innerHTML = (why ? '<p class="mut">' + esc(why) + '</p>' : '') + '<div style="font-size:13px;margin:6px 0">Ask in a web chat, then paste the answer here:</div><div class="row tbr"><button class="tb" data-w="https://gemini.google.com/app" type="button">Gemini</button><button class="tb" data-w="https://copilot.microsoft.com/" type="button">Copilot</button><button class="tb" data-w="https://chatgpt.com/" type="button">ChatGPT</button></div><button class="btn go" id="aiPaste" type="button" style="width:100%;margin-top:6px">Paste the answer</button><textarea id="aiBox" dir="auto" hidden placeholder="Paste the answer here" style="margin-top:6px"></textarea><button class="btn" id="aiUse" type="button" hidden style="width:100%;margin-top:6px">Use this text</button><div class="mut" style="font-size:12px;margin-top:6px">1. Tap a chat: your question is copied and the chat opens. 2. Paste it there and copy the answer. 3. Come back and press Paste the answer. ' + (gKey() ? '' : 'With a Gemini key in More it asks Gemini directly. ') + '</div>' + (gKey() ? '' : '<button class="btn" id="aiKey" type="button" style="margin-top:6px">Add a Gemini key in More</button>');
-var box = $('#aiBox'), use = $('#aiUse');
-function take(t) { var it = aiParse(t || ''); if (!it.length) { toast('No quotes found in that text'); return; } AIQ = { k: norm(q), q: it.filter(function (x) { return !findText(x.text); }), seen: [] }; srchAI(res, q); }
-$$('[data-w]', res).forEach(function (b) { b.onclick = function () { var p = aiPrompt(q, 10); try { navigator.clipboard.writeText(p).then(function () { toast('Question copied. Paste it in the chat.'); }, function () { box.hidden = false; box.value = p; toast('Copy the question from the box'); }); } catch (_) { box.hidden = false; box.value = p; } try { window.open(b.dataset.w, '_blank', 'noopener'); } catch (_) {} }; });
-$('#aiPaste').onclick = function () { if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(take, function () { box.hidden = false; use.hidden = false; box.value = ''; toast('Paste into the box, then Use this text'); }); else { box.hidden = false; use.hidden = false; } };
-use.onclick = function () { take(box.value); };
-if ($('#aiKey')) $('#aiKey').onclick = function () { closeSheet(); show('more'); };
-}
-function srchAI(res, q) {
-if (!gKey() && !(AIQ.k === norm(q) && AIQ.q.length)) { aiWeb(res, q, ''); return; }
-if (navigator.onLine === false) { res.innerHTML = '<p class="mut">You are offline. Ask AI needs the internet.</p>'; return; }
-var my = srchOnline.run = (srchOnline.run || 0) + 1; res.innerHTML = '<p class="mut">Asking Gemini...</p>';
-aiNext(q).then(function (x) { if (my === srchOnline.run && $('#srRes') === res) { onDraw(res, q, [{ k: 'ai', txt: AIQ.q.length + ' more ready' }], [x], false); var b = document.createElement('button'); b.className = 'btn go'; b.id = 'aiNext'; b.type = 'button'; b.style.cssText = 'width:100%;margin-top:8px'; b.textContent = 'Another quote'; res.insertBefore(b, res.lastChild); b.onclick = function () { srchAI(res, q); }; } }, function (e) { if (my === srchOnline.run && $('#srRes') === res) aiWeb(res, q, 'Gemini did not answer (' + ((e && e.message) || 'error') + '). Press Search to try again, or use a web chat:'); });
-}
 function onRun(q, prog) {
 var items = [], seen = {}, status = [], jobs = (q === null ? [['wq', onSurprise()]] : onSources(q));
 return Promise.all(jobs.map(function (j) {
@@ -2019,6 +1975,65 @@ function srchOnline(res, q) {
 if (navigator.onLine === false) { res.innerHTML = '<p class="mut">You are offline. Online search needs the internet. "Mine" works offline.</p>'; return; }
 var my = srchOnline.run = (srchOnline.run || 0) + 1; res.innerHTML = '<p class="mut">Searching...</p>';
 onRun(q === '' ? null : q, function (items, st, total) { if (my === srchOnline.run && res.isConnected !== false && $('#srRes') === res) onDraw(res, q, st.slice(), items, st.length < total); });
+}
+function aiPrompt(q, n) { return 'Suggest ' + (n || 8) + ' real, well known quotes that fit this request: "' + q.replace(/"/g, "'") + '". Use only quotes you are confident a real person said, with the real author. Reply with a JSON array only: [{"text":"...","author":"..."}]. No notes.'; }
+function aiClean(t) { var d = document.createElement('textarea'); d.innerHTML = String(t || ''); return d.value.replace(/\u00a0/g, ' ').replace(/```[a-z]*\n?/gi, '').replace(/\\[ \t]*$/gm, '').replace(/\\([_*\[\]()#>~`-])/g, '$1'); }
+function aiParse(t) {
+t = aiClean(t); var a; try { a = JSON.parse(t); } catch (_) { var m = String(t).match(/\[[\s\S]*\]/); try { a = m && JSON.parse(m[0].replace(/[\u201c\u201d]/g, '"')); } catch (e2) { a = null; } }
+if (!Array.isArray(a)) a = parseMany(t).filter(function (x) { return x.attribution !== 'Unknown' && x.text.split(/\s+/).length >= 5; }).map(function (x) { return { text: x.text, author: x.attribution }; });
+return a.filter(function (x) { return x && x.text && String(x.text).length > 10; }).map(function (x) { return { text: onDash(String(x.text).trim()), attribution: String(x.author || 'Unknown').trim(), tags: ['ai'], src: 'ai', url: '' }; });
+}
+function aiAsk(q, n) {
+var k = gKey(), prompt = aiPrompt(q, n);
+var go = function () { return gCall(k, { contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json' } }, 25000); };
+return go().then(function (j) {
+var c = j && j.candidates && j.candidates[0], p = c && c.content && c.content.parts && c.content.parts[0], t = p && p.text; if (!t) throw new Error('empty answer');
+var a; try { a = JSON.parse(t); } catch (_) { var m = t.match(/\[[\s\S]*\]/); try { a = m && JSON.parse(m[0]); } catch (e2) { a = null; } }
+if (!Array.isArray(a)) throw new Error('could not read the answer');
+var items = a.filter(function (x) { return x && x.text && String(x.text).length > 10; }).map(function (x) { return { text: onDash(String(x.text).trim()), attribution: String(x.author || 'Unknown').trim(), tags: ['ai'], src: 'ai', url: '' }; });
+if (!items.length) throw new Error('no quotes in the answer'); return items;
+});
+}
+var AIQ = { k: '', list: [], i: -1 };
+function aiAddAll(items) { var have = {}, n = 0; AIQ.list.forEach(function (x) { have[norm(x.text)] = 1; }); items.forEach(function (x) { if (!have[norm(x.text)] && !findText(x.text)) { have[norm(x.text)] = 1; AIQ.list.push(x); n++; } }); return n; }
+function aiMove(dir) {
+var n = AIQ.list.length, i = AIQ.i;
+for (var c = 0; c < n; c++) { i += dir; if (i >= n || i < 0) return -1; if (!findText(AIQ.list[i].text)) return i; }
+return -1;
+}
+function aiWeb(res, q, why) {
+res.innerHTML = (why ? '<p class="mut">' + esc(why) + '</p>' : '') + '<div style="font-size:13px;margin:6px 0">Ask in a web chat, then paste the answer here:</div><div class="row tbr"><button class="tb" data-w="https://gemini.google.com/app" type="button">Gemini</button><button class="tb" data-w="https://copilot.microsoft.com/" type="button">Copilot</button><button class="tb" data-w="https://chatgpt.com/" type="button">ChatGPT</button></div><button class="btn go" id="aiPaste" type="button" style="width:100%;margin-top:6px">Paste the answer</button><textarea id="aiBox" dir="auto" hidden placeholder="Paste the answer here" style="margin-top:6px"></textarea><button class="btn" id="aiUse" type="button" hidden style="width:100%;margin-top:6px">Use this text</button><div class="mut" style="font-size:12px;margin-top:6px">1. Tap a chat: your question is copied and the chat opens. 2. Paste it there and copy the answer. 3. Come back and press Paste the answer. ' + (gKey() ? '' : 'With a Gemini key in More it asks Gemini directly. ') + '</div>' + (gKey() ? '' : '<button class="btn" id="aiKey" type="button" style="margin-top:6px">Add a Gemini key in More</button>');
+var box = $('#aiBox'), use = $('#aiUse');
+function take(t) { var it = aiParse(t || ''); if (!it.length) { toast('No quotes found in that text'); return; } AIQ = { k: norm(q), list: [], i: -1 }; if (!aiAddAll(it)) { toast('All of those are already in your library'); return; } srchAI(res, q); }
+$$('[data-w]', res).forEach(function (b) { b.onclick = function () { var p = aiPrompt(q, 10); try { navigator.clipboard.writeText(p).then(function () { toast('Question copied. Paste it in the chat.'); }, function () { box.hidden = false; box.value = p; toast('Copy the question from the box'); }); } catch (_) { box.hidden = false; box.value = p; } try { window.open(b.dataset.w, '_blank', 'noopener'); } catch (_) {} }; });
+$('#aiPaste').onclick = function () { if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(take, function () { box.hidden = false; use.hidden = false; box.value = ''; toast('Paste into the box, then Use this text'); }); else { box.hidden = false; use.hidden = false; } };
+use.onclick = function () { take(box.value); };
+if ($('#aiKey')) $('#aiKey').onclick = function () { closeSheet(); show('more'); };
+}
+function aiView(res, q) {
+var x = AIQ.list[AIQ.i], n = AIQ.list.length;
+onDraw(res, q, [{ k: 'ai', txt: 'quote ' + (AIQ.i + 1) + ' of ' + n }], [x], false);
+var bar = document.createElement('div'); bar.className = 'row tbr'; bar.style.marginTop = '8px';
+bar.innerHTML = '<button class="tb" id="aiPrev" type="button"><i>&#9664;</i>Previous</button><button class="tb go" id="aiNext" type="button"><i>&#9654;</i>Next</button><button class="tb" id="aiAll" type="button"><i>&#9776;</i>All ' + n + '</button>';
+res.insertBefore(bar, res.lastChild);
+$('#aiPrev').onclick = function () { srchAI(res, q, 'prev'); }; $('#aiNext').onclick = function () { srchAI(res, q, 'next'); };
+$('#aiAll').onclick = function () { onDraw(res, q, [{ k: 'ai', txt: n + ' quotes' }], AIQ.list, false); var b2 = document.createElement('button'); b2.className = 'btn'; b2.type = 'button'; b2.style.cssText = 'width:100%;margin-top:8px'; b2.textContent = 'One at a time'; res.insertBefore(b2, res.lastChild); b2.onclick = function () { srchAI(res, q); }; };
+}
+function srchAI(res, q, step) {
+var k = norm(q); if (AIQ.k !== k) AIQ = { k: k, list: [], i: -1 };
+var my = srchOnline.run = (srchOnline.run || 0) + 1, live = function () { return my === srchOnline.run && $('#srRes') === res; };
+function more(why) {
+if (!gKey()) { aiWeb(res, q, why || ''); return; }
+if (navigator.onLine === false) { res.innerHTML = '<p class="mut">You are offline. Ask AI needs the internet.</p>'; return; }
+res.innerHTML = '<p class="mut">Asking Gemini...</p>';
+aiAsk(q, 10).then(function (items) { if (!live()) return; var first = AIQ.list.length; if (!aiAddAll(items)) { aiWeb(res, q, 'Gemini had nothing new for this question. You can ask a web chat:'); return; } AIQ.i = first; aiView(res, q); }, function (e) { if (live()) aiWeb(res, q, 'Gemini did not answer (' + ((e && e.message) || 'error') + '). Press Search to try again, or use a web chat:'); });
+}
+if (!AIQ.list.length) { more(''); return; }
+var i;
+if (step === 'next') { i = aiMove(1); if (i < 0) { more('That was the last quote of the list (' + AIQ.list.length + ').'); return; } AIQ.i = i; }
+else if (step === 'prev') { i = aiMove(-1); if (i >= 0) AIQ.i = i; }
+else if (AIQ.i < 0) { i = aiMove(1); if (i < 0) { more('Every quote of the list is already in your library.'); return; } AIQ.i = i; }
+aiView(res, q);
 }
 function goBack() { show(prevView && prevView !== cur ? prevView : 'stage'); }
 $$('.backBtn').forEach(function (b) { b.onclick = goBack; });
@@ -2275,7 +2290,7 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && do
 $('#pasteBtn').onclick = pasteSheet;
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) {}
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
-window.Lite = { goBack: goBack, backPress: backPress, srchRun: srchRun, srchParse: srchParse, srchOnline: srchOnline, onQueue: function () { return ONQ.length; }, onSeen: function () { return ONSEEN.length; }, onReset: function () { ONQ = []; ONSEEN = []; }, aiAsk: aiAsk, aiParse: aiParse, gPick: gPick, gSetModel: gSetModel, trCall: function (k) { return trGemini('x', 'he', k); }, gModels: gModels, wasSeen: wasSeen, seenReset: function () { SEENC = []; try { localStorage.removeItem(SEENK); } catch (_) {} }, aiQueue: function () { return AIQ.q.length; }, onRun: onRun, onAdd: onAdd, wqLines: wqLines, srchFuzzy: srchFuzzy, srchSheet: srchSheet, fiList: fiList, fiSheet: fiSheet, MODES: MODES, modeList: modeList, moodScore: moodScore, moodPick: moodPick, timePick: timePick, surprisePick: surprisePick, startMode: startMode, setMark: setMark, moodSheet: moodSheet, markSheet: markSheet, moodsData: moodsData, mergeMoods: mergeMoods, moodsNew: moodsNew, seenBump: seenBump, notesOf: notesOf, addNote: addNote, editNote: editNote, delNote: delNote, noteTotal: noteTotal, mergeNotes: mergeNotes, notesNew: notesNew, thisDay: thisDay, orphanNotes: orphanNotes, notesSheet: notesSheet, allNotesSheet: allNotesSheet, daySheet: daySheet, related: related, relatedSheet: relatedSheet, quoteSheet: quoteSheet, importFiles: importFiles, pkOpen: pkOpen, pkChosen: pkChosen, SEL: SEL, selToggleMode: selToggleMode, selTap: selTap, selList: selList, selAddTo: selAddTo, selFav: selFav, libNewList: libNewList, scInfo: scInfo, scTo: scTo, scRefresh: scRefresh, wordsOf: wordsOf, inLen: inLen, lenText: lenText, libLenSheet: libLenSheet, playLenSheet: playLenSheet, playLen: playLen, SYD: SYD, driveSync: driveSync, driveCheck: driveCheck, renderGoogle: renderGoogle, SYNC: SYNC, syncPreview: syncPreview, syncOpenText: syncOpenText, syBundle: syBundle, syncSaveFile: syncSaveFile, trSave: trSave, trTarget: trTarget, trTo: trTo, trRemove: trRemove, trIdx: trIdx, trSheet: trSheet, findDupGroups: findDupGroups, dupJob: dupJob, dupMerge: dupMerge, dupSheet: dupSheet, DS: DS, shOpts: shOpts, pictureSheet: pictureSheet, SHAPES: SHAPES, resetLook: resetLook, bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, makeImage: makeImage, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
+window.Lite = { goBack: goBack, backPress: backPress, srchRun: srchRun, srchParse: srchParse, srchOnline: srchOnline, onQueue: function () { return ONQ.length; }, onSeen: function () { return ONSEEN.length; }, onReset: function () { ONQ = []; ONSEEN = []; }, aiAsk: aiAsk, aiParse: aiParse, gPick: gPick, gSetModel: gSetModel, trCall: function (k) { return trGemini('x', 'he', k); }, gModels: gModels, wasSeen: wasSeen, seenReset: function () { SEENC = []; try { localStorage.removeItem(SEENK); } catch (_) {} }, aiState: function () { return { i: AIQ.i, n: AIQ.list.length }; }, onRun: onRun, onAdd: onAdd, wqLines: wqLines, srchFuzzy: srchFuzzy, srchSheet: srchSheet, fiList: fiList, fiSheet: fiSheet, MODES: MODES, modeList: modeList, moodScore: moodScore, moodPick: moodPick, timePick: timePick, surprisePick: surprisePick, startMode: startMode, setMark: setMark, moodSheet: moodSheet, markSheet: markSheet, moodsData: moodsData, mergeMoods: mergeMoods, moodsNew: moodsNew, seenBump: seenBump, notesOf: notesOf, addNote: addNote, editNote: editNote, delNote: delNote, noteTotal: noteTotal, mergeNotes: mergeNotes, notesNew: notesNew, thisDay: thisDay, orphanNotes: orphanNotes, notesSheet: notesSheet, allNotesSheet: allNotesSheet, daySheet: daySheet, related: related, relatedSheet: relatedSheet, quoteSheet: quoteSheet, importFiles: importFiles, pkOpen: pkOpen, pkChosen: pkChosen, SEL: SEL, selToggleMode: selToggleMode, selTap: selTap, selList: selList, selAddTo: selAddTo, selFav: selFav, libNewList: libNewList, scInfo: scInfo, scTo: scTo, scRefresh: scRefresh, wordsOf: wordsOf, inLen: inLen, lenText: lenText, libLenSheet: libLenSheet, playLenSheet: playLenSheet, playLen: playLen, SYD: SYD, driveSync: driveSync, driveCheck: driveCheck, renderGoogle: renderGoogle, SYNC: SYNC, syncPreview: syncPreview, syncOpenText: syncOpenText, syBundle: syBundle, syncSaveFile: syncSaveFile, trSave: trSave, trTarget: trTarget, trTo: trTo, trRemove: trRemove, trIdx: trIdx, trSheet: trSheet, findDupGroups: findDupGroups, dupJob: dupJob, dupMerge: dupMerge, dupSheet: dupSheet, DS: DS, shOpts: shOpts, pictureSheet: pictureSheet, SHAPES: SHAPES, resetLook: resetLook, bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, makeImage: makeImage, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
 })();
 </script>
 </body>
