@@ -160,6 +160,12 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .tb:disabled{opacity:.4}
 .sheetX{position:sticky;top:0;float:right;z-index:4;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;line-height:30px;padding:0;margin:-4px -4px 0 8px}
 .backBtn{margin-right:8px;min-width:36px;min-height:36px}
+#wiz{position:fixed;inset:0;z-index:18;background:var(--bg);color:var(--ink);overflow-y:auto;display:flex;justify-content:center;padding:calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 20px)}
+.wbox{width:100%;max-width:480px;display:flex;flex-direction:column;gap:10px;font-size:15px;line-height:1.45;margin:auto 0}
+.wbox h2{margin:4px 0 0;font-size:24px}.wbox p{margin:0}
+.wbtns{display:flex;flex-direction:column;gap:10px;margin-top:6px}.wbtns .btn{width:100%}
+.wskip{background:none;border:0;color:inherit;opacity:.7;padding:12px;font-size:13px}
+.wopt{border:1px dashed var(--acc);border-radius:12px;padding:10px 12px;font-size:13px}
 </style>
 </head>
 <body>
@@ -212,6 +218,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <div class="mrow"><b>Front screen icons</b><div class="mut">Choose which 5 buttons show under the quote. Translate is on by default; Share is in the quote menu.</div><div style="margin-top:8px"><button id="icBtn" class="btn" type="button">Choose icons</button></div></div>
     <div class="mrow"><b>Stage look</b><div class="mut">Auto-play, animation, colours, background and picture. Reset gives the plain original Stage. Your quotes are not touched, and you can undo.</div><div style="margin-top:8px"><button id="rstBtn" class="btn" type="button">Reset to the plain original look</button></div></div>
     <div class="mrow"><b>Install on the home screen</b><div class="mut" id="instTxt"></div><div style="margin-top:8px"><button id="instBtn" class="btn" type="button" hidden>Install</button></div></div>
+    <div class="mrow"><b>Starter quotes</b><div class="mut" id="pkTxt"></div><div style="margin-top:8px"><button id="pkBtn" class="btn" type="button">Load starter pack</button></div></div>
+    <div class="mrow"><b>Setup</b><div class="mut">Run the welcome steps again, or set up the free Gemini key step by step.</div><div class="row" style="margin-top:8px"><button id="wzBtn" class="btn" type="button">Welcome steps</button><button id="gwBtn" class="btn" type="button">AI key wizard</button></div></div>
+    <div class="mrow"><b>Share Subtext Lite</b><div class="mut">A friend scans this with the phone camera to open the app.</div><div id="qrBox" style="width:180px;margin:10px 0;background:#fff;border-radius:8px;overflow:hidden"></div><div class="mut" style="word-break:break-all"></div><div style="margin-top:8px"><button id="qrCopy" class="btn" type="button">Copy link</button></div></div>
     <div class="mrow"><b>Reflection notes</b><div class="mut" id="notesTxt"></div><div class="row" style="margin-top:8px"><button id="dayBtn" class="btn" type="button">This day</button><button id="notesBtn" class="btn" type="button">All notes</button></div></div>
     <div class="mrow"><b>Clear all my quotes</b><div class="mut">Removes every quote and list from this phone. You can undo right after.</div><div style="margin-top:8px"><button id="clrBtn" class="btn danger" type="button">Clear everything...</button></div></div>
     <div class="mrow" style="border:0"><b>About</b><div class="mut" id="aboutTxt"></div></div>
@@ -233,7 +242,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.25.0';
+var VERSION = '0.26.0';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -272,7 +281,7 @@ sliders: 'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6'
 eye: 'M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6'
 };
 function ic(n, fill) { return '<svg class="i' + (fill ? ' fill' : '') + '" viewBox="0 0 24 24" aria-hidden="true"><path d="' + P[n] + '"/></svg>'; }
-var mem = {}, storageOk = true;
+var mem = {}, storageOk = true, FRESH = false;
 function sget(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (_) { return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : d; } }
 function sset(k, v) { mem[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (_) { storageOk = false; return false; } }
 var SEED = [
@@ -305,7 +314,7 @@ var mo = sget(K.m, null), md = { custom: [], edit: {}, marks: {}, inclU: true };
 var sn = sget(K.sn, {}); S.seen = sn && typeof sn === 'object' && !Array.isArray(sn) ? sn : {};
 var s = sget(K.s, {}); S.set = Object.assign(S.set, s || {}); bgPic = sget(K.bg, ''); if (typeof bgPic !== 'string') bgPic = '';
 if (!S.set.src || typeof S.set.src !== 'object') S.set.src = { t: 'all', id: '' };
-if (q == null) save();
+FRESH = q == null; if (q == null) save();
 }
 function save() { try { syncStamp(); } catch (_) {} sset(K.q, S.quotes); sset(K.l, S.lists); sset(K.n, S.notes); sset(K.m, S.moods); sset(K.s, S.set); try { syncAuto(); } catch (_) {} try { driveAuto(); } catch (_) {} }
 function touch(n) { S.set.changes = (S.set.changes || 0) + (n || 1); }
@@ -622,7 +631,7 @@ var d = daysSince(S.set.lastExport); return ch >= 5 && (d === null || d >= 3) ||
 function renderBanner() {
 var b = $('#banner');
 if (!storageOk) { b.innerHTML = '<div class="banner">This browser is not keeping your data (private mode?). Export a file to keep it.</div>'; return; }
-if (!needsBackup()) { b.innerHTML = ''; return; }
+if (!needsBackup()) { b.innerHTML = instBan(); instBind(); return; }
 b.innerHTML = '<div class="banner"><span class="grow">You changed ' + S.set.changes + ' thing(s) since your last backup.</span><button class="btn sm go" id="bnGo" type="button">Back up</button><button class="btn sm" id="bnLater" type="button">Later</button></div>';
 $('#bnGo').onclick = function () { show('more'); }; $('#bnLater').onclick = function () { S.set.snooze = Date.now() + 7 * 86400000; save(); renderBanner(); };
 }
@@ -2017,7 +2026,7 @@ function take(t) { var it = aiParse(t || ''); if (!it.length) { toast('No quotes
 $$('[data-w]', res).forEach(function (b) { b.onclick = function () { var p = aiPrompt(q, 10); try { navigator.clipboard.writeText(p).then(function () { toast('Question copied. Paste it in the chat.'); }, function () { box.hidden = false; box.value = p; toast('Copy the question from the box'); }); } catch (_) { box.hidden = false; box.value = p; } try { window.open(b.dataset.w, '_blank', 'noopener'); } catch (_) {} }; });
 $('#aiPaste').onclick = function () { if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(take, function () { box.hidden = false; use.hidden = false; box.value = ''; toast('Paste into the box, then Use this text'); }); else { box.hidden = false; use.hidden = false; } };
 use.onclick = function () { take(box.value); };
-if ($('#aiKey')) $('#aiKey').onclick = function () { closeSheet(); show('more'); };
+if ($('#aiKey')) $('#aiKey').onclick = function () { closeSheet(); show('more'); gWiz(); };
 }
 function aiView(res, q) {
 var x = AIQ.list[AIQ.i], n = AIQ.list.length;
@@ -2043,6 +2052,152 @@ if (step === 'next') { i = aiMove(1); if (i < 0) { more('That was the last quote
 else if (step === 'prev') { i = aiMove(-1); if (i >= 0) AIQ.i = i; }
 else if (AIQ.i < 0) { i = aiMove(1); if (i < 0) { more('Every quote of the list is already in your library.'); return; } AIQ.i = i; }
 aiView(res, q);
+}
+var PACK = { fresh: 0 };
+function packGet() { return fetch('starter.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); }
+function packLoad() {
+if (navigator.onLine === false) return Promise.reject(new Error('You are offline. Try again when you have internet.'));
+return packGet().then(function (d) {
+var snap = JSON.stringify([S.quotes, S.lists, S.set.changes]), ch = S.set.changes || 0, r = importData(d);
+if (!r) throw new Error('The starter file could not be read');
+S.set.changes = ch; S.set.pack = (d.pack && d.pack.v) || 1; PACK.fresh = 0; save(); renderAll(); r.snap = snap; return r;
+}, function (e) { throw new Error(/HTTP/.test(e.message) ? 'The starter file was not found on the server (' + e.message + ')' : 'Could not load the starter quotes: ' + e.message); });
+}
+function packUndo(snap) { var r = JSON.parse(snap); S.quotes = r[0]; S.lists = r[1]; S.set.changes = r[2]; save(); renderAll(); }
+function packCheck() { if (!S.set.pack || navigator.onLine === false) return; packGet().then(function (d) { var v = d && d.pack && d.pack.v; if (v > S.set.pack) { PACK.fresh = v; if (cur === 'more') renderMore(); } }, function () {}); }
+function renderStarter() {
+var t = $('#pkTxt'), b = $('#pkBtn'); if (!t) return;
+t.textContent = PACK.fresh ? 'New starter quotes are available.' : S.set.pack ? 'Starter quotes are loaded. Check for new ones any time. Your own quotes are never touched.' : 'About 250 quotes from well known authors, some with Hebrew. Needs internet once. Quotes you already have are skipped.';
+b.textContent = PACK.fresh ? 'Add the new quotes' : S.set.pack ? 'Check for new quotes' : 'Load starter pack';
+}
+if ($('#pkBtn')) $('#pkBtn').onclick = function () {
+var b = $('#pkBtn'); b.disabled = true; toast('Loading...');
+packLoad().then(function (r) { b.disabled = false; toast(r.added ? 'Added ' + r.added + ' quotes' + (r.skipped ? ', ' + r.skipped + ' already here' : '') : 'Nothing new: all ' + r.skipped + ' are already here', r.added ? function () { packUndo(r.snap); toast('Undone'); } : null); renderStarter(); }, function (e) { b.disabled = false; toast(e.message); });
+};
+function inApp() {
+var u = navigator.userAgent || ''; if (standalone()) return false;
+if (isIos()) return !/Safari\//.test(u) || /CriOS|FxiOS|EdgiOS|OPiOS|FBAN|FBAV|Instagram|Line\//.test(u);
+return /android/i.test(u) && (/; wv\)/.test(u) || /FBAN|FBAV|Instagram|Line\/|Telegram/.test(u));
+}
+function appLink() { return location.href.split('#')[0].split('?')[0].replace(/index\.html$/, ''); }
+function copyLink() { var l = appLink(); try { navigator.clipboard.writeText(l).then(function () { toast('Link copied'); }, function () { toast(l); }); } catch (_) { toast(l); } }
+function wDraw(dots, title, body, btns, skip) {
+var e = $('#wiz'); if (!e) { e = document.createElement('div'); e.id = 'wiz'; document.body.appendChild(e); }
+e.innerHTML = '<div class="wbox"><div class="mut">' + dots + '</div><h2>' + title + '</h2>' + body + '<div class="wbtns">' + btns + '</div>' + (skip ? '<button type="button" class="wskip" id="wSkip">' + skip + '</button>' : '') + '</div>'; e.scrollTop = 0;
+}
+function wClose() { var e = $('#wiz'); if (e) e.remove(); }
+function wDone() { S.set.wiz = 1; save(); wClose(); show('stage'); renderBanner(); }
+function wBind(map) { Object.keys(map).forEach(function (id) { if ($('#' + id)) $('#' + id).onclick = map[id]; }); }
+var WB = function (id, t, go) { return '<button class="btn' + (go ? ' go' : '') + '" id="' + id + '" type="button">' + t + '</button>'; };
+function wApp(next) {
+var ios = isIos();
+wDraw('', ios ? 'Open this in Safari' : 'Open this in Chrome',
+'<p>This link opened inside another app. That window cannot install Subtext Lite, and your quotes would be kept in the wrong place.</p>' + (ios ? '<p><b>1.</b> Tap the compass icon (bottom right) or the <b>...</b> menu, then <b>Open in Safari</b>.<br><b>2.</b> Or press <b>Copy link</b>, open Safari and paste it in the address bar.</p>' : '<p><b>1.</b> Tap the <b>...</b> menu, then <b>Open in browser</b> or <b>Open in Chrome</b>.<br><b>2.</b> Or press <b>Copy link</b> and paste it in Chrome.</p>'),
+(ios ? WB('wSaf', 'Open in Safari', 1) : '') + WB('wCopy', 'Copy link', !ios), 'Continue here anyway');
+wBind({ wCopy: copyLink, wSkip: next, wSaf: function () { location.href = 'x-safari-' + appLink(); } });
+}
+function wiz(n) {
+if (n === 3 && standalone()) n = 4;
+if (n === 1) {
+wDraw('1 / 4', 'Welcome to Subtext', '<p>Your quotes, on your phone, offline.</p><div class="wopt"><b>Optional: AI features.</b> Search with Gemini and translate use a free Google key. Set it up now or later in More.</div>', WB('wNext', 'Next', 1) + WB('wKey', 'Set up the AI key'), 'Skip setup');
+wBind({ wNext: function () { wiz(2); }, wKey: function () { gWiz(function () { wiz(1); }); }, wSkip: wDone });
+} else if (n === 2) {
+wDraw('2 / 4', 'Your quotes', '<p class="mut" id="wMsg">A starter pack has about 250 quotes from well known authors. It needs internet once.</p><input type="file" id="wFile" accept=".json,application/json" multiple hidden>', WB('wPack', 'Load the starter quotes', 1) + WB('wRest', 'Restore from a backup file') + WB('wNext', 'Start empty'), 'Skip');
+wBind({ wPack: function () { var b = $('#wPack'); b.disabled = true; $('#wMsg').textContent = 'Loading...'; packLoad().then(function (r) { $('#wMsg').textContent = 'Added ' + r.added + ' quotes.'; b.hidden = true; $('#wNext').textContent = 'Next'; $('#wNext').className = 'btn go'; }, function (e) { b.disabled = false; $('#wMsg').textContent = e.message; }); },
+wRest: function () { $('#wFile').click(); }, wNext: function () { wiz(3); }, wSkip: wDone });
+$('#wFile').onchange = function () { var fl = Array.prototype.slice.call(this.files || []); if (fl.length) importFiles(fl).then(function () { $('#wMsg').textContent = 'Backup restored.'; $('#wNext').textContent = 'Next'; $('#wNext').className = 'btn go'; }); };
+} else if (n === 3) {
+var ios = isIos(), body, bt = WB('wNext', 'Next', !deferred);
+if (deferred) { body = '<p>Install it like an app. It then opens full screen and works offline.</p>'; bt = WB('wInst', 'Install', 1) + bt; }
+else if (ios) body = '<p>In Safari tap the <b>Share</b> button, then <b>Add to Home Screen</b>. Subtext then opens full screen and works offline.</p><p class="mut">Open the new icon afterwards: your quotes live in the installed app.</p>';
+else body = '<p>In Chrome open the menu (three dots) and choose <b>Install app</b> or <b>Add to Home screen</b>.</p>';
+wDraw('3 / 4', 'Install the app', body, bt, 'Skip');
+wBind({ wNext: function () { wiz(4); }, wSkip: function () { wiz(4); }, wInst: function () { if (deferred) { deferred.prompt(); deferred = null; } wiz(4); } });
+} else {
+wDraw('4 / 4', 'All set', '<div class="wopt">Search: find quotes, search online, Ask AI.<br>Aa: text size.<br>More: backup, translate, AI key, settings.</div>', WB('wGo', 'Start reading', 1));
+wBind({ wGo: wDone });
+}
+}
+function gWiz(back) {
+var end = function () { wClose(); if (back) back(); };
+function s1() { wDraw('1 / 4', 'Why a key?', '<p>Search with Gemini and translate use Google\'s free Gemini. You need your own key. It takes about 2 minutes.</p><div class="wopt">No key? Ask AI still works: copy the question to Gemini, Copilot or ChatGPT and paste the answer back.</div>', WB('gGo', 'Start', 1), 'Not now'); wBind({ gGo: s2, wSkip: end }); }
+function s2() { wDraw('2 / 4', 'Get the key', '<p><b>1.</b> Open Google AI Studio and sign in with a Google account.<br><b>2.</b> Press <b>Create API key</b>, then <b>Copy</b>.<br><b>3.</b> Come back to Subtext.</p>', WB('gOpen', 'Open AI Studio', 1) + WB('gNext', 'I have the key'), 'Cancel'); wBind({ gOpen: function () { window.open('https://aistudio.google.com/apikey', '_blank'); }, gNext: s3, wSkip: end }); }
+function s3() {
+wDraw('3 / 4', 'Paste and test', '<input id="gwKey" type="password" autocomplete="off" placeholder="Paste the key here" style="width:100%;box-sizing:border-box"><p class="mut" id="gwMsg"></p>', WB('gPaste', 'Paste from clipboard') + WB('gTest', 'Test the key', 1), 'Cancel');
+wBind({ wSkip: end, gPaste: function () { try { navigator.clipboard.readText().then(function (t) { $('#gwKey').value = (t || '').trim(); }, function () { $('#gwMsg').textContent = 'The phone blocked pasting. Long-press the box and paste.'; }); } catch (_) { $('#gwMsg').textContent = 'Long-press the box and paste.'; } },
+gTest: function () { var k = $('#gwKey').value.trim(), m = $('#gwMsg'); if (!k) { m.textContent = 'Paste the key first.'; return; } m.textContent = 'Testing...'; $('#gTest').disabled = true;
+gCall(k, { contents: [{ parts: [{ text: 'Reply with the single word OK' }] }] }, 15000).then(function () { gSetKey(k); renderGemini(); s4(); }, function (e) { $('#gTest').disabled = false; m.textContent = e.message; }); } });
+}
+function s4() { wDraw('4 / 4', 'Saved', '<p class="mut">Your key is stored on this phone only. Requests go to Google. It is not part of backups, so enter it again on a new phone.</p>', WB('gAI', 'Try Ask AI') + WB('gDone', 'Done', 1)); wBind({ gDone: end, gAI: function () { wClose(); srchSheet(); var c = $('[data-sc=ai]'); if (c) c.click(); } }); }
+s1();
+}
+function instBan() {
+if (!S.set.wiz || standalone() || inApp() || Date.now() < (S.set.instX || 0)) return '';
+if (deferred) return '<div class="banner"><span class="grow">Install Subtext Lite on your phone. One tap, works offline.</span><button class="btn sm go" id="ibGo" type="button">Install</button><button class="btn sm" id="ibX" type="button" aria-label="Hide">&times;</button></div>';
+if (isIos()) return '<div class="banner"><span class="grow">Install: tap Share, then Add to Home Screen.</span><button class="btn sm" id="ibX" type="button" aria-label="Hide">&times;</button></div>';
+return '';
+}
+function instBind() {
+if ($('#ibGo')) $('#ibGo').onclick = function () { if (deferred) { deferred.prompt(); deferred = null; renderBanner(); } };
+if ($('#ibX')) $('#ibX').onclick = function () { S.set.instX = Date.now() + 14 * 86400000; save(); renderBanner(); };
+}
+function renderShare() {
+var b = $('#qrBox'); if (!b || !/^https?:/.test(location.protocol)) { if (b) b.parentNode.hidden = true; return; }
+b.innerHTML = qrSvg(appLink()); b.nextElementSibling.textContent = appLink();
+}
+if ($('#qrCopy')) $('#qrCopy').onclick = copyLink;
+if ($('#wzBtn')) $('#wzBtn').onclick = function () { wiz(1); };
+if ($('#gwBtn')) $('#gwBtn').onclick = function () { gWiz(); };
+var QRT = [[19, 7, 1], [34, 10, 1], [55, 15, 1], [80, 20, 1], [108, 26, 1], [136, 18, 2]], QRAP = [[], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34]];
+var QRE = [], QRL = [];
+(function () { var x = 1; for (var i = 0; i < 255; i++) { QRE[i] = x; QRL[x] = i; x <<= 1; if (x > 255) x ^= 285; } })();
+function qrMul(a, b) { return a && b ? QRE[(QRL[a] + QRL[b]) % 255] : 0; }
+function qrRs(data, n) {
+var g = [1], i, j;
+for (i = 0; i < n; i++) { var ng = []; for (j = 0; j <= g.length; j++) ng[j] = (g[j] || 0) ^ (j > 0 ? qrMul(g[j - 1], QRE[i]) : 0); g = ng; }
+var r = data.concat(new Array(n).fill(0));
+for (i = 0; i < data.length; i++) { var c = r[i]; if (c) for (j = 0; j < g.length; j++) r[i + j] ^= qrMul(g[j], c); }
+return r.slice(data.length);
+}
+function qrMask(m, i, j) { return [(i + j) % 2, i % 2, j % 3, (i + j) % 3, (Math.floor(i / 2) + Math.floor(j / 3)) % 2, (i * j) % 2 + (i * j) % 3, ((i * j) % 2 + (i * j) % 3) % 2, ((i * j) % 3 + (i + j) % 2) % 2][m] === 0; }
+function qrMake(text) {
+var by = unescape(encodeURIComponent(text)).split('').map(function (c) { return c.charCodeAt(0); }), v = -1, i, j, k;
+for (i = 0; i < 6; i++) if (QRT[i][0] >= by.length + 2) { v = i; break; }
+if (v < 0) return null;
+var T = QRT[v], bits = [];
+function put(n, len) { for (var b = len - 1; b >= 0; b--) bits.push((n >> b) & 1); }
+put(4, 4); put(by.length, 8); by.forEach(function (c) { put(c, 8); });
+for (i = 0; i < 4 && bits.length < T[0] * 8; i++) bits.push(0);
+while (bits.length % 8) bits.push(0);
+var cw = []; for (i = 0; i < bits.length; i += 8) { var n = 0; for (j = 0; j < 8; j++) n = n * 2 + bits[i + j]; cw.push(n); }
+for (i = 0; cw.length < T[0]; i++) cw.push(i % 2 ? 17 : 236);
+var per = T[0] / T[2], blocks = [], ecs = [];
+for (i = 0; i < T[2]; i++) { var d = cw.slice(i * per, (i + 1) * per); blocks.push(d); ecs.push(qrRs(d, T[1])); }
+var out = []; for (i = 0; i < per; i++) blocks.forEach(function (b) { out.push(b[i]); }); for (i = 0; i < T[1]; i++) ecs.forEach(function (e) { out.push(e[i]); });
+var size = 17 + 4 * (v + 1), best = null, bp = 1e9;
+for (var mk = 0; mk < 8; mk++) {
+var m = []; for (i = 0; i < size; i++) m.push(new Array(size).fill(null));
+var fp = function (r0, c0) { for (var r = -1; r <= 7; r++) for (var c = -1; c <= 7; c++) { var rr = r0 + r, cc = c0 + c; if (rr < 0 || cc < 0 || rr >= size || cc >= size) continue; m[rr][cc] = (r >= 0 && r <= 6 && (c === 0 || c === 6)) || (c >= 0 && c <= 6 && (r === 0 || r === 6)) || (r >= 2 && r <= 4 && c >= 2 && c <= 4); } };
+fp(0, 0); fp(size - 7, 0); fp(0, size - 7);
+var ap = QRAP[v]; ap.forEach(function (r) { ap.forEach(function (c) { if (m[r][c] !== null) return; for (var a = -2; a <= 2; a++) for (var b = -2; b <= 2; b++) m[r + a][c + b] = Math.max(Math.abs(a), Math.abs(b)) !== 1; }); });
+for (i = 8; i < size - 8; i++) { if (m[6][i] === null) m[6][i] = i % 2 === 0; if (m[i][6] === null) m[i][6] = i % 2 === 0; }
+var f = (1 << 3) | mk, fb = f << 10; for (i = 14; i >= 10; i--) if ((fb >> i) & 1) fb ^= 0x537 << (i - 10); fb = ((f << 10) | fb) ^ 0x5412;
+for (i = 0; i < 15; i++) { var bt = ((fb >> i) & 1) === 1; if (i < 6) m[i][8] = bt; else if (i < 8) m[i + 1][8] = bt; else m[size - 15 + i][8] = bt; if (i < 8) m[8][size - i - 1] = bt; else if (i < 9) m[8][15 - i] = bt; else m[8][15 - i - 1] = bt; }
+m[size - 8][8] = true;
+var inc = -1, row = size - 1, bi = 7, by2 = 0;
+for (var col = size - 1; col > 0; col -= 2) { if (col === 6) col--; for (;;) { for (var c2 = 0; c2 < 2; c2++) if (m[row][col - c2] === null) { var dk = by2 < out.length ? ((out[by2] >>> bi) & 1) === 1 : false; if (qrMask(mk, row, col - c2)) dk = !dk; m[row][col - c2] = dk; bi--; if (bi < 0) { by2++; bi = 7; } } row += inc; if (row < 0 || row >= size) { row -= inc; inc = -inc; break; } } }
+var pen = 0, dark = 0;
+for (i = 0; i < size; i++) for (k = 0; k < 2; k++) { var run = 1; for (j = 1; j < size; j++) { var a1 = k ? m[j][i] : m[i][j], b1 = k ? m[j - 1][i] : m[i][j - 1]; if (a1 === b1) { run++; if (run === 5) pen += 3; else if (run > 5) pen++; } else run = 1; } }
+for (i = 0; i < size; i++) for (j = 0; j < size; j++) { if (m[i][j]) dark++; if (i && j && m[i][j] === m[i - 1][j] && m[i][j] === m[i][j - 1] && m[i][j] === m[i - 1][j - 1]) pen += 3; }
+pen += 10 * Math.floor(Math.abs(dark * 100 / (size * size) - 50) / 5);
+if (pen < bp) { bp = pen; best = m; }
+}
+return best;
+}
+function qrSvg(text) {
+var m = qrMake(text); if (!m) return '';
+var n = m.length, d = ''; m.forEach(function (r, y) { var x = 0; while (x < n) { if (r[x]) { var s = x; while (x < n && r[x]) x++; d += 'M' + (s + 4) + ' ' + (y + 4) + 'h' + (x - s) + 'v1h-' + (x - s) + 'z'; } else x++; } });
+return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (n + 8) + ' ' + (n + 8) + '" shape-rendering="crispEdges" role="img" aria-label="QR code"><rect width="100%" height="100%" fill="#fff"/><path fill="#000" d="' + d + '"/></svg>';
 }
 function goBack() { show(prevView && prevView !== cur ? prevView : 'stage'); }
 $$('.backBtn').forEach(function (b) { b.onclick = goBack; });
@@ -2277,7 +2432,7 @@ if (standalone()) { it.textContent = 'Installed. It works offline.'; ib.hidden =
 else if (deferred) { it.textContent = 'Install it like an app. It then works offline.'; ib.hidden = false; }
 else if (isIos()) { it.textContent = 'In Safari tap the Share button, then Add to Home Screen. It then works offline. (Use Safari, other iPhone browsers cannot install it.)'; ib.hidden = true; }
 else { it.textContent = 'In Chrome open the menu (three dots) and choose Install app or Add to Home screen.'; ib.hidden = true; }
-try { renderNotesInfo(); } catch (_) {}
+try { renderNotesInfo(); } catch (_) {} try { renderStarter(); renderShare(); } catch (_) {}
 $('#aboutTxt').textContent = 'Subtext Lite ' + VERSION + '. Your quotes stay on this phone. ' + S.quotes.length + ' quotes, ' + S.lists.length + ' list(s).';
 }
 $$('#themeSeg button').forEach(function (b) { b.onclick = function () { S.set.theme = b.dataset.th; save(); applyTheme(); renderMore(); }; });
@@ -2295,11 +2450,12 @@ $$('#tabs button').forEach(function (b) { b.onclick = function () { if (b.datase
 $('#sheetBg').addEventListener('click', function (e) { if (e.target.id === 'sheetBg') closeSheet(); });
 load(); SYNC.prime(); try { driveBoot(); } catch (_) {} tm.left = (S.set.timer || 0) * 1000; applyTheme(); applyLook(); show('stage');
 document.addEventListener('visibilitychange', timerSync);
+if (!window.__noWiz) setTimeout(function () { var go = function () { if (FRESH && !S.set.wiz) wiz(1); else wClose(); }; if (inApp()) wApp(go); else go(); setTimeout(packCheck, 5000); }, 300);
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.body.classList.contains('disp')) setDisp(false); });
 $('#pasteBtn').onclick = pasteSheet;
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) {}
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
-window.Lite = { goBack: goBack, backPress: backPress, srchRun: srchRun, srchParse: srchParse, srchOnline: srchOnline, onQueue: function () { return ONQ.length; }, onSeen: function () { return ONSEEN.length; }, onReset: function () { ONQ = []; ONSEEN = []; }, aiAsk: aiAsk, aiParse: aiParse, gPick: gPick, gSetModel: gSetModel, trCall: function (k) { return trGemini('x', 'he', k); }, gModels: gModels, wasSeen: wasSeen, seenReset: function () { SEENC = []; try { localStorage.removeItem(SEENK); } catch (_) {} }, dupOf: function (t) { return dupOf(t); }, aiState: function () { return { i: AIQ.i, n: AIQ.list.length }; }, onRun: onRun, onAdd: onAdd, wqLines: wqLines, srchFuzzy: srchFuzzy, srchSheet: srchSheet, fiList: fiList, fiSheet: fiSheet, MODES: MODES, modeList: modeList, moodScore: moodScore, moodPick: moodPick, timePick: timePick, surprisePick: surprisePick, startMode: startMode, setMark: setMark, moodSheet: moodSheet, markSheet: markSheet, moodsData: moodsData, mergeMoods: mergeMoods, moodsNew: moodsNew, seenBump: seenBump, notesOf: notesOf, addNote: addNote, editNote: editNote, delNote: delNote, noteTotal: noteTotal, mergeNotes: mergeNotes, notesNew: notesNew, thisDay: thisDay, orphanNotes: orphanNotes, notesSheet: notesSheet, allNotesSheet: allNotesSheet, daySheet: daySheet, related: related, relatedSheet: relatedSheet, quoteSheet: quoteSheet, importFiles: importFiles, pkOpen: pkOpen, pkChosen: pkChosen, SEL: SEL, selToggleMode: selToggleMode, selTap: selTap, selList: selList, selAddTo: selAddTo, selFav: selFav, libNewList: libNewList, scInfo: scInfo, scTo: scTo, scRefresh: scRefresh, wordsOf: wordsOf, inLen: inLen, lenText: lenText, libLenSheet: libLenSheet, playLenSheet: playLenSheet, playLen: playLen, SYD: SYD, driveSync: driveSync, driveCheck: driveCheck, renderGoogle: renderGoogle, SYNC: SYNC, syncPreview: syncPreview, syncOpenText: syncOpenText, syBundle: syBundle, syncSaveFile: syncSaveFile, trSave: trSave, trTarget: trTarget, trTo: trTo, trRemove: trRemove, trIdx: trIdx, trSheet: trSheet, findDupGroups: findDupGroups, dupJob: dupJob, dupMerge: dupMerge, dupSheet: dupSheet, DS: DS, shOpts: shOpts, pictureSheet: pictureSheet, SHAPES: SHAPES, resetLook: resetLook, bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, makeImage: makeImage, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
+window.Lite = { wiz: wiz, gWiz: gWiz, wApp: wApp, inApp: inApp, instBan: instBan, packLoad: packLoad, packCheck: packCheck, renderBanner: renderBanner, qrMake: qrMake, qrSvg: qrSvg, deferSet: function (v) { deferred = v; }, goBack: goBack, backPress: backPress, srchRun: srchRun, srchParse: srchParse, srchOnline: srchOnline, onQueue: function () { return ONQ.length; }, onSeen: function () { return ONSEEN.length; }, onReset: function () { ONQ = []; ONSEEN = []; }, aiAsk: aiAsk, aiParse: aiParse, gPick: gPick, gSetModel: gSetModel, trCall: function (k) { return trGemini('x', 'he', k); }, gModels: gModels, wasSeen: wasSeen, seenReset: function () { SEENC = []; try { localStorage.removeItem(SEENK); } catch (_) {} }, dupOf: function (t) { return dupOf(t); }, aiState: function () { return { i: AIQ.i, n: AIQ.list.length }; }, onRun: onRun, onAdd: onAdd, wqLines: wqLines, srchFuzzy: srchFuzzy, srchSheet: srchSheet, fiList: fiList, fiSheet: fiSheet, MODES: MODES, modeList: modeList, moodScore: moodScore, moodPick: moodPick, timePick: timePick, surprisePick: surprisePick, startMode: startMode, setMark: setMark, moodSheet: moodSheet, markSheet: markSheet, moodsData: moodsData, mergeMoods: mergeMoods, moodsNew: moodsNew, seenBump: seenBump, notesOf: notesOf, addNote: addNote, editNote: editNote, delNote: delNote, noteTotal: noteTotal, mergeNotes: mergeNotes, notesNew: notesNew, thisDay: thisDay, orphanNotes: orphanNotes, notesSheet: notesSheet, allNotesSheet: allNotesSheet, daySheet: daySheet, related: related, relatedSheet: relatedSheet, quoteSheet: quoteSheet, importFiles: importFiles, pkOpen: pkOpen, pkChosen: pkChosen, SEL: SEL, selToggleMode: selToggleMode, selTap: selTap, selList: selList, selAddTo: selAddTo, selFav: selFav, libNewList: libNewList, scInfo: scInfo, scTo: scTo, scRefresh: scRefresh, wordsOf: wordsOf, inLen: inLen, lenText: lenText, libLenSheet: libLenSheet, playLenSheet: playLenSheet, playLen: playLen, SYD: SYD, driveSync: driveSync, driveCheck: driveCheck, renderGoogle: renderGoogle, SYNC: SYNC, syncPreview: syncPreview, syncOpenText: syncOpenText, syBundle: syBundle, syncSaveFile: syncSaveFile, trSave: trSave, trTarget: trTarget, trTo: trTo, trRemove: trRemove, trIdx: trIdx, trSheet: trSheet, findDupGroups: findDupGroups, dupJob: dupJob, dupMerge: dupMerge, dupSheet: dupSheet, DS: DS, shOpts: shOpts, pictureSheet: pictureSheet, SHAPES: SHAPES, resetLook: resetLook, bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, makeImage: makeImage, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
 })();
 </script>
 </body>
