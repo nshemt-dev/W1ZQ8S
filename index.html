@@ -140,16 +140,11 @@ button.code{background:none;font:inherit;font-size:11px;font-weight:700;cursor:p
 #srcBtn.aa{font-weight:700;min-width:40px}
 body.disp #srcCap{display:none}
 #srQ{width:100%;margin-bottom:8px}
-.fab{position:fixed;right:16px;bottom:calc(150px + env(safe-area-inset-bottom));touch-action:none;width:52px;height:52px;border-radius:50%;background:var(--acc);color:var(--bg);border:0;box-shadow:0 3px 12px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:15}
-.fab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-body.disp #fab,body.sel #fab,body.nofab #fab,body.fabOff #fab{display:none}
 #srcCap{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #srTop{position:sticky;top:-14px;z-index:2;background:var(--card);padding:14px 0 8px;margin-top:-14px}
 #srTop h3{margin:0 0 8px}
 #srQ{margin:0}
 .srck{font-size:20px;color:var(--acc);min-width:26px}
-.fabtip{position:fixed;right:76px;bottom:calc(160px + env(safe-area-inset-bottom));max-width:200px;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 10px;font-size:12px;z-index:16;box-shadow:0 2px 10px rgba(0,0,0,.4)}
-body.disp .fabtip,body.sel .fabtip,body.nofab .fabtip,body.fabOff .fabtip{display:none}
 button,.btn,.srow,.chip,.ic{touch-action:manipulation}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #szDn,#szUp{min-width:64px;min-height:48px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
@@ -173,6 +168,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .sec2{margin:14px 0 6px;color:var(--acc);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
 #libTop .top{flex-wrap:wrap}.adv{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:0 12px}.adv summary{padding:14px 0;font-weight:700;font-size:15px}
 .seg3{display:flex;gap:6px;margin-top:8px}.seg3 .chip{flex:1;text-align:center;min-height:40px}
+
+#onSur,#srBack{display:none!important}#srTop{margin-top:12px}#srRes{margin-top:6px}#hmPlay{margin-top:18px}.aiic{width:22px;height:22px;border-radius:50%;background:#fff;padding:3px;box-sizing:border-box;vertical-align:middle;margin-right:6px}.aib{display:flex;gap:6px;flex-wrap:wrap}.aib .tb{flex:1;min-width:96px}
 </style>
 </head>
 <body>
@@ -180,25 +177,26 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <section id="v-home" class="view">
     <div class="top" style="padding-left:0;padding-right:0"><span class="dot"></span><h1>Subtext</h1></div>
     <div id="banner"></div>
-    <form id="hmForm" action="#" class="row" style="flex-wrap:nowrap"><input id="hmQ" class="grow" type="search" dir="auto" enterkeyhint="search" placeholder="Search a quote, or say how you feel" autocomplete="off" aria-label="Search a quote"><button id="hmGo" class="btn go" type="submit" aria-label="Search"><span data-ic="search"></span>Search</button></form>
-    <button id="hmShow" class="hmBig go" type="button">&#9654; Play my quotes</button>
+    <div id="srTop"><form id="srForm" class="row" action="#" style="flex-wrap:nowrap"><input id="srQ" class="grow" type="search" enterkeyhint="search" dir="auto" placeholder="Search a quote, or say how you feel" autocomplete="off" aria-label="Search a quote"><button class="btn go" id="srGo" type="submit"><span data-ic="search"></span>Search</button></form><div class="seg3" id="srScope"><button class="chip" type="button" data-sc="mine" aria-pressed="true" id="scMine">My quotes</button><button class="chip" type="button" data-sc="online" aria-pressed="false">&#127760; Web</button><button class="chip" type="button" data-sc="ai" aria-pressed="false">&#10024; Ask AI</button></div><div class="row" id="srBack" hidden style="margin-top:8px"><button class="chip" type="button" id="onSur" hidden>&#127922; Surprise me</button></div></div>
+    <div id="srRes"></div>
+    <div id="hmPlay"><button id="hmShow" class="hmBig go" type="button">&#9654; Play my quotes</button><div class="mut" style="text-align:center;margin:10px 0 6px;font-size:13px">or play only</div><div class="chips" id="hmOpts" style="justify-content:center;flex-wrap:wrap"><button class="chip" type="button" data-p="fav">&#9825; Favorites</button><button class="chip" type="button" data-p="author">An author</button><button class="chip" type="button" data-p="topic">A topic</button><button class="chip" type="button" data-p="list">A list</button></div></div>
   </section>
 
   <section id="v-stage" class="view" hidden>
     <div id="bgLayer"></div>
     <div id="tbar"><i></i></div>
-    <div class="top" style="padding-left:0;padding-right:0"><span class="dot"></span><h1>Subtext Lite</h1></div>
-    <div class="row src" id="srcRow"><button id="homeBtn" class="btn sm" type="button" aria-label="Home" title="Home" data-ic="home"></button><button id="srcBtn" class="btn sm aa" type="button" aria-label="Text size" title="Text size">Aa</button><button id="setBtn" class="btn sm" type="button" aria-label="Auto-play and look settings" data-ic="sliders"></button><button id="dispBtn" class="btn sm" type="button" aria-label="Display mode, hide the controls" data-ic="eye"></button></div><div style="text-align:center"><button id="srcCap" class="btn sm" type="button" aria-label="What plays on the Stage" style="margin-top:6px;font-size:12px"></button></div>
+    <div class="top" style="padding-left:0;padding-right:0"><span class="dot"></span><h1>Subtext</h1></div>
+    <div class="row src" id="srcRow"><button id="srcBtn" class="btn sm aa" hidden type="button" aria-label="Text size" title="Text size">Aa</button><button id="setBtn" class="btn sm" hidden type="button" aria-label="Auto-play and look settings" data-ic="sliders"></button><button id="dispBtn" class="btn sm" type="button" aria-label="Display mode, hide the controls" data-ic="eye"></button></div><div style="text-align:center"><button id="srcCap" class="btn sm" type="button" aria-label="What plays on the Stage" style="margin-top:6px;font-size:12px"></button></div>
     <div class="stageBody" id="stageBody"><p id="sq" dir="auto"></p><div id="sa" dir="auto"></div><div id="sx"></div><div id="sm" class="row" style="justify-content:center;flex-wrap:wrap;gap:6px;margin-top:8px"></div></div>
     <div class="actions" id="stageActions"></div>
-    <div class="mut hint" style="text-align:center">Swipe left for the next quote, right to go back</div>
+    <div class="mut hint" id="swHint" style="text-align:center">Swipe left for the next quote, right to go back</div>
   </section>
 
   <section id="v-lib" class="view" hidden>
     <div id="libTop">
       <div class="top" style="padding-left:0;padding-right:0"><button class="btn sm backBtn" type="button" aria-label="Back" data-ic="back"></button><h1>My quotes</h1><span class="mut" id="libCount"></span><button class="btn sm" id="libSelBtn" type="button" aria-pressed="false">Select</button></div>
       <div class="row" style="margin:6px 0"><button class="btn sm go grow" id="libAddBtn" type="button">+ Add quote</button><button class="btn sm grow" id="libPlus" type="button">+ New list</button></div>
-      <input id="libSearch" type="search" placeholder="Search quotes, authors, topics" autocomplete="off">
+      <div class="row" style="flex-wrap:nowrap"><input id="libSearch" class="grow" type="search" placeholder="Search quotes, authors, topics" autocomplete="off"><button class="chip" id="libFilt" type="button" aria-pressed="false">Filter &#9662;</button></div>
       <div class="chips" id="libChips"></div>
       <div class="sel2" id="libSel"></div>
       <div class="sel2" id="libLenRow"><button class="chip" id="libLen" type="button" aria-pressed="false" style="width:100%">Length: any</button><select id="libSort" aria-label="Sort"><option value="">Sort: as added</option><option value="auth">Author A to Z</option><option value="short">Shortest first</option><option value="long">Longest first</option></select></div>
@@ -221,28 +219,25 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <section id="v-more" class="view" hidden>
     <div class="top" style="padding-left:0;padding-right:0"><button class="btn sm backBtn" type="button" aria-label="Back" data-ic="back"></button><h1>More</h1></div>
     <div class="mrow"><b>Import quotes</b><div class="mut">From one or several Subtext JSON files. It merges: nothing you have is overwritten.</div><div style="margin-top:8px"><label class="btn" for="impFile" style="margin:0;color:var(--txt)">Choose files</label><input id="impFile" type="file" multiple accept=".json,application/json,text/plain" style="display:none"></div></div>
-    <div class="mrow"><b>Export / backup</b><div class="mut" id="bkStatus"></div><div class="row" style="margin-top:8px"><button id="exDl" class="btn go" type="button">Download file</button><button id="exSh" class="btn" type="button">Share file</button></div></div>
+    <div class="mrow"><b>Back up my quotes</b><div class="mut" id="bkStatus"></div><div class="row" style="margin-top:8px"><button id="exDl" class="btn go" type="button">Download file</button><button id="exSh" class="btn" type="button">Share file</button></div></div>
     <div class="mrow"><b>Theme</b><div class="seg" style="margin-top:8px" id="themeSeg"><button type="button" data-th="auto">Auto</button><button type="button" data-th="dark">Dark</button><button type="button" data-th="light">Light</button></div></div>
     <div class="mrow"><b>Starter quotes</b><div class="mut" id="pkTxt"></div><div style="margin-top:8px"><button id="pkBtn" class="btn" type="button">Load starter pack</button></div></div>
     <div class="mrow"><b>Install on the home screen</b><div class="mut" id="instTxt"></div><div style="margin-top:8px"><button id="instBtn" class="btn" type="button" hidden>Install</button></div></div>
     <details id="advBox" class="adv"><summary>Advanced</summary>
     <div class="mrow"><b>Sync with the PC app</b><div class="mut" id="syTxt"></div><div class="mut">Moves quotes, lists, favorites and translations both ways. Nothing is deleted or overwritten silently, and you see a preview first.</div><div class="row" style="margin-top:8px"><button id="sySave" class="btn go" type="button">Save sync file</button><label class="btn" for="syFile" style="margin:0;color:var(--txt)">Open sync file</label><input id="syFile" type="file" accept=".json,application/json,text/plain" style="display:none"></div><div id="syFolderRow" class="row" style="margin-top:8px"><button id="syPick" class="btn" type="button">Choose folder</button><button id="syNow" class="btn" type="button">Sync now</button><button id="syAutoB" class="chip" type="button" aria-pressed="false">Auto-save after changes</button><button id="syOpenB" class="chip" type="button" aria-pressed="false">Check on open</button></div></div>
     <div class="mrow" id="gRow"><b>Google Drive sync (automatic)</b><div class="mut" id="gTxt"></div><div class="mut" id="gUri" style="word-break:break-all"></div><input id="gClient" placeholder="Google client ID" autocomplete="off" style="width:100%;margin-top:8px"><div class="row" style="margin-top:8px"><button id="gSaveId" class="btn" type="button">Save ID</button><button id="gIn" class="btn go" type="button">Sign in</button><button id="gNow" class="btn" type="button">Sync now</button><button id="gOut" class="btn" type="button">Sign out</button><button id="gAutoB" class="chip" type="button" aria-pressed="false">Auto-sync</button></div><div class="mut" style="margin-top:6px">Uses a hidden app folder in your Drive. A newer version is never merged without showing you a preview first. Deletions sync here and are Undo-able.</div></div>
-    <div class="mrow"><b>Search button</b><div class="mut">The round magnifier floats over the Stage and Library. Drag it anywhere. Hide it if it is in the way.</div><div class="row" style="margin-top:8px;flex-wrap:wrap"><button id="fabTog" class="btn" type="button">Hide</button><button id="fabReset" class="btn" type="button">Reset place</button><button id="moreSearch" class="btn go" type="button">Search quotes</button></div></div>
     <div class="mrow"><b>Translate to</b><div class="mut">Hebrew quotes go to English. Other quotes go to this language.</div><div class="chips" id="toChips" style="flex-wrap:wrap;margin-top:6px"></div></div>
     <div class="mrow"><b>Find duplicates</b><div class="mut">Finds copies and near-copies of a quote. You review each group and choose which to keep.</div><div style="margin-top:8px"><button id="dupBtn" class="btn" type="button">Find duplicates...</button></div></div>
     <div class="mrow"><b>Front screen icons</b><div class="mut">Choose which 5 buttons show under the quote. Translate is on by default; Share is in the quote menu.</div><div style="margin-top:8px"><button id="icBtn" class="btn" type="button">Choose icons</button></div></div>
     <div class="mrow"><b>Stage look</b><div class="mut">Auto-play, animation, colours, background and picture. Reset gives the plain original Stage. Your quotes are not touched, and you can undo.</div><div style="margin-top:8px"><button id="rstBtn" class="btn" type="button">Reset to the plain original look</button></div></div>
     <div class="mrow"><b>Setup</b><div class="mut">Run the welcome steps again.</div><div class="row" style="margin-top:8px"><button id="wzBtn" class="btn" type="button">Welcome steps</button></div></div>
-    <div class="mrow"><b>Share Subtext Lite</b><div class="mut">A friend scans this with the phone camera to open the app.</div><div id="qrBox" style="width:180px;margin:10px 0;background:#fff;border-radius:8px;overflow:hidden"></div><div class="mut" style="word-break:break-all"></div><div style="margin-top:8px"><button id="qrCopy" class="btn" type="button">Copy link</button></div></div>
+    <div class="mrow"><b>Share Subtext</b><div class="mut">A friend scans this with the phone camera to open the app.</div><div id="qrBox" style="width:180px;margin:10px 0;background:#fff;border-radius:8px;overflow:hidden"></div><div class="mut" style="word-break:break-all"></div><div style="margin-top:8px"><button id="qrCopy" class="btn" type="button">Copy link</button></div></div>
     <div class="mrow"><b>Reflection notes</b><div class="mut" id="notesTxt"></div><div class="row" style="margin-top:8px"><button id="dayBtn" class="btn" type="button">This day</button><button id="notesBtn" class="btn" type="button">All notes</button></div></div>
     <div class="mrow"><b>Clear all my quotes</b><div class="mut">Removes every quote and list from this phone. You can undo right after.</div><div style="margin-top:8px"><button id="clrBtn" class="btn danger" type="button">Clear everything...</button></div></div>
     </details>
     <div class="mrow" style="border:0"><b>About</b><div class="mut" id="aboutTxt"></div></div>
   </section>
 
-  <div id="fabTip" class="fabtip" hidden>Drag the magnifier anywhere. Hide it in More.</div>
-  <button id="fab" class="fab" type="button" aria-label="Search quotes" data-ic="search"></button>
   <nav id="tabs" aria-label="Main">
     <button type="button" data-v="home" aria-current="true"><span data-ic="home"></span>Home</button>
     <button type="button" data-v="lib"><span data-ic="book"></span>My quotes</button>
@@ -256,7 +251,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.27.4';
+var VERSION = '0.28.0';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -359,7 +354,7 @@ function authors() { var m = {}; S.quotes.forEach(function (q) { var a = q.attri
 function topics() { var m = {}; S.quotes.forEach(function (q) { (q.tags || []).forEach(function (t) { m[t] = (m[t] || 0) + 1; }); }); return Object.keys(m).sort().map(function (t) { return [t, m[t]]; }); }
 function plain(q) { return '"' + q.text + '" - ' + (q.attribution || 'Unknown'); }
 var cur = 'stage';
-var prevView = 'stage';
+var prevView = 'stage'; var HINTC = 0; var LFO = false;
 function show(v) {
 if (v !== cur) prevView = cur; cur = v;
 $$('.view').forEach(function (e) { e.hidden = e.id !== 'v-' + v; });
@@ -367,7 +362,8 @@ $$('#tabs button').forEach(function (b) { b.setAttribute('aria-current', b.datas
 if (v !== 'lib') { if (SEL.on) selOff(); scHide(); topRefresh(); }
 if (v === 'lib') renderLib(); if (v === 'more') renderMore(); if (v === 'stage') renderStage();
 if (v === 'add') renderAdd();
-document.body.classList.toggle('nofab', v !== 'stage' && v !== 'lib'); timerSync();
+if (v === 'stage') { if (!HINTC) { HINTC = 1; S.set.hintN = (S.set.hintN || 0) + 1; save(); } $('#swHint').hidden = S.set.hintN > 3; }
+if (v === 'home' && SRAPI) SRAPI.redraw(); timerSync();
 }
 var stageId = null, hist = [], shownKey = '', animT = [], tm = { left: 0, paused: false, iv: 0 }, wl = null, wlBusy = false;
 var SIZES = [0.85, 1, 1.2, 1.45], ANIMS = ['none', 'fade', 'words', 'type', 'spot', 'wave'], TIMERS = [0, 5, 10, 20, 60];
@@ -498,7 +494,7 @@ layer.style.backgroundImage = img.length ? img.join(',') : 'none'; layer.style.b
 function renderStage() {
 var q = stageId ? byId(stageId) : null;
 if (!q || (pool().indexOf(q) < 0)) { q = pick(null); stageId = q ? q.id : null; }
-var pln = playLen(); $('#srcCap').textContent = 'Playing: ' + srcName() + ' (' + pool().length + ')' + (pln.min || pln.max ? ' - ' + lenText(pln.min, pln.max).toLowerCase() : '');
+var pln = playLen(); $('#srcCap').textContent = 'Playing: ' + srcName() + ' (' + pool().length + ')' + (pln.min || pln.max ? ' - ' + lenText(pln.min, pln.max).toLowerCase() : '') + ' \u25be';
 var sq = $('#sq'), sa = $('#sa'), sx = $('#sx'), acts = $('#stageActions');
 if (!q) {
 shownKey = ''; setQuoteText(sq, 'No quotes here yet.', 'none'); sq.className = 's3'; sa.textContent = (pln.min || pln.max) ? 'No quotes of this length. Change what plays.' : 'Add a quote, import a file, or change what is playing.'; sx.textContent = ''; acts.innerHTML = ''; moodBar(null); renderBanner(); updateBar(); return;
@@ -520,9 +516,9 @@ share: ['<button class="ic" id="aShare" type="button" aria-label="Share">' + ic(
 tr: ['<button class="ic trb' + (trIdx(q) > 0 ? ' on' : '') + '" id="aTr" type="button" aria-label="' + (hasTr ? 'Show translation' : 'Translate this quote') + '">' + ic('globe') + '<i class="bd ' + (hasTr ? 'has' : 'add') + '">' + (hasTr ? '&#10003;' : '+') + '</i></button>', function () { if (!hasTr) { trForm(q.id, '', true); return; } S.set.tr = (trIdx(q) + 1) % (q.translations.length + 1); save(); renderStage(); }],
 next: ['<button class="ic" id="aNext" type="button" aria-label="Next quote">' + ic('shuffle') + '</button>', next]
 }, ids = fiList();
-acts.innerHTML = ids.map(function (k) { return BT[k][0]; }).join('') + '<button class="ic" id="aMore" type="button" aria-label="More: notes, more like this, lists">' + ic('dots') + '</button>';
+acts.innerHTML = ids.map(function (k) { return BT[k][0]; }).join('') + '<button class="ic" id="aMore" type="button" aria-label="More">' + ic('dots') + '</button>';
 ids.forEach(function (k) { $('#a' + k.charAt(0).toUpperCase() + k.slice(1)).onclick = BT[k][1]; });
-$('#aMore').onclick = function () { quoteSheet(q.id); };
+$('#aMore').onclick = function () { stageMenu(q); };
 moodBar(q); renderBanner(); updateBar();
 }
 function toggleFav(id) { var q = byId(id); if (!q) return; q.favorite = !q.favorite; touch(); save(); renderAll(); }
@@ -641,7 +637,7 @@ document.addEventListener('keydown', function (e) { if (cur !== 'stage' || /INPU
 function daysSince(ts) { return ts ? Math.floor((Date.now() - ts) / 86400000) : null; }
 function needsBackup() {
 var ch = S.set.changes || 0; if (!ch) return false; if (Date.now() < (S.set.snooze || 0)) return false;
-var d = daysSince(S.set.lastExport); return ch >= 5 && (d === null || d >= 3) || (d !== null && d >= 14);
+var d = daysSince(S.set.lastExport); return ch >= 20 || (d !== null && d >= 14);
 }
 function renderBanner() {
 var b = $('#banner');
@@ -674,7 +670,7 @@ var showFilters = !(L.filter === 'lists' && !L.list);
 if (!showFilters && SEL.on) selOff();
 libChrome(showFilters);
 $('#libSel').style.display = showFilters ? '' : 'none';
-$('#libSearch').style.display = showFilters ? '' : 'none'; $('#libLenRow').style.display = showFilters ? '' : 'none';
+$('#libSearch').style.display = showFilters ? '' : 'none'; $('#libLenRow').style.display = showFilters && (LFO || SEL.on) ? '' : 'none'; $('#libFilt').style.display = showFilters ? '' : 'none'; $('#libFilt').setAttribute('aria-pressed', LFO); $('#libFilt').textContent = LFO ? 'Filter \u25b4' : 'Filter \u25be';
 $('#libLen').textContent = 'Quote length: ' + (L.min || L.max ? lenText(L.min, L.max).replace(' words', '').toLowerCase() : 'any'); $('#libLen').setAttribute('aria-pressed', !!(L.min || L.max)); $('#libSort').value = L.sort;
 if (showFilters) {
 $('#libSel').innerHTML = '<select id="selAuth" aria-label="Author"><option value="">All authors</option>' + authors().map(function (a) { return '<option value="' + esc(a[0]) + '"' + (L.author === a[0] ? ' selected' : '') + '>' + esc(a[0]) + ' (' + a[1] + ')</option>'; }).join('') + '</select>' +
@@ -725,21 +721,24 @@ sheet('<h3 dir="auto">' + esc(q.text.length > 120 ? q.text.slice(0, 117) + '...'
 '<button class="srow" data-a="stage">' + ic('play') + ' Show on Stage</button>' +
 '<button class="srow" data-a="fav">' + ic('heart', q.favorite) + ' ' + (q.favorite ? 'Remove from favorites' : 'Add to favorites') + '</button>' +
 '<button class="srow" data-a="list">' + ic('list') + ' Add to list...</button>' +
-'<button class="srow" data-a="notes">' + ic('edit') + ' Notes...' + (notesOf(id).length ? ' (' + notesOf(id).length + ')' : '') + '</button>' +
-'<button class="srow" data-a="mood">' + ic('mood') + ' Helps with a mood...</button>' +
-'<button class="srow" data-a="rel">' + ic('shuffle') + ' More like this...</button>' +
-'<button class="srow" data-a="tr">' + ic('globe') + ' Translation...' + (trList(q).length ? ' (' + trList(q).length + ')' : '') + '</button>' +
 '<button class="srow" data-a="share">' + ic('share') + ' Share...</button>' +
 '<button class="srow" data-a="edit">' + ic('edit') + ' Edit</button>' +
+'<button class="srow" data-a="more">' + ic('dots') + ' More...</button>' +
 '<button class="srow" data-a="del" style="color:var(--danger)">' + ic('trash') + ' Delete</button>',
 function (sh) {
 $$('.srow', sh).forEach(function (b) {
 b.onclick = function () {
 var a = b.dataset.a; closeSheet();
-if (a === 'stage') showOnStage(id); else if (a === 'fav') toggleFav(id); else if (a === 'list') listPicker(id);
+if (a === 'more') return moreSheet(id); if (a === 'stage') showOnStage(id); else if (a === 'fav') toggleFav(id); else if (a === 'list') listPicker(id);
 else if (a === 'notes') notesSheet(id); else if (a === 'rel') relatedSheet(id); else if (a === 'mood') markSheet(id); else if (a === 'tr') trSheet(id); else if (a === 'share') shareSheet(q); else if (a === 'edit') openEdit(id); else if (a === 'del') delQuote(id);
 };
 });
+});
+}
+function moreSheet(id) {
+var q = byId(id); if (!q) return;
+sheet('<h3>More for this quote</h3><button class="srow" data-a="notes">' + ic('edit') + ' Notes...' + (notesOf(id).length ? ' (' + notesOf(id).length + ')' : '') + '</button><button class="srow" data-a="rel">' + ic('shuffle') + ' More like this...</button><button class="srow" data-a="tr">' + ic('globe') + ' Translation...' + (trList(q).length ? ' (' + trList(q).length + ')' : '') + '</button>' + (S.set.moodsOn ? '<button class="srow" data-a="mood">' + ic('mood') + ' Helps with a mood...</button>' : ''), function (sh) {
+$$('.srow', sh).forEach(function (b) { b.onclick = function () { var a = b.dataset.a; closeSheet(); if (a === 'notes') notesSheet(id); else if (a === 'rel') relatedSheet(id); else if (a === 'mood') markSheet(id); else if (a === 'tr') trSheet(id); }; });
 });
 }
 function delQuote(id) { act('Quote deleted', function () { S.quotes = S.quotes.filter(function (q) { return q.id !== id; }); S.lists.forEach(function (l) { l.ids = l.ids.filter(function (i) { return i !== id; }); }); touch(); }); }
@@ -1311,7 +1310,7 @@ function libLenSheet() { lenSheet('Quote length in words', { min: L.min, max: L.
 function playLenSheet() { lenSheet('Quote length in words (what plays)', { min: S.set.lenMin, max: S.set.lenMax }, countIn, function (mn, mx) { S.set.lenMin = mn; S.set.lenMax = mx; save(); stageId = null; hist = []; shownKey = ''; renderStage(); tm.left = S.set.timer * 1000; }); }
 function playLen() { return { min: cleanLen(S.set.lenMin), max: cleanLen(S.set.lenMax) }; }
 function updateWc() { var e = $('#fWc'); if (e) e.textContent = wordsTag(wordsOf($('#fText').value)); }
-$('#fText').addEventListener('input', updateWc); $('#libLen').onclick = libLenSheet; $('#libSort').onchange = function () { L.sort = this.value; L.limit = 60; renderLib(); };
+$('#fText').addEventListener('input', updateWc); $('#libLen').onclick = libLenSheet; $('#libFilt').onclick = function () { LFO = !LFO; renderLib(); }; $('#libSort').onchange = function () { L.sort = this.value; L.limit = 60; renderLib(); };
 var SEL = { on: false, ids: {} };
 function selList() { var a = []; libItems().forEach(function (q) { if (SEL.ids[q.id]) a.push(q.id); }); return a; }
 function selOff() { SEL.on = false; SEL.ids = {}; document.body.classList.remove('sel'); }
@@ -1366,7 +1365,7 @@ function libNewList() {
 askName('New list', '', function (n) { var had = listByName(n), l = createList(n); if (!l) return; save(); renderAll(); toast(had ? 'A list named "' + l.name + '" already exists' : 'List "' + l.name + '" created'); });
 }
 function libChrome(showFilters) {
-var s = $('#libSelBtn'); s.style.display = showFilters ? '' : 'none'; s.setAttribute('aria-pressed', SEL.on); s.textContent = SEL.on ? 'Cancel' : 'Select';
+var s = $('#libSelBtn'); s.style.display = showFilters && (LFO || SEL.on) ? '' : 'none'; s.setAttribute('aria-pressed', SEL.on); s.textContent = SEL.on ? 'Cancel' : 'Select';
 document.body.classList.toggle('sel', SEL.on);
 }
 function libTail() { selBar(); scRefresh(); }
@@ -1665,27 +1664,27 @@ return c;
 function moodsNew(o) { return moodsApply(o, true); }
 function mergeMoods(o, remap) { return moodsApply(o, false, remap); }
 var FI = [['fav', 'Favorite'], ['play', 'Auto-play'], ['listen', 'Listen'], ['tr', 'Translate'], ['share', 'Share'], ['next', 'Next quote']];
-var FI_DEF = ['fav', 'play', 'listen', 'tr', 'next'];
+var FI_DEF = ['fav', 'next'];
 function fiList() {
 var a = Array.isArray(S.set.icons) ? S.set.icons : [], seen = {}, ok = a.every(function (k) { var v = FI.some(function (f) { return f[0] === k; }) && !seen[k]; seen[k] = 1; return v; });
-return ok && a.length === 5 ? a.slice() : FI_DEF.slice();
+return ok && a.length >= 1 && a.length <= 5 ? a.slice() : FI_DEF.slice();
 }
 function fiName(k) { return FI.filter(function (f) { return f[0] === k; })[0][1]; }
 function fiSheet() {
 var w = fiList();
 function draw(sh) {
 var rest = FI.map(function (f) { return f[0]; }).filter(function (k) { return w.indexOf(k) < 0; });
-var h = '<h3>Front screen icons</h3><div class="mut">Choose 5. More (the dots) is always shown. Left-off items stay in the quote menu.</div>';
+var h = '<h3>Front screen icons</h3><div class="mut">Choose up to 5. More (the dots) is always shown. Left-off items stay in the More menu.</div>';
 w.forEach(function (k, i) {
 h += '<div class="srow"><button class="chip" type="button" data-t="' + k + '" aria-pressed="true" aria-label="Hide ' + fiName(k) + '">&#10003;</button><span class="grow">' + fiName(k) + '</span>' +
 '<button class="chip" type="button" data-u="' + i + '" aria-label="Move up"' + (i ? '' : ' disabled') + '>&uarr;</button><button class="chip" type="button" data-d="' + i + '" aria-label="Move down"' + (i < w.length - 1 ? '' : ' disabled') + '>&darr;</button></div>';
 });
 rest.forEach(function (k) { h += '<div class="srow"><button class="chip" type="button" data-t="' + k + '" aria-pressed="false" aria-label="Show ' + fiName(k) + '">&nbsp;</button><span class="grow mut">' + fiName(k) + '</span></div>'; });
 h += '<div class="srow"><span class="grow mut">More (dots)</span><span class="mut">always on</span></div>';
-h += '<div class="row" style="margin-top:10px"><button class="btn go grow" id="fiDone" type="button"' + (w.length === 5 ? '' : ' disabled') + '>' + w.length + ' of 5 chosen' + (w.length === 5 ? ' - Done' : '') + '</button><button class="btn" id="fiReset" type="button">Reset</button></div>';
+h += '<div class="row" style="margin-top:10px"><button class="btn go grow" id="fiDone" type="button"' + (w.length >= 1 ? '' : ' disabled') + '>' + w.length + ' of 5 chosen' + (w.length >= 1 ? ' - Done' : '') + '</button><button class="btn" id="fiReset" type="button">Reset</button></div>';
 sh.innerHTML = h; bind(sh);
 }
-function commit() { if (w.length === 5) { S.set.icons = w.slice(); save(); renderStage(); } }
+function commit() { if (w.length >= 1) { S.set.icons = w.slice(); save(); renderStage(); } }
 function bind(sh) {
 $$('[data-t]', sh).forEach(function (b) { b.onclick = function () {
 var k = b.dataset.t, i = w.indexOf(k);
@@ -1699,6 +1698,15 @@ $('#fiDone').onclick = closeSheet;
 sheet('', function (sh) { draw(sh); });
 }
 $('#icBtn').onclick = fiSheet;
+function stageMenu(q) {
+sheet('<h3>Options</h3><button class="srow" data-m="size"><span class="aa2">Aa</span> Text size</button><button class="srow" data-m="play">' + ic('sliders') + ' Auto-play and look</button><button class="srow" data-m="listen">' + ic('speaker') + ' Listen</button><button class="srow" data-m="tr">' + ic('globe') + ' Translate</button><button class="srow" data-m="share">' + ic('share') + ' Share</button><button class="srow" data-m="quote">' + ic('dots') + ' Quote options...</button>', function (sh) {
+$$('.srow', sh).forEach(function (b) { b.onclick = function () {
+var m = b.dataset.m; closeSheet();
+if (m === 'size') sizeSheet(); else if (m === 'play') playSheet(); else if (m === 'listen') listen(q); else if (m === 'share') shareSheet(q); else if (m === 'quote') quoteSheet(q.id);
+else if (m === 'tr') { var has = q.translations && q.translations.length; if (!has) trForm(q.id, '', true); else { S.set.tr = (trIdx(q) + 1) % (q.translations.length + 1); save(); renderStage(); } }
+}; });
+});
+}
 var TH = { t: { hope: 'hope hopeful brighter tomorrow believe faith light', resilience: 'resilience persist persevere endure survive stronger storm adversity pass darkest', comfort: 'comfort peace calm heal healing tears sorrow grief gentle', happiness: 'happy happiness joy smile laughter cheer grateful', humor: 'funny humor humour joke witty laugh', motivation: 'motivation inspire action begin start effort goal discipline drive' },
 w: { 'cheer me up': 'happiness hope humor', 'cheer up': 'happiness hope humor', 'bad day': 'resilience comfort hope', 'feeling down': 'comfort hope resilience', 'give up': 'resilience motivation', 'motivate me': 'motivation', 'sad': 'comfort hope' } };
 function themesLoad() {
@@ -1789,71 +1797,53 @@ var p2 = { themes: p.themes, tw: p.tw, fav: p.fav, tr: p.tr, he: p.he, short: p.
 if (!from.length) return null; var res = srchRun(q, p2); return res.length ? { res: res, from: from, to: to } : null;
 }
 function srchHist(q) { var h = (S.set.srh || []).filter(function (x) { return x !== q; }); h.unshift(q); S.set.srh = h.slice(0, 8); save(); }
-function srchSheet(init, mode) {
-sheet('<div id="srTop"><h3>Search</h3><form id="srForm" class="row" action="#"><input id="srQ" class="grow" type="search" enterkeyhint="search" dir="auto" placeholder="Ask in your own words" autocomplete="off"><button class="btn go" id="srGo" type="submit">Search</button></form><div class="seg3" id="srScope"><button class="chip" type="button" data-sc="mine" aria-pressed="true" id="scMine">My quotes</button><button class="chip" type="button" data-sc="online" aria-pressed="false">&#127760; Web</button><button class="chip" type="button" data-sc="ai" aria-pressed="false">&#10024; Ask AI</button></div><div class="row" id="srBack" hidden style="margin-top:8px"><button class="chip" type="button" id="onSur" hidden style="border-color:var(--acc);color:var(--acc)">&#127922; Surprise me</button></div></div><div id="srRes"></div>', function (sh) {
+var SRAPI = null;
+function srchSheet(init, mode) { show('home'); if (SRAPI) SRAPI.open(init, mode); }
+(function (sh) {
 var inp = $('#srQ'), res = $('#srRes'), cur = [], pg = 0, PS = 5, searched = '', lastQ = '', sel = {}, selMode = false, pend = '', scope = 'mine';
 function ids(all) { return cur.map(function (m) { return m.q.id; }).filter(function (i) { return all || sel[i]; }); }
-function keep(fn) { var y = $('#sheet').scrollTop; fn(); draw(); $('#sheet').scrollTop = y; sheetTopRefresh(); }
+var VW = $('#v-home'); function keep(fn) { var y = VW.scrollTop; fn(); draw(); VW.scrollTop = y; }
 function setScope(s2, run) { if (s2 === 'mine' && !run) $('#scMine').textContent = 'My quotes'; scope = s2; $$('[data-sc]', sh).forEach(function (c) { c.setAttribute('aria-pressed', String(c.dataset.sc === s2)); }); sel = {}; selMode = false; $('#onSur').hidden = s2 !== 'online'; $('#srBack').hidden = s2 !== 'online'; lastQ = '\u0000'; draw(!run); }
+function PL(hide) { $('#hmPlay').hidden = hide; }
 function draw(blank) {
-if (scope === 'ai') { var aq = blank ? '' : inp.value.trim(); if (!aq) { res.innerHTML = '<p class="mut">Type what you want in the box above, for example "courage in hard times" or "funny quotes about work", press Search, then pick an AI.</p>'; return; } srchAI(res, aq); return; }
-if (scope === 'online') { var oq = blank ? '' : inp.value.trim(); if (!oq) { res.innerHTML = '<p class="mut">Type a name or a topic and press Search: Wikiquote, DummyJSON, Type.fit and QuoteSlate are asked. Or press Surprise me above for random quotes. Results are not checked.</p>'; return; } srchOnline(res, oq); return; }
-var q = blank ? '' : inp.value, fz = null; if (q !== lastQ) { pg = 0; lastQ = q; sel = {}; selMode = false; pend = ''; } cur = srchRun(q); if (!cur.length && norm(q)) { fz = srchFuzzy(q); if (fz) cur = fz.res; }
+if (scope === 'ai') { PL(false); srchAI(res, blank ? '' : inp.value.trim()); return; }
+if (scope === 'online') { var oq = blank ? '' : inp.value.trim(); PL(!!oq); if (!oq) { res.innerHTML = '<p class="mut">Type a name or a topic and press Search: Wikiquote, DummyJSON, Type.fit and QuoteSlate are asked. Or press Surprise me above for random quotes. Results are not checked.</p>'; return; } srchOnline(res, oq); return; }
+var q = blank ? '' : inp.value, fz = null; if (q !== lastQ) { pg = 0; lastQ = q; sel = {}; selMode = false; pend = ''; } PL(!!norm(q)); cur = srchRun(q); if (!cur.length && norm(q)) { fz = srchFuzzy(q); if (fz) cur = fz.res; }
 if (!norm(q)) {
 var hs = S.set.srh || [], h0 = '<p class="mut">Type what you want, then press Search: "short quotes about courage", "by einstein", "my favorites in Hebrew". Searches text, author, topics, notes and translations of your ' + S.quotes.length + ' quotes, offline.</p>';
 if (hs.length) h0 += '<div class="mut" style="font-size:12px;margin:8px 0 4px">Recent searches</div><div class="chips" style="flex-wrap:wrap">' + hs.map(function (x, i) { return '<button class="chip" type="button" data-h="' + i + '">' + esc(clip(x, 28)) + '</button>'; }).join('') + '<button class="chip" type="button" id="srHClr">Clear</button></div>';
-res.innerHTML = h0 + '<div class="mut" style="margin-top:10px;font-size:12px">Lite ' + VERSION + '</div>';
+res.innerHTML = h0;
 $$('[data-h]', res).forEach(function (b) { b.onclick = function () { inp.value = hs[+b.dataset.h]; draw(); srchHist(inp.value); }; });
 if ($('#srHClr')) $('#srHClr').onclick = function () { S.set.srh = []; save(); draw(); };
 return;
 }
-var pr = srchParse(q), why = '<div class="mut" style="font-size:12px;margin-bottom:4px">Understood: ' + esc(pr.notes.join(' - ') || q) + (cur.length && !cur[0].full ? ' (closest matches)' : '') + '</div>' + (fz ? '<div style="font-size:13px;margin-bottom:4px">No exact match for <b>' + esc(fz.from.join(', ')) + '</b>. Showing <b>' + esc(fz.to.join(', ')) + '</b>.</div>' : '');
+var pr = srchParse(q), why = (pr.themes.length ? '<div class="mut" style="font-size:12px;margin-bottom:4px">Looking for: ' + esc(pr.themes.join(', ')) + (cur.length && !cur[0].full ? ' (closest matches)' : '') + '</div>' : '') + (fz ? '<div style="font-size:13px;margin-bottom:4px">No exact match for <b>' + esc(fz.from.join(', ')) + '</b>. Showing <b>' + esc(fz.to.join(', ')) + '</b>.</div>' : '');
 if (!cur.length) { res.innerHTML = '<p class="mut">Nothing close in your quotes. Try the Web or Ask AI tab above.</p>'; $('#scMine').textContent = 'My quotes 0'; return; }
 var N = cur.length, from = pg * PS, shown = Math.min(from + PS, N), ns = ids(false).length; $('#scMine').textContent = 'My quotes ' + N;
 var h = why + '<div class="mut" style="margin:4px 0"><b>From your quotes</b> - ' + N + (N === 1 ? ' quote' : ' quotes') +  (selMode ? ' - ' + ns + ' selected' : '') + '</div><div class="row tbr">';
 var B = function (id, ico, lab, cls, dis) { return '<button class="tb' + (cls ? ' ' + cls : '') + '" id="' + id + '" type="button"' + (dis ? ' disabled' : '') + '><i>' + ico + '</i>' + lab + '</button>'; }, off = selMode && !ns;
-h += B('srPlay', '&#9654;', 'Play', off ? '' : 'go', off) + B('srFav', '&#9825;', 'Favorite', pend === 'fav' && !off ? 'go' : '', off) + B('srList', '&#65291;', 'List', pend === 'list' && !off ? 'go' : '', off);
-if (!selMode) h += B('srSel', '&#9745;', 'Select');
-else h += '</div><div class="row tbr">' + '<button class="tb" id="srAllSel" type="button">Select all</button><button class="tb" id="srNone" type="button">None</button><button class="tb" id="srSel" type="button">Done</button>';
+if (!selMode) h += '<button class="btn go grow" id="srPlay" type="button">&#9654; Play these ' + N + '</button><button class="btn" id="srSel" type="button">Select...</button>';
+else h += B('srPlay', '&#9654;', 'Play', off ? '' : 'go', off) + B('srFav', '&#9825;', 'Favorite', '', off) + B('srList', '&#65291;', 'List', '', off) + '</div><div class="row tbr"><button class="tb" id="srAllSel" type="button">Select all</button><button class="tb" id="srNone" type="button">None</button><button class="tb" id="srSel" type="button">Done</button>';
 h += '</div>';
 cur.slice(from, shown).forEach(function (m) { h += '<button class="srow" data-id="' + esc(m.q.id) + '">' + (selMode ? '<span class="srck">' + (sel[m.q.id] ? '&#9745;' : '&#9744;') + '</span>' : '') + '<span class="grow" dir="auto">' + esc(m.q.text) + '<div class="mut">' + esc(m.q.attribution || '') + '</div></span></button>'; });
 if (N > PS) h += '<div class="row" style="margin-top:8px;gap:6px"><button class="btn grow" id="srPrev" type="button"' + (pg ? '' : ' disabled') + '>&lsaquo; Prev</button><span class="mut" style="flex:1;text-align:center">' + (from + 1) + '-' + shown + ' of ' + N + '</span><button class="btn grow" id="srNext" type="button"' + (shown < N ? '' : ' disabled') + '>Next &rsaquo;</button></div>';
-h += '<div class="mut" style="margin-top:8px;font-size:12px">' + (selMode ? (pend === 'fav' ? 'Tick quotes, then press Favorite.' : pend === 'list' ? 'Tick quotes, then press List.' : 'Tick quotes, then press Play, Favorite or List.') : 'Play plays all ' + N + ' results. Favorite and List let you tick quotes first. Tap a quote for its menu.') + ' The round arrow jumps back to the top. (Lite ' + VERSION + ')</div>';
+h += '<div class="mut" style="margin-top:8px;font-size:12px">' + (selMode ? 'Tick quotes, then press Play, Favorite or List.' : 'Tap a quote for its menu.') + '</div>';
 res.innerHTML = h;
-$('#srPlay').onclick = function () { var l = ids(!selMode); closeSheet(); S.set.src = { t: 'ids', ids: l, name: 'Search: ' + clip(q.trim(), 24) }; save(); stageId = null; hist = []; shownKey = ''; show('stage'); toast('Playing ' + l.length + ' quotes'); };
-function ask(k, word) { keep(function () { selMode = true; sel = {}; pend = k; }); toast('Tick the quotes, then press ' + word); }
-$('#srFav').onclick = function () { if (!selMode) return ask('fav', 'Favorite'); var l = ids(false).filter(function (i) { return !byId(i).favorite; }); act(l.length + ' added to favorites', function () { l.forEach(function (i) { byId(i).favorite = true; }); touch(l.length); }); draw(); };
-$('#srList').onclick = function () { if (!selMode) return ask('list', 'List'); srchAddSheet(ids(false), q); };
+$('#srPlay').onclick = function () { var l = ids(!selMode); S.set.src = { t: 'ids', ids: l, name: 'Search: ' + clip(q.trim(), 24) }; save(); stageId = null; hist = []; shownKey = ''; show('stage'); toast('Playing ' + l.length + ' quotes'); };
+if ($('#srFav')) $('#srFav').onclick = function () { var l = ids(false).filter(function (i) { return !byId(i).favorite; }); act(l.length + ' added to favorites', function () { l.forEach(function (i) { byId(i).favorite = true; }); touch(l.length); }); draw(); };
+if ($('#srList')) $('#srList').onclick = function () { srchAddSheet(ids(false), q); };
 $('#srSel').onclick = function () { keep(function () { selMode = !selMode; sel = {}; }); };
 if ($('#srAllSel')) $('#srAllSel').onclick = function () { keep(function () { cur.forEach(function (m) { sel[m.q.id] = 1; }); }); };
 if ($('#srNone')) $('#srNone').onclick = function () { keep(function () { sel = {}; }); };
-function page(d) { pg += d; draw(); $('#sheet').scrollTop = 0; sheetTopRefresh(); }
+function page(d) { pg += d; draw(); VW.scrollTop = 0; }
 if ($('#srPrev')) $('#srPrev').onclick = function () { page(-1); };
 if ($('#srNext')) $('#srNext').onclick = function () { page(1); };
-$$('.srow', res).forEach(function (b) { b.onclick = function () { if (selMode) { keep(function () { sel[b.dataset.id] = sel[b.dataset.id] ? 0 : 1; }); return; } closeSheet(); quoteSheet(b.dataset.id); }; });
+$$('.srow', res).forEach(function (b) { b.onclick = function () { if (selMode) { keep(function () { sel[b.dataset.id] = sel[b.dataset.id] ? 0 : 1; }); return; } quoteSheet(b.dataset.id); }; });
 }
 $('#srForm').onsubmit = function (e) { e.preventDefault(); searched = inp.value.trim(); draw(); if ((scope !== 'mine' || cur.length) && norm(inp.value)) srchHist(inp.value.trim()); try { inp.blur(); } catch (_) {} };
 $('#onSur').onclick = function () { srchOnline(res, ''); };
-$$('[data-sc]', sh).forEach(function (b) { b.onclick = function () { setScope(b.dataset.sc, !!searched && searched === inp.value.trim()); }; }); if (init) inp.value = init; draw(); if (mode === 'surprise') { setScope('online', false); srchOnline(res, ''); }
-});
-}
-(function () {
-var f = $('#fab'), drag = null, moved = false;
-function place() { var q = S.set.fab; if (q && typeof q.x === 'number') { f.style.right = 'auto'; f.style.bottom = 'auto'; f.style.left = Math.min(Math.max(q.x * window.innerWidth, 4), window.innerWidth - 56) + 'px'; f.style.top = Math.min(Math.max(q.y * window.innerHeight, 4), window.innerHeight - 56) + 'px'; } }
-f.addEventListener('pointerdown', function (e) { var r = f.getBoundingClientRect(); drag = { dx: e.clientX - r.left, dy: e.clientY - r.top, x: e.clientX, y: e.clientY }; moved = false; try { f.setPointerCapture(e.pointerId); } catch (_) {} });
-f.addEventListener('pointermove', function (e) { if (!drag) return; if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 8) moved = true; if (!moved) return;
-S.set.fab = { x: (e.clientX - drag.dx) / window.innerWidth, y: (e.clientY - drag.dy) / window.innerHeight }; place(); e.preventDefault(); });
-f.addEventListener('pointerup', function () { if (drag && moved) save(); drag = null; });
-f.onclick = function () { if (moved) { moved = false; return; } srchSheet(); };
-place();
-window.fabApply = function () { document.body.classList.toggle('fabOff', !!S.set.fabOff); var b = $('#fabTog'); if (b) b.textContent = S.set.fabOff ? 'Show' : 'Hide'; };
-window.fabApply();
-setTimeout(function () { if ((S.set.fabTip || 0) < 3 && !S.set.fab) { S.set.fabTip = (S.set.fabTip || 0) + 1; save(); var tp = $('#fabTip'); if (tp) { tp.hidden = false; setTimeout(function () { tp.hidden = true; }, 7000); } } }, 400);
-f.addEventListener('pointerdown', function () { var tp = $('#fabTip'); if (tp) tp.hidden = true; S.set.fabTip = 9; });
-})();
-$('#fabTog').onclick = function () { S.set.fabOff = !S.set.fabOff; save(); window.fabApply(); toast(S.set.fabOff ? 'Search button hidden. Search is in More.' : 'Search button shown'); };
-$('#fabReset').onclick = function () { delete S.set.fab; var f = $('#fab'); f.style.left = f.style.top = ''; f.style.right = ''; f.style.bottom = ''; save(); toast('Search button back in its place'); };
-$('#moreSearch').onclick = function () { srchSheet(); };
+$$('[data-sc]', sh).forEach(function (b) { b.onclick = function () { setScope(b.dataset.sc, !!searched && searched === inp.value.trim()); }; }); SRAPI = { redraw: function () { if (scope === 'mine' && norm(inp.value) && searched) draw(); }, open: function (q0, mode) { var has = typeof q0 === 'string'; if (has) { inp.value = q0; searched = q0.trim(); } if (!has) { inp.value = ''; searched = ''; } lastQ = '\u0000'; setScope('mine', has); if (mode === 'surprise') { setScope('online', false); srchOnline(res, ''); } } }; draw();
+})($('#v-home'));
 function sizeSheet() {
 var n = SIZES.length;
 sheet('<h3>Text size</h3><div class="row" style="justify-content:center;gap:14px;align-items:center"><button class="btn" id="szDn" type="button" aria-label="Smaller" style="font-size:14px">A-</button><span class="mut" id="szSt"></span><button class="btn" id="szUp" type="button" aria-label="Bigger" style="font-size:22px">A+</button></div>', function () {
@@ -1995,10 +1985,11 @@ for (var c = 0; c < n; c++) { i += dir; if (i >= n || i < 0) return -1; if (!fin
 return -1;
 }
 function aiWeb(res, q, why) {
-res.innerHTML = (why ? '<p class="mut">' + esc(why) + '</p>' : '') + '<div class="mut" style="margin:8px 0 6px"><b>1.</b> Pick an AI. Your question is copied and the AI opens.</div><div class="row tbr"><button class="tb go" data-w="https://gemini.google.com/app" type="button"><i>&#10024;</i>Gemini</button><button class="tb go" data-w="https://copilot.microsoft.com/" type="button"><i>&#10024;</i>Copilot</button><button class="tb go" data-w="https://chatgpt.com/" type="button"><i>&#10024;</i>ChatGPT</button></div><div class="mut" style="margin:10px 0 6px"><b>2.</b> Paste your question there, copy its answer and come back here.</div><button class="btn go" id="aiPaste" type="button" style="width:100%">Paste the answer</button><textarea id="aiBox" dir="auto" hidden placeholder="Paste the answer here" style="margin-top:6px"></textarea><button class="btn" id="aiUse" type="button" hidden style="width:100%;margin-top:6px">Use this text</button><div class="mut" style="font-size:12px;margin-top:8px">AI quotes can be wrong or misattributed: check them before you trust them.</div>';
+res.innerHTML = (why ? '<p class="mut">' + esc(why) + '</p>' : '') + '<div class="mut" style="margin:8px 0 6px"><b>1.</b> Type your request above, then pick an AI. It is copied and the AI opens.</div><div class="aib"><button class="tb go" data-w="https://gemini.google.com/app" type="button"><img class="aiic" src="icons/ai-gemini.png" alt="" onerror="this.style.display=\'none\'">Gemini</button><button class="tb go" data-w="https://copilot.microsoft.com/" type="button"><img class="aiic" src="icons/ai-copilot.png" alt="" onerror="this.style.display=\'none\'">Copilot</button><button class="tb go" data-w="https://chatgpt.com/" type="button"><img class="aiic" src="icons/ai-chatgpt.png" alt="" onerror="this.style.display=\'none\'">ChatGPT</button></div><div class="mut" style="margin:10px 0 6px"><b>2.</b> Paste your question there, copy its answer and come back here.</div><button class="btn go" id="aiPaste" type="button" style="width:100%">Paste the answer</button><textarea id="aiBox" dir="auto" hidden placeholder="Paste the answer here" style="margin-top:6px"></textarea><button class="btn" id="aiUse" type="button" hidden style="width:100%;margin-top:6px">Use this text</button><div class="mut" style="font-size:12px;margin-top:8px">AI quotes can be wrong or misattributed: check them before you trust them.</div>';
 var box = $('#aiBox'), use = $('#aiUse');
-function take(t) { var it = aiParse(t || ''); if (!it.length) { toast('No quotes found in that text'); return; } AIQ = { k: norm(q), list: [], i: -1 }; if (!aiAddAll(it)) { toast('All of those are already in your library'); return; } srchAI(res, q); }
-$$('[data-w]', res).forEach(function (b) { b.onclick = function () { var p = aiPrompt(q, 10); try { navigator.clipboard.writeText(p).then(function () { toast('Question copied. Paste it in the chat.'); }, function () { box.hidden = false; box.value = p; toast('Copy the question from the box'); }); } catch (_) { box.hidden = false; box.value = p; } try { window.open(b.dataset.w, '_blank', 'noopener'); } catch (_) {} }; });
+function qv() { return ($('#srQ').value || '').trim(); }
+function take(t) { q = qv() || q; if (!q) { toast('Type what you want in the box above first'); return; } var it = aiParse(t || ''); if (!it.length) { toast('No quotes found in that text'); return; } AIQ = { k: norm(q), list: [], i: -1 }; if (!aiAddAll(it)) { toast('All of those are already in your library'); return; } srchAI(res, q); }
+$$('[data-w]', res).forEach(function (b) { b.onclick = function () { q = qv(); if (!q) { toast('Type what you want in the box above first'); return; } var p = aiPrompt(q, 10); try { navigator.clipboard.writeText(p).then(function () { toast('Question copied. Paste it in the chat.'); }, function () { box.hidden = false; box.value = p; toast('Copy the question from the box'); }); } catch (_) { box.hidden = false; box.value = p; } try { window.open(b.dataset.w, '_blank', 'noopener'); } catch (_) {} }; });
 $('#aiPaste').onclick = function () { if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(take, function () { box.hidden = false; use.hidden = false; box.value = ''; toast('Paste into the box, then Use this text'); }); else { box.hidden = false; use.hidden = false; } };
 use.onclick = function () { take(box.value); };
 }
@@ -2060,35 +2051,34 @@ var WB = function (id, t, go) { return '<button class="btn' + (go ? ' go' : '') 
 function wApp(next) {
 var ios = isIos();
 wDraw('', ios ? 'Open this in Safari' : 'Open this in Chrome',
-'<p>This link opened inside another app. That window cannot install Subtext Lite, and your quotes would be kept in the wrong place.</p>' + (ios ? '<p><b>1.</b> Tap the compass icon (bottom right) or the <b>...</b> menu, then <b>Open in Safari</b>.<br><b>2.</b> Or press <b>Copy link</b>, open Safari and paste it in the address bar.</p>' : '<p><b>1.</b> Tap the <b>...</b> menu, then <b>Open in browser</b> or <b>Open in Chrome</b>.<br><b>2.</b> Or press <b>Copy link</b> and paste it in Chrome.</p>'),
+'<p>This link opened inside another app. That window cannot install Subtext, and your quotes would be kept in the wrong place.</p>' + (ios ? '<p><b>1.</b> Tap the compass icon (bottom right) or the <b>...</b> menu, then <b>Open in Safari</b>.<br><b>2.</b> Or press <b>Copy link</b>, open Safari and paste it in the address bar.</p>' : '<p><b>1.</b> Tap the <b>...</b> menu, then <b>Open in browser</b> or <b>Open in Chrome</b>.<br><b>2.</b> Or press <b>Copy link</b> and paste it in Chrome.</p>'),
 (ios ? WB('wSaf', 'Open in Safari', 1) : '') + WB('wCopy', 'Copy link', !ios), 'Continue here anyway');
 wBind({ wCopy: copyLink, wSkip: next, wSaf: function () { location.href = 'x-safari-' + appLink(); } });
 }
 function wiz(n) {
-if (n === 3 && standalone()) n = 4;
+if (n === 2 && standalone()) n = 3;
 if (n === 1) {
-wDraw('1 / 4', 'Welcome to Subtext', '<p>Your quotes, on your phone, offline.</p><div class="wopt">Search your quotes by feeling ("cheer me up"), by author, or the web.</div>', WB('wNext', 'Next', 1), 'Skip setup');
-wBind({ wNext: function () { wiz(2); }, wSkip: wDone });
+wDraw('1 / 3', 'Welcome to Subtext', '<p>Your quotes, on your phone, offline.</p><p class="mut" id="wMsg">Get started loads about 250 quotes from well known authors. It needs internet once.</p>', WB('wPack', 'Get started', 1), 'Start empty or restore a backup');
+wBind({ wPack: function () { var b = $('#wPack'); b.disabled = true; $('#wMsg').textContent = 'Loading...'; packLoad().then(function (r) { $('#wMsg').textContent = 'Added ' + r.added + ' quotes.'; wiz(2); }, function (e) { b.disabled = false; $('#wMsg').textContent = e.message; }); }, wSkip: function () { wiz(5); } });
+} else if (n === 5) {
+wDraw('1 / 3', 'Start empty', '<p class="mut" id="wMsg">You can restore a backup file or add quotes later.</p><input type="file" id="wFile" accept=".json,application/json" multiple hidden>', WB('wRest', 'Restore from a backup file') + WB('wNext', 'Start empty', 1), 'Back');
+wBind({ wRest: function () { $('#wFile').click(); }, wNext: function () { wiz(2); }, wSkip: function () { wiz(1); } });
+$('#wFile').onchange = function () { var fl = Array.prototype.slice.call(this.files || []); if (fl.length) importFiles(fl).then(function () { $('#wMsg').textContent = 'Backup restored.'; $('#wNext').textContent = 'Next'; }); };
 } else if (n === 2) {
-wDraw('2 / 4', 'Your quotes', '<p class="mut" id="wMsg">A starter pack has about 250 quotes from well known authors. It needs internet once.</p><input type="file" id="wFile" accept=".json,application/json" multiple hidden>', WB('wPack', 'Load the starter quotes', 1) + WB('wRest', 'Restore from a backup file') + WB('wNext', 'Start empty'), 'Skip');
-wBind({ wPack: function () { var b = $('#wPack'); b.disabled = true; $('#wMsg').textContent = 'Loading...'; packLoad().then(function (r) { $('#wMsg').textContent = 'Added ' + r.added + ' quotes.'; b.hidden = true; $('#wNext').textContent = 'Next'; $('#wNext').className = 'btn go'; }, function (e) { b.disabled = false; $('#wMsg').textContent = e.message; }); },
-wRest: function () { $('#wFile').click(); }, wNext: function () { wiz(3); }, wSkip: wDone });
-$('#wFile').onchange = function () { var fl = Array.prototype.slice.call(this.files || []); if (fl.length) importFiles(fl).then(function () { $('#wMsg').textContent = 'Backup restored.'; $('#wNext').textContent = 'Next'; $('#wNext').className = 'btn go'; }); };
-} else if (n === 3) {
 var ios = isIos(), body, bt = WB('wNext', 'Next', !deferred);
 if (deferred) { body = '<p>Install it like an app. It then opens full screen and works offline.</p>'; bt = WB('wInst', 'Install', 1) + bt; }
 else if (ios) body = '<p>In Safari tap the <b>Share</b> button, then <b>Add to Home Screen</b>. Subtext then opens full screen and works offline.</p><p class="mut">Open the new icon afterwards: your quotes live in the installed app.</p>';
 else body = '<p>In Chrome open the menu (three dots) and choose <b>Install app</b> or <b>Add to Home screen</b>.</p>';
-wDraw('3 / 4', 'Install the app', body, bt, 'Skip');
-wBind({ wNext: function () { wiz(4); }, wSkip: function () { wiz(4); }, wInst: function () { if (deferred) { deferred.prompt(); deferred = null; } wiz(4); } });
+wDraw('2 / 3', 'Install the app', body, bt, 'Skip');
+wBind({ wNext: function () { wiz(3); }, wSkip: function () { wiz(3); }, wInst: function () { if (deferred) { deferred.prompt(); deferred = null; } wiz(3); } });
 } else {
-wDraw('4 / 4', 'All set', '<div class="wopt">Home: search your quotes or the web, or press Show my quotes.<br>My quotes: your library, add quotes with + Quote.<br>More: backup, settings, Advanced.</div>', WB('wGo', 'Start reading', 1));
+wDraw('3 / 3', 'All set', '<div class="wopt">Home: search your quotes or the web, or press Play my quotes.<br>My quotes: your library, add quotes with + Add quote.<br>More: backup and settings.</div>', WB('wGo', 'Start reading', 1));
 wBind({ wGo: wDone });
 }
 }
 function instBan() {
 if (!S.set.wiz || standalone() || inApp() || Date.now() < (S.set.instX || 0)) return '';
-if (deferred) return '<div class="banner"><span class="grow">Install Subtext Lite on your phone. One tap, works offline.</span><button class="btn sm go" id="ibGo" type="button">Install</button><button class="btn sm" id="ibX" type="button" aria-label="Hide">&times;</button></div>';
+if (deferred) return '<div class="banner"><span class="grow">Install Subtext on your phone. One tap, works offline.</span><button class="btn sm go" id="ibGo" type="button">Install</button><button class="btn sm" id="ibX" type="button" aria-label="Hide">&times;</button></div>';
 if (isIos()) return '<div class="banner"><span class="grow">Install: tap Share, then Add to Home Screen.</span><button class="btn sm" id="ibX" type="button" aria-label="Hide">&times;</button></div>';
 return '';
 }
@@ -2153,11 +2143,16 @@ var m = qrMake(text); if (!m) return '';
 var n = m.length, d = ''; m.forEach(function (r, y) { var x = 0; while (x < n) { if (r[x]) { var s = x; while (x < n && r[x]) x++; d += 'M' + (s + 4) + ' ' + (y + 4) + 'h' + (x - s) + 'v1h-' + (x - s) + 'z'; } else x++; } });
 return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (n + 8) + ' ' + (n + 8) + '" shape-rendering="crispEdges" role="img" aria-label="QR code"><rect width="100%" height="100%" fill="#fff"/><path fill="#000" d="' + d + '"/></svg>';
 }
-$('#hmForm').onsubmit = function (e) { e.preventDefault(); var q = $('#hmQ').value.trim(); $('#hmQ').blur(); if (!q) { srchSheet(); return; } srchHist(q); srchSheet(q); };
-function playAll() { S.set.src = { t: 'all', id: '' }; save(); stageId = null; hist = []; shownKey = ''; show('stage'); }
+function playSrc(src) { S.set.src = src; save(); stageId = null; hist = []; shownKey = ''; show('stage'); }
+function playAll() { playSrc({ t: 'all', id: '' }); }
 $('#hmShow').onclick = playAll;
-$('#hmQ').onfocus = function () { this.blur(); srchSheet(); var i = $('#srQ'); if (i) i.focus(); };
-$('#homeBtn').onclick = function () { show('home'); };
+function hmPick(kind) {
+var rows = kind === 'topic' ? topics() : kind === 'author' ? authors() : S.lists.filter(function (l) { return l.ids.length; }).map(function (l) { return [l.name, l.ids.length, l.id]; });
+var h = '<h3>' + (kind === 'topic' ? 'Play a topic' : kind === 'author' ? 'Play an author' : 'Play a list') + '</h3>' + rows.map(function (r) { return '<button class="srow" data-v="' + esc(r[2] || r[0]) + '"><span class="grow">' + esc(r[0]) + '</span><span class="mut">' + r[1] + '</span></button>'; }).join('');
+if (!rows.length) h += '<p class="mut">Nothing here yet.</p>';
+sheet(h, function (sh) { $$('.srow', sh).forEach(function (b) { b.onclick = function () { closeSheet(); playSrc({ t: kind, id: b.dataset.v }); }; }); });
+}
+$$('#hmOpts [data-p]').forEach(function (b) { b.onclick = function () { var k = b.dataset.p; if (k === 'fav') { if (!S.quotes.some(function (q) { return q.favorite; })) { toast('No favorites yet. Tap the heart on a quote.'); return; } playSrc({ t: 'fav', id: '' }); } else hmPick(k); }; });
 $('#libAddBtn').onclick = function () { show('add'); };
 function goBack() { show(cur === 'stage' ? 'home' : (prevView && prevView !== cur ? prevView : 'home')); }
 $$('.backBtn').forEach(function (b) { b.onclick = goBack; });
@@ -2393,7 +2388,7 @@ else if (deferred) { it.textContent = 'Install it like an app. It then works off
 else if (isIos()) { it.textContent = 'In Safari tap the Share button, then Add to Home Screen. It then works offline. (Use Safari, other iPhone browsers cannot install it.)'; ib.hidden = true; }
 else { it.textContent = 'In Chrome open the menu (three dots) and choose Install app or Add to Home screen.'; ib.hidden = true; }
 try { renderNotesInfo(); } catch (_) {} try { renderStarter(); renderShare(); } catch (_) {}
-$('#aboutTxt').textContent = 'Subtext Lite ' + VERSION + '. Your quotes stay on this phone. ' + S.quotes.length + ' quotes, ' + S.lists.length + ' list(s).';
+$('#aboutTxt').textContent = 'Subtext ' + VERSION + '. Your quotes stay on this phone. ' + S.quotes.length + ' quotes, ' + S.lists.length + ' list(s). Gemini, Copilot and ChatGPT are trademarks of their owners. Subtext is not affiliated with them.';
 }
 $$('#themeSeg button').forEach(function (b) { b.onclick = function () { S.set.theme = b.dataset.th; save(); applyTheme(); renderMore(); }; });
 $('#rstBtn').onclick = resetLook;
