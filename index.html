@@ -172,6 +172,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .linkb{background:none;border:0;color:var(--acc);padding:2px 0;font-size:inherit;text-decoration:underline}
 .sec2{margin:14px 0 6px;color:var(--acc);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
 #libTop .top{flex-wrap:wrap}.adv{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:0 12px}.adv summary{padding:14px 0;font-weight:700;font-size:15px}
+.seg3{display:flex;gap:6px;margin-top:8px}.seg3 .chip{flex:1;text-align:center;min-height:40px}
 </style>
 </head>
 <body>
@@ -180,10 +181,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <div class="top" style="padding-left:0;padding-right:0"><span class="dot"></span><h1>Subtext</h1></div>
     <div id="banner"></div>
     <form id="hmForm" action="#"><input id="hmQ" type="search" dir="auto" enterkeyhint="search" placeholder="Search quotes or the web" autocomplete="off" aria-label="Search quotes or the web"></form>
-    <button id="hmShow" class="hmBig go" type="button">&#9654; Show my quotes</button>
+    <button id="hmShow" class="hmBig go" type="button">&#9654; Play my quotes</button>
     <button id="hmSur" class="hmBig" type="button">&#127922; Surprise me</button>
+    <button id="hmAdd" class="hmBig" type="button" style="border-color:var(--acc);color:var(--acc)">+ Add a quote</button>
     <div class="mut" style="margin:10px 2px 0">Try: <button class="linkb" type="button" data-try="cheer me up">cheer me up</button> &middot; <button class="linkb" type="button" data-try="courage">courage</button> &middot; <button class="linkb" type="button" data-try="by Einstein">by Einstein</button></div>
-    <div class="mut" style="margin:14px 2px 6px">Or show only:</div>
+    <div class="mut" style="margin:14px 2px 6px">Or play only:</div>
     <div class="chips" style="flex-wrap:wrap"><button class="chip" type="button" id="hmFav">&#9733; Favorites</button><button class="chip" type="button" data-pick="1">An author</button><button class="chip" type="button" data-pick="1">A topic</button><button class="chip" type="button" data-pick="1">A list</button></div>
   </section>
 
@@ -199,7 +201,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 
   <section id="v-lib" class="view" hidden>
     <div id="libTop">
-      <div class="top" style="padding-left:0;padding-right:0"><button class="btn sm backBtn" type="button" aria-label="Back" data-ic="back"></button><h1>My quotes</h1><span class="mut" id="libCount"></span><button class="btn sm" id="libSelBtn" type="button" aria-pressed="false">Select</button><button class="btn sm" id="libPlus" type="button" aria-label="New list">+ List</button><button class="btn sm go" id="libAddBtn" type="button" aria-label="Add a quote">+ Quote</button></div>
+      <div class="top" style="padding-left:0;padding-right:0"><button class="btn sm backBtn" type="button" aria-label="Back" data-ic="back"></button><h1>My quotes</h1><span class="mut" id="libCount"></span><button class="btn sm" id="libSelBtn" type="button" aria-pressed="false">Select</button></div>
+      <div class="row" style="margin:6px 0"><button class="btn sm go grow" id="libAddBtn" type="button">+ Add quote</button><button class="btn sm grow" id="libPlus" type="button">+ New list</button></div>
       <input id="libSearch" type="search" placeholder="Search quotes, authors, topics" autocomplete="off">
       <div class="chips" id="libChips"></div>
       <div class="sel2" id="libSel"></div>
@@ -232,11 +235,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <div class="mrow" id="gRow"><b>Google Drive sync (automatic)</b><div class="mut" id="gTxt"></div><div class="mut" id="gUri" style="word-break:break-all"></div><input id="gClient" placeholder="Google client ID" autocomplete="off" style="width:100%;margin-top:8px"><div class="row" style="margin-top:8px"><button id="gSaveId" class="btn" type="button">Save ID</button><button id="gIn" class="btn go" type="button">Sign in</button><button id="gNow" class="btn" type="button">Sync now</button><button id="gOut" class="btn" type="button">Sign out</button><button id="gAutoB" class="chip" type="button" aria-pressed="false">Auto-sync</button></div><div class="mut" style="margin-top:6px">Uses a hidden app folder in your Drive. A newer version is never merged without showing you a preview first. Deletions sync here and are Undo-able.</div></div>
     <div class="mrow"><b>Search button</b><div class="mut">The round magnifier floats over the Stage and Library. Drag it anywhere. Hide it if it is in the way.</div><div class="row" style="margin-top:8px;flex-wrap:wrap"><button id="fabTog" class="btn" type="button">Hide</button><button id="fabReset" class="btn" type="button">Reset place</button><button id="moreSearch" class="btn go" type="button">Search quotes</button></div></div>
     <div class="mrow"><b>Translate to</b><div class="mut">Hebrew quotes go to English. Other quotes go to this language.</div><div class="chips" id="toChips" style="flex-wrap:wrap;margin-top:6px"></div></div>
-    <div class="mrow"><b>Gemini key (optional)</b><div class="mut" id="gmTxt"></div><div class="row" style="margin-top:8px"><input id="gmKey" type="password" autocomplete="off" placeholder="Paste a Gemini key" style="flex:1"><button id="gmSave" class="btn" type="button">Save</button></div><div class="row" style="margin-top:8px"><input id="gmMod" autocomplete="off" placeholder="Model name (optional), e.g. gemini-2.5-flash" style="flex:1"><button id="gmModSave" class="btn" type="button">Save</button></div><div class="mut">For Translate now and Ask AI. Stays on this phone only, not in backups or sync. Leave the key empty and save to remove it. If Gemini answers 429, try another model name here; leave it empty and save for automatic.</div></div>
     <div class="mrow"><b>Find duplicates</b><div class="mut">Finds copies and near-copies of a quote. You review each group and choose which to keep.</div><div style="margin-top:8px"><button id="dupBtn" class="btn" type="button">Find duplicates...</button></div></div>
     <div class="mrow"><b>Front screen icons</b><div class="mut">Choose which 5 buttons show under the quote. Translate is on by default; Share is in the quote menu.</div><div style="margin-top:8px"><button id="icBtn" class="btn" type="button">Choose icons</button></div></div>
     <div class="mrow"><b>Stage look</b><div class="mut">Auto-play, animation, colours, background and picture. Reset gives the plain original Stage. Your quotes are not touched, and you can undo.</div><div style="margin-top:8px"><button id="rstBtn" class="btn" type="button">Reset to the plain original look</button></div></div>
-    <div class="mrow"><b>Setup</b><div class="mut">Run the welcome steps again, or set up the free Gemini key step by step.</div><div class="row" style="margin-top:8px"><button id="wzBtn" class="btn" type="button">Welcome steps</button><button id="gwBtn" class="btn" type="button">AI key wizard</button></div></div>
+    <div class="mrow"><b>Setup</b><div class="mut">Run the welcome steps again.</div><div class="row" style="margin-top:8px"><button id="wzBtn" class="btn" type="button">Welcome steps</button></div></div>
     <div class="mrow"><b>Share Subtext Lite</b><div class="mut">A friend scans this with the phone camera to open the app.</div><div id="qrBox" style="width:180px;margin:10px 0;background:#fff;border-radius:8px;overflow:hidden"></div><div class="mut" style="word-break:break-all"></div><div style="margin-top:8px"><button id="qrCopy" class="btn" type="button">Copy link</button></div></div>
     <div class="mrow"><b>Reflection notes</b><div class="mut" id="notesTxt"></div><div class="row" style="margin-top:8px"><button id="dayBtn" class="btn" type="button">This day</button><button id="notesBtn" class="btn" type="button">All notes</button></div></div>
     <div class="mrow"><b>Clear all my quotes</b><div class="mut">Removes every quote and list from this phone. You can undo right after.</div><div style="margin-top:8px"><button id="clrBtn" class="btn danger" type="button">Clear everything...</button></div></div>
@@ -259,7 +261,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.27.0';
+var VERSION = '0.27.1';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -843,53 +845,9 @@ var ex = q.translations.filter(function (x) { return x.lang === l; })[0];
 if (ex) { ex.text = t; ex.source = so; } else q.translations.push({ lang: l, text: t, source: so });
 touch(); save(); renderAll(); return true;
 }
-var GKEY = 'sublite_gemini_v1', GMODELS = ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.0-flash'];
-function gKey() { try { return (localStorage.getItem(GKEY) || '').trim(); } catch (_) { return ''; } }
-function gSetModel(v) { return gModelSet(String(v || '').trim().replace(/^models\//, '')); }
-function gSetKey(v) { try { if (v) localStorage.setItem(GKEY, v); else localStorage.removeItem(GKEY); } catch (_) {} }
 function tFetch(u, o, ms) {
 o = o || {}; var ac = typeof AbortController === 'function' ? new AbortController() : null, t = ac && setTimeout(function () { ac.abort(); }, ms || 7000); if (ac) o.signal = ac.signal;
 return fetch(u, o).then(function (r) { clearTimeout(t); return r; }, function (e) { clearTimeout(t); throw new Error(e && e.name === 'AbortError' ? 'timed out' : 'blocked or offline'); });
-}
-var GMK = 'sublite_gmodels_v1', GMO = 'sublite_gmodel_v1';
-function gModelSet(v) { try { if (v !== undefined) { if (v) localStorage.setItem(GMO, v); else localStorage.removeItem(GMO); } return (localStorage.getItem(GMO) || '').trim(); } catch (_) { return ''; } }
-function gPick(list) {
-var names = (list || []).filter(function (m) { return m && m.name && (m.supportedGenerationMethods || ['generateContent']).indexOf('generateContent') >= 0; }).map(function (m) { return String(m.name).replace(/^models\//, ''); })
-.filter(function (n) { return /flash/.test(n) && !/image|tts|live|audio|thinking|embed|robotics|computer|research|exp/.test(n); });
-function ver(n) { var m = n.match(/gemini-(\d+(?:\.\d+)?)/); return m ? parseFloat(m[1]) : 0; }
-function rank(n) { return /lite/.test(n) ? 1 : /preview/.test(n) ? 2 : 0; }
-names.sort(function (a, b) { return rank(a) - rank(b) || ver(b) - ver(a); });
-var out = names.filter(function (n) { return /latest/.test(n); }).concat(names.filter(function (n) { return !/latest/.test(n); })).slice(0, 5), mo = gModelSet(); if (mo) out = [mo].concat(out.filter(function (n) { return n !== mo; }));
-return out;
-}
-function gModels(key, fresh) {
-if (!fresh) { try { var c = JSON.parse(localStorage.getItem(GMK) || 'null'); if (c && c.l && c.l.length && Date.now() - c.t < 3 * 86400000) return Promise.resolve(c.l); } catch (_) {} }
-return tFetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=100&key=' + encodeURIComponent(key), {}, 10000).then(function (r) { if (!r.ok) throw new Error('list ' + r.status); return r.json(); }).then(function (j) {
-var l = gPick(j.models); if (!l.length) throw new Error('none'); try { localStorage.setItem(GMK, JSON.stringify({ t: Date.now(), l: l })); } catch (_) {} return l;
-}).catch(function () { var mo = gModelSet(); return mo ? [mo].concat(GMODELS) : GMODELS; });
-}
-function gCall(key, bodyObj, ms) {
-var body = JSON.stringify(bodyObj), retried = false;
-function run(models) {
-var i = 0;
-function go() {
-var m = models[i], u = 'https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent?key=' + encodeURIComponent(key);
-return tFetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body }, ms).then(function (r) {
-if ([404, 429, 500, 503, 504].indexOf(r.status) >= 0 && ++i < models.length) return go();
-if (!r.ok) {
-if (r.status === 404 && !retried) { retried = true; try { localStorage.removeItem(GMK); } catch (_) {} return gModels(key, true).then(run); }
-var fin = function (why) { throw new Error('Gemini ' + r.status + ' (' + m + ')' + (r.status === 503 || r.status === 429 ? ', busy or over its limit' : '') + (why ? ': ' + why : '')); };
-return (typeof r.json === 'function' ? r.json() : Promise.resolve(null)).then(function (j) { var msg = j && j.error && j.error.message; fin(msg ? String(msg).replace(/\s+/g, ' ').slice(0, 140) : ''); }, function () { fin(''); });
-}
-return r.json();
-}, function (e) { throw new Error('Gemini ' + e.message + ' (' + m + ')'); });
-}
-return go();
-}
-return gModels(key).then(run);
-}
-function trGemini(text, lang, key) {
-return gCall(key, { contents: [{ parts: [{ text: 'Translate this quote into ' + trName(lang) + '. Keep the meaning and the tone. Reply with the translation only: no quotation marks, no notes.\n\n' + text }] }] }, 20000).then(function (j) { var c = j && j.candidates && j.candidates[0], p = c && c.content && c.content.parts && c.content.parts[0]; if (!p || !p.text) throw new Error('empty'); return String(p.text).trim(); });
 }
 function trFree(text, lang) {
 var u = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=' + encodeURIComponent(lang) + '&dt=t&q=' + encodeURIComponent(text);
@@ -899,8 +857,7 @@ var t = ((j && j[0]) || []).map(function (x) { return (x && x[0]) || ''; }).join
 }
 function trAuto(text, lang) {
 if (typeof fetch !== 'function') return Promise.reject(new Error('no network'));
-var k = gKey(), free = function () { return trFree(text, lang).then(function (t) { return { t: t, via: 'Google' }; }); };
-return k ? trGemini(text, lang, k).then(function (t) { return { t: t, via: 'Gemini' }; }, function (e) { return free().catch(function (e2) { throw new Error('Gemini: ' + e.message + '; Google: ' + e2.message); }); }) : free();
+return trFree(text, lang).then(function (t) { return { t: t, via: 'Google' }; });
 }
 function trRemove(id, lang) {
 var q = byId(id); if (!q) return false; var n = trList(q).length;
@@ -959,10 +916,6 @@ el.innerHTML = ['he', 'ar', 'fr', 'es', 'de', 'ru', 'it', 'pt', 'en'].map(functi
 $$('[data-t]', el).forEach(function (b) { b.onclick = function () { S.set.trTo = b.dataset.t; save(); renderTo(); toast('Translate to ' + LANGS[b.dataset.t]); }; });
 }
 renderTo();
-$('#gmSave').onclick = function () { gSetKey($('#gmKey').value.trim()); $('#gmKey').value = ''; renderGemini(); toast(gKey() ? 'Gemini key saved on this phone' : 'Gemini key removed'); };
-function renderGemini() { var el = $('#gmTxt'); if (el) el.textContent = (gKey() ? 'A key is saved on this phone. Translate now and Ask AI use Gemini.' : 'No key. Translate now uses Google\'s free translator.') + (gModelSet() ? ' Model: ' + gModelSet() + '.' : ' Model: chosen automatically.'); }
-if ($('#gmModSave')) $('#gmModSave').onclick = function () { gSetModel($('#gmMod').value); $('#gmMod').value = ''; renderGemini(); try { localStorage.removeItem(GMK); } catch (_) {} toast(gModelSet() ? 'Model saved: ' + gModelSet() : 'Model: automatic'); };
-renderGemini();
 var DUPMODE = { exact: 1, close: 0.85, loose: 0.65 };
 function pairKey(a, b) { return a < b ? a + '|' + b : b + '|' + a; }
 function dupSig(q) { var w = norm(q.text).split(' ').filter(Boolean), u = {}, a = []; w.forEach(function (x) { if (!u[x]) { u[x] = 1; a.push(x); } }); return { id: q.id, n: norm(q.text), w: a, set: u }; }
@@ -1842,17 +1795,15 @@ if (!from.length) return null; var res = srchRun(q, p2); return res.length ? { r
 }
 function srchHist(q) { var h = (S.set.srh || []).filter(function (x) { return x !== q; }); h.unshift(q); S.set.srh = h.slice(0, 8); save(); }
 function srchSheet(init, mode) {
-sheet('<div id="srTop"><h3>Search</h3><form id="srForm" class="row" action="#"><input id="srQ" class="grow" type="search" enterkeyhint="search" dir="auto" placeholder="Ask in your own words" autocomplete="off"><button class="btn go" id="srGo" type="submit">Search</button></form><div class="chips" id="srScope" style="margin-top:8px;display:none"><button class="chip" type="button" data-sc="mine" aria-pressed="true">Mine</button><button class="chip" type="button" data-sc="online" aria-pressed="false">Online</button><button class="chip" type="button" data-sc="ai" aria-pressed="false">Ask AI</button></div><div class="row" id="srBack" hidden style="margin-top:8px"><button class="chip" type="button" id="srMine">&#8249; My quotes</button><button class="chip" type="button" id="onSur" hidden style="margin-left:auto;border-color:var(--acc);color:var(--acc)">&#127922; Surprise me</button></div></div><div id="srRes"></div>', function (sh) {
-var inp = $('#srQ'), res = $('#srRes'), cur = [], lim = 40, lastQ = '', sel = {}, selMode = false, pend = '', scope = 'mine';
+sheet('<div id="srTop"><h3>Search</h3><form id="srForm" class="row" action="#"><input id="srQ" class="grow" type="search" enterkeyhint="search" dir="auto" placeholder="Ask in your own words" autocomplete="off"><button class="btn go" id="srGo" type="submit">Search</button></form><div class="seg3" id="srScope"><button class="chip" type="button" data-sc="mine" aria-pressed="true" id="scMine">My quotes</button><button class="chip" type="button" data-sc="online" aria-pressed="false">&#127760; Web</button><button class="chip" type="button" data-sc="ai" aria-pressed="false">&#10024; Ask AI</button></div><div class="row" id="srBack" hidden style="margin-top:8px"><button class="chip" type="button" id="onSur" hidden style="border-color:var(--acc);color:var(--acc)">&#127922; Surprise me</button></div></div><div id="srRes"></div>', function (sh) {
+var inp = $('#srQ'), res = $('#srRes'), cur = [], pg = 0, PS = 5, searched = '', lastQ = '', sel = {}, selMode = false, pend = '', scope = 'mine';
 function ids(all) { return cur.map(function (m) { return m.q.id; }).filter(function (i) { return all || sel[i]; }); }
 function keep(fn) { var y = $('#sheet').scrollTop; fn(); draw(); $('#sheet').scrollTop = y; sheetTopRefresh(); }
-function webBlock(N) { return '<div class="sec2">From the web</div><button class="btn" id="srWeb" type="button">Also search online</button><div class="mut" style="margin-top:8px;font-size:13px">' + (N <= 2 ? 'Not what you meant? ' : '') + '<button class="linkb" id="srAsk" type="button">' + (N <= 2 ? 'Ask an AI to find it' : 'More ways (Ask AI)') + '</button></div>'; }
-function bindWeb() { if ($('#srWeb')) $('#srWeb').onclick = function () { setScope('online', true); }; if ($('#srAsk')) $('#srAsk').onclick = function () { setScope('ai', true); }; }
-function setScope(s2, run) { scope = s2; $$('[data-sc]', sh).forEach(function (c) { c.setAttribute('aria-pressed', String(c.dataset.sc === s2)); }); sel = {}; selMode = false; $('#onSur').hidden = s2 !== 'online'; $('#srBack').hidden = s2 === 'mine'; lastQ = '\u0000'; draw(!run); }
+function setScope(s2, run) { if (s2 === 'mine' && !run) $('#scMine').textContent = 'My quotes'; scope = s2; $$('[data-sc]', sh).forEach(function (c) { c.setAttribute('aria-pressed', String(c.dataset.sc === s2)); }); sel = {}; selMode = false; $('#onSur').hidden = s2 !== 'online'; $('#srBack').hidden = s2 !== 'online'; lastQ = '\u0000'; draw(!run); }
 function draw(blank) {
-if (scope === 'ai') { var aq = blank ? '' : inp.value.trim(); if (!aq) { res.innerHTML = gKey() ? '<p class="mut">Describe what you want, for example "courage in hard times" or "funny quotes about work", and press Search. Gemini proposes quotes; they are not checked.</p>' : '<p class="mut">Ask AI needs your Gemini key.</p><button class="btn go" id="aiKey" type="button">Add it in More</button>'; if ($('#aiKey')) $('#aiKey').onclick = function () { closeSheet(); show('more'); }; return; } srchAI(res, aq); return; }
+if (scope === 'ai') { var aq = blank ? '' : inp.value.trim(); if (!aq) { res.innerHTML = '<p class="mut">Type what you want in the box above, for example "courage in hard times" or "funny quotes about work", press Search, then pick an AI.</p>'; return; } srchAI(res, aq); return; }
 if (scope === 'online') { var oq = blank ? '' : inp.value.trim(); if (!oq) { res.innerHTML = '<p class="mut">Type a name or a topic and press Search: Wikiquote, DummyJSON, Type.fit and QuoteSlate are asked. Or press Surprise me above for random quotes. Results are not checked.</p>'; return; } srchOnline(res, oq); return; }
-var q = blank ? '' : inp.value, fz = null; if (q !== lastQ) { lim = 40; lastQ = q; sel = {}; selMode = false; pend = ''; } cur = srchRun(q); if (!cur.length && norm(q)) { fz = srchFuzzy(q); if (fz) cur = fz.res; }
+var q = blank ? '' : inp.value, fz = null; if (q !== lastQ) { pg = 0; lastQ = q; sel = {}; selMode = false; pend = ''; } cur = srchRun(q); if (!cur.length && norm(q)) { fz = srchFuzzy(q); if (fz) cur = fz.res; }
 if (!norm(q)) {
 var hs = S.set.srh || [], h0 = '<p class="mut">Type what you want, then press Search: "short quotes about courage", "by einstein", "my favorites in Hebrew". Searches text, author, topics, notes and translations of your ' + S.quotes.length + ' quotes, offline.</p>';
 if (hs.length) h0 += '<div class="mut" style="font-size:12px;margin:8px 0 4px">Recent searches</div><div class="chips" style="flex-wrap:wrap">' + hs.map(function (x, i) { return '<button class="chip" type="button" data-h="' + i + '">' + esc(clip(x, 28)) + '</button>'; }).join('') + '<button class="chip" type="button" id="srHClr">Clear</button></div>';
@@ -1862,18 +1813,18 @@ if ($('#srHClr')) $('#srHClr').onclick = function () { S.set.srh = []; save(); d
 return;
 }
 var pr = srchParse(q), why = '<div class="mut" style="font-size:12px;margin-bottom:4px">Understood: ' + esc(pr.notes.join(' - ') || q) + (cur.length && !cur[0].full ? ' (closest matches)' : '') + '</div>' + (fz ? '<div style="font-size:13px;margin-bottom:4px">No exact match for <b>' + esc(fz.from.join(', ')) + '</b>. Showing <b>' + esc(fz.to.join(', ')) + '</b>.</div>' : '');
-if (!cur.length) { res.innerHTML = '<p class="mut">Nothing close in your quotes.</p>' + webBlock(0); bindWeb(); return; }
-var N = cur.length, shown = Math.min(lim, N), ns = ids(false).length;
-var h = why + '<div class="mut" style="margin:4px 0"><b>From your quotes</b> - ' + N + (N === 1 ? ' quote' : ' quotes') + (N > shown ? ', showing ' + shown : '') + (selMode ? ' - ' + ns + ' selected' : '') + '</div><div class="row tbr">';
+if (!cur.length) { res.innerHTML = '<p class="mut">Nothing close in your quotes. Try the Web or Ask AI tab above.</p>'; $('#scMine').textContent = 'My quotes 0'; return; }
+var N = cur.length, from = pg * PS, shown = Math.min(from + PS, N), ns = ids(false).length; $('#scMine').textContent = 'My quotes ' + N;
+var h = why + '<div class="mut" style="margin:4px 0"><b>From your quotes</b> - ' + N + (N === 1 ? ' quote' : ' quotes') +  (selMode ? ' - ' + ns + ' selected' : '') + '</div><div class="row tbr">';
 var B = function (id, ico, lab, cls, dis) { return '<button class="tb' + (cls ? ' ' + cls : '') + '" id="' + id + '" type="button"' + (dis ? ' disabled' : '') + '><i>' + ico + '</i>' + lab + '</button>'; }, off = selMode && !ns;
 h += B('srPlay', '&#9654;', 'Play', off ? '' : 'go', off) + B('srFav', '&#9825;', 'Favorite', pend === 'fav' && !off ? 'go' : '', off) + B('srList', '&#65291;', 'List', pend === 'list' && !off ? 'go' : '', off);
 if (!selMode) h += B('srSel', '&#9745;', 'Select');
 else h += '</div><div class="row tbr">' + '<button class="tb" id="srAllSel" type="button">Select all</button><button class="tb" id="srNone" type="button">None</button><button class="tb" id="srSel" type="button">Done</button>';
 h += '</div>';
-cur.slice(0, shown).forEach(function (m) { h += '<button class="srow" data-id="' + esc(m.q.id) + '">' + (selMode ? '<span class="srck">' + (sel[m.q.id] ? '&#9745;' : '&#9744;') + '</span>' : '') + '<span class="grow" dir="auto">' + esc(m.q.text) + '<div class="mut">' + esc(m.q.attribution || '') + '</div></span></button>'; });
-if (N > shown) h += '<div class="row" style="margin-top:8px;gap:6px"><button class="btn grow" id="srMore" type="button">Show ' + Math.min(40, N - shown) + ' more (' + (N - shown) + ' left)</button><button class="btn" id="srAll" type="button">Show all</button></div>';
+cur.slice(from, shown).forEach(function (m) { h += '<button class="srow" data-id="' + esc(m.q.id) + '">' + (selMode ? '<span class="srck">' + (sel[m.q.id] ? '&#9745;' : '&#9744;') + '</span>' : '') + '<span class="grow" dir="auto">' + esc(m.q.text) + '<div class="mut">' + esc(m.q.attribution || '') + '</div></span></button>'; });
+if (N > PS) h += '<div class="row" style="margin-top:8px;gap:6px"><button class="btn grow" id="srPrev" type="button"' + (pg ? '' : ' disabled') + '>&lsaquo; Prev</button><span class="mut" style="flex:1;text-align:center">' + (from + 1) + '-' + shown + ' of ' + N + '</span><button class="btn grow" id="srNext" type="button"' + (shown < N ? '' : ' disabled') + '>Next &rsaquo;</button></div>';
 h += '<div class="mut" style="margin-top:8px;font-size:12px">' + (selMode ? (pend === 'fav' ? 'Tick quotes, then press Favorite.' : pend === 'list' ? 'Tick quotes, then press List.' : 'Tick quotes, then press Play, Favorite or List.') : 'Play plays all ' + N + ' results. Favorite and List let you tick quotes first. Tap a quote for its menu.') + ' The round arrow jumps back to the top. (Lite ' + VERSION + ')</div>';
-h += webBlock(N); res.innerHTML = h; bindWeb();
+res.innerHTML = h;
 $('#srPlay').onclick = function () { var l = ids(!selMode); closeSheet(); S.set.src = { t: 'ids', ids: l, name: 'Search: ' + clip(q.trim(), 24) }; save(); stageId = null; hist = []; shownKey = ''; show('stage'); toast('Playing ' + l.length + ' quotes'); };
 function ask(k, word) { keep(function () { selMode = true; sel = {}; pend = k; }); toast('Tick the quotes, then press ' + word); }
 $('#srFav').onclick = function () { if (!selMode) return ask('fav', 'Favorite'); var l = ids(false).filter(function (i) { return !byId(i).favorite; }); act(l.length + ' added to favorites', function () { l.forEach(function (i) { byId(i).favorite = true; }); touch(l.length); }); draw(); };
@@ -1881,13 +1832,14 @@ $('#srList').onclick = function () { if (!selMode) return ask('list', 'List'); s
 $('#srSel').onclick = function () { keep(function () { selMode = !selMode; sel = {}; }); };
 if ($('#srAllSel')) $('#srAllSel').onclick = function () { keep(function () { cur.forEach(function (m) { sel[m.q.id] = 1; }); }); };
 if ($('#srNone')) $('#srNone').onclick = function () { keep(function () { sel = {}; }); };
-if ($('#srMore')) $('#srMore').onclick = function () { keep(function () { lim += 40; }); };
-if ($('#srAll')) $('#srAll').onclick = function () { keep(function () { lim = N; }); };
+function page(d) { pg += d; draw(); $('#sheet').scrollTop = 0; sheetTopRefresh(); }
+if ($('#srPrev')) $('#srPrev').onclick = function () { page(-1); };
+if ($('#srNext')) $('#srNext').onclick = function () { page(1); };
 $$('.srow', res).forEach(function (b) { b.onclick = function () { if (selMode) { keep(function () { sel[b.dataset.id] = sel[b.dataset.id] ? 0 : 1; }); return; } closeSheet(); quoteSheet(b.dataset.id); }; });
 }
-$('#srForm').onsubmit = function (e) { e.preventDefault(); draw(); if ((scope !== 'mine' || cur.length) && norm(inp.value)) srchHist(inp.value.trim()); try { inp.blur(); } catch (_) {} };
+$('#srForm').onsubmit = function (e) { e.preventDefault(); searched = inp.value.trim(); draw(); if ((scope !== 'mine' || cur.length) && norm(inp.value)) srchHist(inp.value.trim()); try { inp.blur(); } catch (_) {} };
 $('#onSur').onclick = function () { srchOnline(res, ''); };
-$$('[data-sc]', sh).forEach(function (b) { b.onclick = function () { setScope(b.dataset.sc, false); }; }); $('#srMine').onclick = function () { setScope('mine', true); }; if (init) inp.value = init; draw(); if (mode === 'surprise') { setScope('online', false); srchOnline(res, ''); }
+$$('[data-sc]', sh).forEach(function (b) { b.onclick = function () { setScope(b.dataset.sc, !!searched && searched === inp.value.trim()); }; }); if (init) inp.value = init; draw(); if (mode === 'surprise') { setScope('online', false); srchOnline(res, ''); }
 });
 }
 (function () {
@@ -2012,22 +1964,25 @@ var d = findText(x.text); if (d) return false;
 S.quotes.unshift({ id: uid(), text: x.text, attribution: x.attribution || 'Unknown', tags: (x.tags || []).concat(['unverified']).filter(function (t, i, a) { return a.indexOf(t) === i; }), favorite: false, origin: 'online', addedByMe: true, originLang: hasRtl(x.text) ? 'he' : 'en', translations: [], sourceName: ONS[x.src] || '', sourceUrl: x.url || '', added: Date.now() });
 return true;
 }
-function onDraw(res, q, st, items, left, surprise) {
+var ONSHOW = 5;
+function onDraw(res, q, st, items, left, surprise, lim) {
+var cap = typeof lim === 'number' ? lim : ONSHOW, all = items; items = all.slice(0, cap);
 var h = '<div class="mut" style="font-size:12px;margin:2px 0 6px">' + (left ? 'Searching... ' : '') + st.map(function (s) { return esc(ONS[s.k]) + ': ' + (s.err ? 'failed (' + esc(s.err) + ')' : (s.txt || s.n)); }).join(' &middot; ') + '</div>';
 var hid = st.reduce(function (a, s) { return a + (s.hid || 0); }, 0); if (hid) h += '<div class="mut" style="font-size:12px;margin:0 0 6px">' + hid + ' already in your library (hidden)</div>';
 var fresh = items.filter(function (x) { return !findText(x.text) && !dupOf(x.text); });
 if (!items.length) h += left ? '' : '<p class="mut">Nothing found online' + (st.length && st.every(function (s) { return s.err; }) ? '. Every source failed: check the internet or try another network.' : '.') + '</p>';
 else if (items.length > 1) h += '<div class="row tbr"><button class="tb go" id="onAll" type="button"' + (fresh.length ? '' : ' disabled') + '><i>&#65291;</i>Add all new (' + fresh.length + ')</button></div>';
-items.slice(0, 120).forEach(function (x, i) { var has = !!findText(x.text), dd = has ? null : dupOf(x.text), mb = dd && dd.sc < 0.85; h += '<div class="srow on" data-i="' + i + '"><span class="grow" dir="auto">' + esc(x.text) + '<div class="mut">' + esc(x.attribution) + ' &middot; ' + esc(ONS[x.src] || '') + ' <span class="tag">unverified</span></div>' + (mb ? '<div class="mut" style="color:#e8cf8a">Looks similar to a quote you have: "' + esc(dd.q.text.slice(0, 90)) + '"</div>' : '') + '</span><button class="btn' + (has ? '' : ' go') + '" type="button" data-a="' + i + '"' + (has ? ' disabled' : '') + '>' + (has ? 'In library' : mb ? 'Add anyway' : 'Add') + '</button></div>'; });
-if (items.length > 120) h += '<div class="mut" style="margin-top:6px">Showing the first 120 of ' + items.length + '. Search for a more exact name to narrow it down.</div>';
+items.forEach(function (x, i) { var has = !!findText(x.text), dd = has ? null : dupOf(x.text), mb = dd && dd.sc < 0.85; h += '<div class="srow on" data-i="' + i + '"><span class="grow" dir="auto">' + esc(x.text) + '<div class="mut">' + esc(x.attribution) + ' &middot; ' + esc(ONS[x.src] || '') + ' <span class="tag">unverified</span></div>' + (mb ? '<div class="mut" style="color:#e8cf8a">Looks similar to a quote you have: "' + esc(dd.q.text.slice(0, 90)) + '"</div>' : '') + '</span><button class="btn' + (has ? '' : ' go') + '" type="button" data-a="' + i + '"' + (has ? ' disabled' : '') + '>' + (has ? 'In library' : mb ? 'Add anyway' : 'Add') + '</button></div>'; });
+if (all.length > items.length) h += '<button class="btn" id="onMore" type="button" style="width:100%;margin-top:8px">Show ' + Math.min(5, all.length - items.length) + ' more (' + all.length + ' found)</button>';
 h += '<div class="mut" style="margin-top:8px;font-size:12px">' + (items[0] && items[0].src === 'ai' ? 'AI quotes can be wrong or misattributed: check them before you trust them. Your request is sent to Google (Gemini).' : 'Online quotes are not checked. Add only what you trust. Your search words are sent to these sites.') + ' (Lite ' + VERSION + ')</div>';
 res.innerHTML = h;
-$$('[data-a]', res).forEach(function (b) { b.onclick = function () { if (onAdd(items[+b.dataset.a])) { touch(); save(); renderAll(); toast('Added to your library'); onDraw(res, q, st, items, left); } }; });
-if ($('#onAll')) $('#onAll').onclick = function () { var l = fresh.slice(); act('Added ' + l.length + ' quotes', function () { l.forEach(onAdd); touch(l.length); }); onDraw(res, q, st, items, left); };
+$$('[data-a]', res).forEach(function (b) { b.onclick = function () { if (onAdd(items[+b.dataset.a])) { touch(); save(); renderAll(); toast('Added to your library'); onDraw(res, q, st, all, left, surprise, lim); } }; });
+if ($('#onMore')) $('#onMore').onclick = function () { ONSHOW += 5; onDraw(res, q, st, all, left, surprise); };
+if ($('#onAll')) $('#onAll').onclick = function () { var l = fresh.slice(); act('Added ' + l.length + ' quotes', function () { l.forEach(onAdd); touch(l.length); }); onDraw(res, q, st, all, left, surprise, lim); };
 }
 function srchOnline(res, q) {
 if (navigator.onLine === false) { res.innerHTML = '<p class="mut">You are offline. Online search needs the internet. "Mine" works offline.</p>'; return; }
-var my = srchOnline.run = (srchOnline.run || 0) + 1; res.innerHTML = '<p class="mut">Searching...</p>';
+var my = srchOnline.run = (srchOnline.run || 0) + 1; ONSHOW = 5; res.innerHTML = '<p class="mut">Searching...</p>';
 onRun(q === '' ? null : q, function (items, st, total) { if (my === srchOnline.run && res.isConnected !== false && $('#srRes') === res) onDraw(res, q, st.slice(), items, st.length < total); });
 }
 function aiPrompt(q, n) { return 'Suggest ' + (n || 8) + ' real, well known quotes that fit this request: "' + q.replace(/"/g, "'") + '". Use only quotes you are confident a real person said, with the real author. Reply with a JSON array only: [{"text":"...","author":"..."}]. No notes.'; }
@@ -2037,17 +1992,6 @@ t = aiClean(t); var a; try { a = JSON.parse(t); } catch (_) { var m = String(t).
 if (!Array.isArray(a)) a = parseMany(t).filter(function (x) { return x.attribution !== 'Unknown' && x.text.split(/\s+/).length >= 5; }).map(function (x) { return { text: x.text, author: x.attribution }; });
 return a.filter(function (x) { return x && x.text && String(x.text).length > 10; }).map(function (x) { return { text: onDash(String(x.text).trim()), attribution: String(x.author || 'Unknown').trim(), tags: ['ai'], src: 'ai', url: '' }; });
 }
-function aiAsk(q, n) {
-var k = gKey(), prompt = aiPrompt(q, n);
-var go = function () { return gCall(k, { contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json' } }, 25000); };
-return go().then(function (j) {
-var c = j && j.candidates && j.candidates[0], p = c && c.content && c.content.parts && c.content.parts[0], t = p && p.text; if (!t) throw new Error('empty answer');
-var a; try { a = JSON.parse(t); } catch (_) { var m = t.match(/\[[\s\S]*\]/); try { a = m && JSON.parse(m[0]); } catch (e2) { a = null; } }
-if (!Array.isArray(a)) throw new Error('could not read the answer');
-var items = a.filter(function (x) { return x && x.text && String(x.text).length > 10; }).map(function (x) { return { text: onDash(String(x.text).trim()), attribution: String(x.author || 'Unknown').trim(), tags: ['ai'], src: 'ai', url: '' }; });
-if (!items.length) throw new Error('no quotes in the answer'); return items;
-});
-}
 var AIQ = { k: '', list: [], i: -1 };
 function aiAddAll(items) { var have = {}, n = 0; AIQ.list.forEach(function (x) { have[norm(x.text)] = 1; }); items.forEach(function (x) { if (!have[norm(x.text)]) { if (isDup(x.text)) { AIQ.hid = (AIQ.hid || 0) + 1; return; } have[norm(x.text)] = 1; AIQ.list.push(x); n++; } }); return n; }
 function aiMove(dir) {
@@ -2056,13 +2000,12 @@ for (var c = 0; c < n; c++) { i += dir; if (i >= n || i < 0) return -1; if (!fin
 return -1;
 }
 function aiWeb(res, q, why) {
-res.innerHTML = (why ? '<p class="mut">' + esc(why) + '</p>' : '') + '<div style="font-size:13px;margin:6px 0">Ask in a web chat, then paste the answer here:</div><div class="row tbr"><button class="tb" data-w="https://gemini.google.com/app" type="button">Gemini</button><button class="tb" data-w="https://copilot.microsoft.com/" type="button">Copilot</button><button class="tb" data-w="https://chatgpt.com/" type="button">ChatGPT</button></div><button class="btn go" id="aiPaste" type="button" style="width:100%;margin-top:6px">Paste the answer</button><textarea id="aiBox" dir="auto" hidden placeholder="Paste the answer here" style="margin-top:6px"></textarea><button class="btn" id="aiUse" type="button" hidden style="width:100%;margin-top:6px">Use this text</button><div class="mut" style="font-size:12px;margin-top:6px">1. Tap a chat: your question is copied and the chat opens. 2. Paste it there and copy the answer. 3. Come back and press Paste the answer. ' + (gKey() ? '' : 'With a Gemini key in More it asks Gemini directly. ') + '</div>' + (gKey() ? '' : '<button class="btn" id="aiKey" type="button" style="margin-top:6px">Add a Gemini key in More</button>');
+res.innerHTML = (why ? '<p class="mut">' + esc(why) + '</p>' : '') + '<div class="mut" style="margin:8px 0 6px"><b>1.</b> Pick an AI. Your question is copied and the AI opens.</div><div class="row tbr"><button class="tb go" data-w="https://gemini.google.com/app" type="button"><i>&#10024;</i>Gemini</button><button class="tb go" data-w="https://copilot.microsoft.com/" type="button"><i>&#10024;</i>Copilot</button><button class="tb go" data-w="https://chatgpt.com/" type="button"><i>&#10024;</i>ChatGPT</button></div><div class="mut" style="margin:10px 0 6px"><b>2.</b> Paste your question there, copy its answer and come back here.</div><button class="btn go" id="aiPaste" type="button" style="width:100%">Paste the answer</button><textarea id="aiBox" dir="auto" hidden placeholder="Paste the answer here" style="margin-top:6px"></textarea><button class="btn" id="aiUse" type="button" hidden style="width:100%;margin-top:6px">Use this text</button><div class="mut" style="font-size:12px;margin-top:8px">AI quotes can be wrong or misattributed: check them before you trust them.</div>';
 var box = $('#aiBox'), use = $('#aiUse');
 function take(t) { var it = aiParse(t || ''); if (!it.length) { toast('No quotes found in that text'); return; } AIQ = { k: norm(q), list: [], i: -1 }; if (!aiAddAll(it)) { toast('All of those are already in your library'); return; } srchAI(res, q); }
 $$('[data-w]', res).forEach(function (b) { b.onclick = function () { var p = aiPrompt(q, 10); try { navigator.clipboard.writeText(p).then(function () { toast('Question copied. Paste it in the chat.'); }, function () { box.hidden = false; box.value = p; toast('Copy the question from the box'); }); } catch (_) { box.hidden = false; box.value = p; } try { window.open(b.dataset.w, '_blank', 'noopener'); } catch (_) {} }; });
 $('#aiPaste').onclick = function () { if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(take, function () { box.hidden = false; use.hidden = false; box.value = ''; toast('Paste into the box, then Use this text'); }); else { box.hidden = false; use.hidden = false; } };
 use.onclick = function () { take(box.value); };
-if ($('#aiKey')) $('#aiKey').onclick = function () { closeSheet(); show('more'); gWiz(); };
 }
 function aiView(res, q) {
 var x = AIQ.list[AIQ.i], n = AIQ.list.length;
@@ -2071,17 +2014,11 @@ var bar = document.createElement('div'); bar.className = 'row tbr'; bar.style.ma
 bar.innerHTML = '<button class="tb" id="aiPrev" type="button"><i>&#9664;</i>Previous</button><button class="tb go" id="aiNext" type="button"><i>&#9654;</i>Next</button><button class="tb" id="aiAll" type="button"><i>&#9776;</i>All ' + n + '</button>';
 res.insertBefore(bar, res.lastChild);
 $('#aiPrev').onclick = function () { srchAI(res, q, 'prev'); }; $('#aiNext').onclick = function () { srchAI(res, q, 'next'); };
-$('#aiAll').onclick = function () { onDraw(res, q, [{ k: 'ai', txt: n + ' quotes' }], AIQ.list, false); var b2 = document.createElement('button'); b2.className = 'btn'; b2.type = 'button'; b2.style.cssText = 'width:100%;margin-top:8px'; b2.textContent = 'One at a time'; res.insertBefore(b2, res.lastChild); b2.onclick = function () { srchAI(res, q); }; };
+$('#aiAll').onclick = function () { onDraw(res, q, [{ k: 'ai', txt: n + ' quotes' }], AIQ.list, false, false, 999); var b2 = document.createElement('button'); b2.className = 'btn'; b2.type = 'button'; b2.style.cssText = 'width:100%;margin-top:8px'; b2.textContent = 'One at a time'; res.insertBefore(b2, res.lastChild); b2.onclick = function () { srchAI(res, q); }; };
 }
 function srchAI(res, q, step) {
 var k = norm(q); if (AIQ.k !== k) AIQ = { k: k, list: [], i: -1 };
-var my = srchOnline.run = (srchOnline.run || 0) + 1, live = function () { return my === srchOnline.run && $('#srRes') === res; };
-function more(why) {
-if (!gKey()) { aiWeb(res, q, why || ''); return; }
-if (navigator.onLine === false) { res.innerHTML = '<p class="mut">You are offline. Ask AI needs the internet.</p>'; return; }
-res.innerHTML = '<p class="mut">Asking Gemini...</p>';
-aiAsk(q, 10).then(function (items) { if (!live()) return; var first = AIQ.list.length; if (!aiAddAll(items)) { aiWeb(res, q, 'Gemini had nothing new for this question. You can ask a web chat:'); return; } AIQ.i = first; aiView(res, q); }, function (e) { if (live()) aiWeb(res, q, 'Gemini did not answer (' + ((e && e.message) || 'error') + '). Press Search to try again, or use a web chat:'); });
-}
+function more(why) { aiWeb(res, q, why || ''); }
 if (!AIQ.list.length) { more(''); return; }
 var i;
 if (step === 'next') { i = aiMove(1); if (i < 0) { more('That was the last quote of the list (' + AIQ.list.length + ').'); return; } AIQ.i = i; }
@@ -2135,8 +2072,8 @@ wBind({ wCopy: copyLink, wSkip: next, wSaf: function () { location.href = 'x-saf
 function wiz(n) {
 if (n === 3 && standalone()) n = 4;
 if (n === 1) {
-wDraw('1 / 4', 'Welcome to Subtext', '<p>Your quotes, on your phone, offline.</p><div class="wopt"><b>Optional: AI features.</b> Search with Gemini and translate use a free Google key. Set it up now or later in More.</div>', WB('wNext', 'Next', 1) + WB('wKey', 'Set up the AI key'), 'Skip setup');
-wBind({ wNext: function () { wiz(2); }, wKey: function () { gWiz(function () { wiz(1); }); }, wSkip: wDone });
+wDraw('1 / 4', 'Welcome to Subtext', '<p>Your quotes, on your phone, offline.</p><div class="wopt">Search your quotes by feeling ("cheer me up"), by author, or the web.</div>', WB('wNext', 'Next', 1), 'Skip setup');
+wBind({ wNext: function () { wiz(2); }, wSkip: wDone });
 } else if (n === 2) {
 wDraw('2 / 4', 'Your quotes', '<p class="mut" id="wMsg">A starter pack has about 250 quotes from well known authors. It needs internet once.</p><input type="file" id="wFile" accept=".json,application/json" multiple hidden>', WB('wPack', 'Load the starter quotes', 1) + WB('wRest', 'Restore from a backup file') + WB('wNext', 'Start empty'), 'Skip');
 wBind({ wPack: function () { var b = $('#wPack'); b.disabled = true; $('#wMsg').textContent = 'Loading...'; packLoad().then(function (r) { $('#wMsg').textContent = 'Added ' + r.added + ' quotes.'; b.hidden = true; $('#wNext').textContent = 'Next'; $('#wNext').className = 'btn go'; }, function (e) { b.disabled = false; $('#wMsg').textContent = e.message; }); },
@@ -2154,19 +2091,6 @@ wDraw('4 / 4', 'All set', '<div class="wopt">Home: search your quotes or the web
 wBind({ wGo: wDone });
 }
 }
-function gWiz(back) {
-var end = function () { wClose(); if (back) back(); };
-function s1() { wDraw('1 / 4', 'Why a key?', '<p>Search with Gemini and translate use Google\'s free Gemini. You need your own key. It takes about 2 minutes.</p><div class="wopt">No key? Ask AI still works: copy the question to Gemini, Copilot or ChatGPT and paste the answer back.</div>', WB('gGo', 'Start', 1), 'Not now'); wBind({ gGo: s2, wSkip: end }); }
-function s2() { wDraw('2 / 4', 'Get the key', '<p><b>1.</b> Open Google AI Studio and sign in with a Google account.<br><b>2.</b> Press <b>Create API key</b>, then <b>Copy</b>.<br><b>3.</b> Come back to Subtext.</p>', WB('gOpen', 'Open AI Studio', 1) + WB('gNext', 'I have the key'), 'Cancel'); wBind({ gOpen: function () { window.open('https://aistudio.google.com/apikey', '_blank'); }, gNext: s3, wSkip: end }); }
-function s3() {
-wDraw('3 / 4', 'Paste and test', '<input id="gwKey" type="password" autocomplete="off" placeholder="Paste the key here" style="width:100%;box-sizing:border-box"><p class="mut" id="gwMsg"></p>', WB('gPaste', 'Paste from clipboard') + WB('gTest', 'Test the key', 1), 'Cancel');
-wBind({ wSkip: end, gPaste: function () { try { navigator.clipboard.readText().then(function (t) { $('#gwKey').value = (t || '').trim(); }, function () { $('#gwMsg').textContent = 'The phone blocked pasting. Long-press the box and paste.'; }); } catch (_) { $('#gwMsg').textContent = 'Long-press the box and paste.'; } },
-gTest: function () { var k = $('#gwKey').value.trim(), m = $('#gwMsg'); if (!k) { m.textContent = 'Paste the key first.'; return; } m.textContent = 'Testing...'; $('#gTest').disabled = true;
-gCall(k, { contents: [{ parts: [{ text: 'Reply with the single word OK' }] }] }, 15000).then(function () { gSetKey(k); renderGemini(); s4(); }, function (e) { $('#gTest').disabled = false; m.textContent = e.message; }); } });
-}
-function s4() { wDraw('4 / 4', 'Saved', '<p class="mut">Your key is stored on this phone only. Requests go to Google. It is not part of backups, so enter it again on a new phone.</p>', WB('gAI', 'Try Ask AI') + WB('gDone', 'Done', 1)); wBind({ gDone: end, gAI: function () { wClose(); srchSheet(); var c = $('[data-sc=ai]'); if (c) c.click(); } }); }
-s1();
-}
 function instBan() {
 if (!S.set.wiz || standalone() || inApp() || Date.now() < (S.set.instX || 0)) return '';
 if (deferred) return '<div class="banner"><span class="grow">Install Subtext Lite on your phone. One tap, works offline.</span><button class="btn sm go" id="ibGo" type="button">Install</button><button class="btn sm" id="ibX" type="button" aria-label="Hide">&times;</button></div>';
@@ -2183,7 +2107,6 @@ b.innerHTML = qrSvg(appLink()); b.nextElementSibling.textContent = appLink();
 }
 if ($('#qrCopy')) $('#qrCopy').onclick = copyLink;
 if ($('#wzBtn')) $('#wzBtn').onclick = function () { wiz(1); };
-if ($('#gwBtn')) $('#gwBtn').onclick = function () { gWiz(); };
 var QRT = [[19, 7, 1], [34, 10, 1], [55, 15, 1], [80, 20, 1], [108, 26, 1], [136, 18, 2]], QRAP = [[], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34]];
 var QRE = [], QRL = [];
 (function () { var x = 1; for (var i = 0; i < 255; i++) { QRE[i] = x; QRL[x] = i; x <<= 1; if (x > 255) x ^= 285; } })();
@@ -2244,6 +2167,7 @@ $('#hmFav').onclick = function () { if (!S.quotes.some(function (q) { return q.f
 $$('[data-pick]').forEach(function (b) { b.onclick = function () { show('stage'); srcSheet(); }; });
 $('#homeBtn').onclick = function () { show('home'); };
 $('#libAddBtn').onclick = function () { show('add'); };
+$('#hmAdd').onclick = function () { show('add'); };
 function goBack() { show(cur === 'stage' ? 'home' : (prevView && prevView !== cur ? prevView : 'home')); }
 $$('.backBtn').forEach(function (b) { b.onclick = goBack; });
 var exitArmed = 0;
@@ -2500,7 +2424,7 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && do
 $('#pasteBtn').onclick = pasteSheet;
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) {}
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
-window.Lite = { wiz: wiz, gWiz: gWiz, wApp: wApp, inApp: inApp, instBan: instBan, themesLoad: themesLoad, themeScan: themeScan, packLoad: packLoad, packCheck: packCheck, renderBanner: renderBanner, qrMake: qrMake, qrSvg: qrSvg, deferSet: function (v) { deferred = v; }, goBack: goBack, backPress: backPress, srchRun: srchRun, srchParse: srchParse, srchOnline: srchOnline, onQueue: function () { return ONQ.length; }, onSeen: function () { return ONSEEN.length; }, onReset: function () { ONQ = []; ONSEEN = []; }, aiAsk: aiAsk, aiParse: aiParse, gPick: gPick, gSetModel: gSetModel, trCall: function (k) { return trGemini('x', 'he', k); }, gModels: gModels, wasSeen: wasSeen, seenReset: function () { SEENC = []; try { localStorage.removeItem(SEENK); } catch (_) {} }, dupOf: function (t) { return dupOf(t); }, aiState: function () { return { i: AIQ.i, n: AIQ.list.length }; }, onRun: onRun, onAdd: onAdd, wqLines: wqLines, srchFuzzy: srchFuzzy, srchSheet: srchSheet, fiList: fiList, fiSheet: fiSheet, MODES: MODES, modeList: modeList, moodScore: moodScore, moodPick: moodPick, timePick: timePick, surprisePick: surprisePick, startMode: startMode, setMark: setMark, moodSheet: moodSheet, markSheet: markSheet, moodsData: moodsData, mergeMoods: mergeMoods, moodsNew: moodsNew, seenBump: seenBump, notesOf: notesOf, addNote: addNote, editNote: editNote, delNote: delNote, noteTotal: noteTotal, mergeNotes: mergeNotes, notesNew: notesNew, thisDay: thisDay, orphanNotes: orphanNotes, notesSheet: notesSheet, allNotesSheet: allNotesSheet, daySheet: daySheet, related: related, relatedSheet: relatedSheet, quoteSheet: quoteSheet, importFiles: importFiles, pkOpen: pkOpen, pkChosen: pkChosen, SEL: SEL, selToggleMode: selToggleMode, selTap: selTap, selList: selList, selAddTo: selAddTo, selFav: selFav, libNewList: libNewList, scInfo: scInfo, scTo: scTo, scRefresh: scRefresh, wordsOf: wordsOf, inLen: inLen, lenText: lenText, libLenSheet: libLenSheet, playLenSheet: playLenSheet, playLen: playLen, SYD: SYD, driveSync: driveSync, driveCheck: driveCheck, renderGoogle: renderGoogle, SYNC: SYNC, syncPreview: syncPreview, syncOpenText: syncOpenText, syBundle: syBundle, syncSaveFile: syncSaveFile, trSave: trSave, trTarget: trTarget, trTo: trTo, trRemove: trRemove, trIdx: trIdx, trSheet: trSheet, findDupGroups: findDupGroups, dupJob: dupJob, dupMerge: dupMerge, dupSheet: dupSheet, DS: DS, shOpts: shOpts, pictureSheet: pictureSheet, SHAPES: SHAPES, resetLook: resetLook, bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, makeImage: makeImage, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
+window.Lite = { wiz: wiz, wApp: wApp, inApp: inApp, instBan: instBan, themesLoad: themesLoad, themeScan: themeScan, packLoad: packLoad, packCheck: packCheck, renderBanner: renderBanner, qrMake: qrMake, qrSvg: qrSvg, deferSet: function (v) { deferred = v; }, goBack: goBack, backPress: backPress, srchRun: srchRun, srchParse: srchParse, srchOnline: srchOnline, onQueue: function () { return ONQ.length; }, onSeen: function () { return ONSEEN.length; }, onReset: function () { ONQ = []; ONSEEN = []; }, aiParse: aiParse, wasSeen: wasSeen, seenReset: function () { SEENC = []; try { localStorage.removeItem(SEENK); } catch (_) {} }, dupOf: function (t) { return dupOf(t); }, aiState: function () { return { i: AIQ.i, n: AIQ.list.length }; }, onRun: onRun, onAdd: onAdd, wqLines: wqLines, srchFuzzy: srchFuzzy, srchSheet: srchSheet, fiList: fiList, fiSheet: fiSheet, MODES: MODES, modeList: modeList, moodScore: moodScore, moodPick: moodPick, timePick: timePick, surprisePick: surprisePick, startMode: startMode, setMark: setMark, moodSheet: moodSheet, markSheet: markSheet, moodsData: moodsData, mergeMoods: mergeMoods, moodsNew: moodsNew, seenBump: seenBump, notesOf: notesOf, addNote: addNote, editNote: editNote, delNote: delNote, noteTotal: noteTotal, mergeNotes: mergeNotes, notesNew: notesNew, thisDay: thisDay, orphanNotes: orphanNotes, notesSheet: notesSheet, allNotesSheet: allNotesSheet, daySheet: daySheet, related: related, relatedSheet: relatedSheet, quoteSheet: quoteSheet, importFiles: importFiles, pkOpen: pkOpen, pkChosen: pkChosen, SEL: SEL, selToggleMode: selToggleMode, selTap: selTap, selList: selList, selAddTo: selAddTo, selFav: selFav, libNewList: libNewList, scInfo: scInfo, scTo: scTo, scRefresh: scRefresh, wordsOf: wordsOf, inLen: inLen, lenText: lenText, libLenSheet: libLenSheet, playLenSheet: playLenSheet, playLen: playLen, SYD: SYD, driveSync: driveSync, driveCheck: driveCheck, renderGoogle: renderGoogle, SYNC: SYNC, syncPreview: syncPreview, syncOpenText: syncOpenText, syBundle: syBundle, syncSaveFile: syncSaveFile, trSave: trSave, trTarget: trTarget, trTo: trTo, trRemove: trRemove, trIdx: trIdx, trSheet: trSheet, findDupGroups: findDupGroups, dupJob: dupJob, dupMerge: dupMerge, dupSheet: dupSheet, DS: DS, shOpts: shOpts, pictureSheet: pictureSheet, SHAPES: SHAPES, resetLook: resetLook, bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, makeImage: makeImage, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
 })();
 </script>
 </body>
