@@ -177,6 +177,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #srForm .srGo{width:46px;height:46px;border-radius:50%;border:0;background:var(--acc);color:var(--accTxt);display:flex;align-items:center;justify-content:center;flex:none}
 .hmRound{display:block;margin:34px auto 12px;width:112px;height:112px;border-radius:50%;border:0;background:var(--acc);color:var(--accTxt);font-size:48px;box-shadow:0 4px 18px rgba(45,212,191,.3)}
 #hmChip{padding:8px 16px;font-size:14px}
+#srForm{padding-left:18px}
+.irow{display:flex;margin:4px 0}.ii{width:22px;height:22px;border-radius:50%;border:1px solid var(--mut);background:transparent;color:var(--mut);font:italic 13px/20px Georgia,serif;padding:0;text-align:center}.ii[aria-expanded=true]{border-color:var(--acc);color:var(--acc)}
+.info{background:var(--card2);border-radius:10px;padding:9px 11px;font-size:13px;line-height:1.4;color:var(--mut);margin:4px 0 8px}
+#hmPlay.mini{display:flex;align-items:center;gap:10px;margin-top:6px}#hmPlay.mini .hmRound{width:40px;height:40px;font-size:18px;margin:0;box-shadow:none}#hmPlay.mini>div{text-align:left!important}
 </style>
 </head>
 <body>
@@ -184,9 +188,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <section id="v-home" class="view">
     <div class="top" style="padding-left:0;padding-right:0"><span class="dot"></span><h1>Subtext</h1></div>
     <div id="banner"></div>
-    <div id="srTop"><form id="srForm" action="#"><span class="srIc" data-ic="search"></span><input id="srQ" type="search" enterkeyhint="search" dir="auto" placeholder="Try: short quotes about courage" autocomplete="off" aria-label="Search a quote"><button class="srGo" id="srGo" type="submit" aria-label="Search" data-ic="search"></button></form><div class="seg3" id="srScope" hidden><button class="chip" type="button" data-sc="mine" aria-pressed="true" id="scMine">My quotes</button><button class="chip" type="button" data-sc="online" aria-pressed="false">&#127760; Web</button><button class="chip" type="button" data-sc="ai" aria-pressed="false">&#10024; Ask AI</button></div><div class="row" id="srBack" hidden style="margin-top:8px"><button class="chip" type="button" id="onSur" hidden>&#127922; Surprise me</button></div></div>
+    <div id="hmPlay"><button id="hmShow" class="hmRound" type="button" aria-label="Play">&#9654;</button><div style="text-align:center"><button id="hmChip" class="chip" type="button" aria-label="Choose what plays">All quotes &#9662;</button></div></div>
+    <div id="srTop"><form id="srForm" action="#"><input id="srQ" type="search" enterkeyhint="search" dir="auto" placeholder="Try: short quotes about courage" autocomplete="off" aria-label="Search a quote"><button class="srGo" id="srGo" type="submit" aria-label="Search" data-ic="search"></button></form><div class="seg3" id="srScope" hidden><button class="chip" type="button" data-sc="mine" aria-pressed="true" id="scMine">My quotes</button><button class="chip" type="button" data-sc="online" aria-pressed="false">&#127760; Web</button><button class="chip" type="button" data-sc="ai" aria-pressed="false">&#10024; Ask AI</button></div><div class="irow"><button class="ii" type="button" data-inf="inHome" aria-label="Explain">i</button></div><div class="info" id="inHome" hidden>Tap the play icon to play. Tap the chip under it to choose what plays (all, favorites, an author, a topic, a list). Type in the line to search your quotes, the web, or ask an AI. Try words like "cheer me up", "by Einstein" or "short quotes about courage". Tap a quote in the results for its menu.</div><div class="row" id="srBack" hidden style="margin-top:8px"><button class="chip" type="button" id="onSur" hidden>&#127922; Surprise me</button></div></div>
     <div id="srRes"></div>
-    <div id="hmPlay"><button id="hmShow" class="hmRound" type="button" aria-label="Play">&#9654;</button><div style="text-align:center"><button id="hmChip" class="chip" type="button" aria-label="Choose what plays">All quotes &#9662;</button></div><div class="mut" style="text-align:center;margin-top:8px;font-size:12px">Tap &#9654; to play, or the line above to choose what plays</div></div>
   </section>
 
   <section id="v-stage" class="view" hidden>
@@ -258,7 +262,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.29.0';
+var VERSION = '0.29.1';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -1805,6 +1809,8 @@ var p2 = { themes: p.themes, tw: p.tw, fav: p.fav, tr: p.tr, he: p.he, short: p.
 if (!from.length) return null; var res = srchRun(q, p2); return res.length ? { res: res, from: from, to: to } : null;
 }
 function srchHist(q) { var h = (S.set.srh || []).filter(function (x) { return x !== q; }); h.unshift(q); S.set.srh = h.slice(0, 8); save(); }
+function INF(id, txt) { return '<div class="irow"><button class="ii" type="button" data-inf="' + id + '" aria-label="Explain">i</button></div><div class="info" id="' + id + '" hidden>' + txt + '</div>'; }
+document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-inf]'); if (!b) return; var x = document.getElementById(b.dataset.inf); if (x) { x.hidden = !x.hidden; b.setAttribute('aria-expanded', String(!x.hidden)); } });
 var SRAPI = null;
 function srchSheet(init, mode) { show('home'); if (SRAPI) SRAPI.open(init, mode); }
 (function (sh) {
@@ -1812,13 +1818,13 @@ var inp = $('#srQ'), res = $('#srRes'), cur = [], pg = 0, PS = 5, searched = '',
 function ids(all) { return cur.map(function (m) { return m.q.id; }).filter(function (i) { return all || sel[i]; }); }
 var VW = $('#v-home'); function keep(fn) { var y = VW.scrollTop; fn(); draw(); VW.scrollTop = y; }
 function setScope(s2, run) { if (s2 === 'mine' && !run) $('#scMine').textContent = 'My quotes'; scope = s2; $$('[data-sc]', sh).forEach(function (c) { c.setAttribute('aria-pressed', String(c.dataset.sc === s2)); }); sel = {}; selMode = false; $('#onSur').hidden = s2 !== 'online'; $('#srBack').hidden = s2 !== 'online'; lastQ = '\u0000'; draw(!run); }
-function PL(hide) { $('#hmPlay').hidden = hide; if (hide || scope !== 'mine') $('#srScope').hidden = false; }
+function PL(hide) { $('#hmPlay').classList.toggle('mini', !!hide); if (hide || scope !== 'mine') $('#srScope').hidden = false; }
 function draw(blank) {
 if (scope === 'ai') { PL(false); srchAI(res, blank ? '' : inp.value.trim()); return; }
-if (scope === 'online') { var oq = blank ? '' : inp.value.trim(); PL(!!oq); if (!oq) { res.innerHTML = '<p class="mut">Type a name or a topic and press Search: Wikiquote, DummyJSON, Type.fit and QuoteSlate are asked. Or press Surprise me above for random quotes. Results are not checked.</p>'; return; } srchOnline(res, oq); return; }
+if (scope === 'online') { var oq = blank ? '' : inp.value.trim(); PL(!!oq); if (!oq) { res.innerHTML = INF('inW', 'Type a name or a topic and press the search button. Wikiquote, DummyJSON, Type.fit and QuoteSlate are asked. Results are not checked.'); return; } srchOnline(res, oq); return; }
 var q = blank ? '' : inp.value, fz = null; if (q !== lastQ) { pg = 0; lastQ = q; sel = {}; selMode = false; pend = ''; } PL(!!norm(q)); cur = srchRun(q); if (!cur.length && norm(q)) { fz = srchFuzzy(q); if (fz) cur = fz.res; }
 if (!norm(q)) {
-var hs = S.set.srh || [], h0 = '<p class="mut">Type what you want, then press Search: "short quotes about courage", "by einstein", "my favorites in Hebrew". Searches text, author, topics, notes and translations of your ' + S.quotes.length + ' quotes, offline.</p>';
+var hs = S.set.srh || [], h0 = INF('inM', 'Type what you want, then press the search button: "short quotes about courage", "by einstein", "my favorites in Hebrew". It searches the text, author, topics, notes and translations of your ' + S.quotes.length + ' quotes, offline.');
 if (hs.length) h0 += '<div class="mut" style="font-size:12px;margin:8px 0 4px">Recent searches</div><div class="chips" style="flex-wrap:wrap">' + hs.map(function (x, i) { return '<button class="chip" type="button" data-h="' + i + '">' + esc(clip(x, 28)) + '</button>'; }).join('') + '<button class="chip" type="button" id="srHClr">Clear</button></div>';
 res.innerHTML = h0;
 $$('[data-h]', res).forEach(function (b) { b.onclick = function () { inp.value = hs[+b.dataset.h]; draw(); srchHist(inp.value); }; });
@@ -1835,7 +1841,7 @@ else h += B('srPlay', '&#9654;', 'Play', off ? '' : 'go', off) + B('srFav', '&#9
 h += '</div>';
 cur.slice(from, shown).forEach(function (m) { h += '<button class="srow" data-id="' + esc(m.q.id) + '">' + (selMode ? '<span class="srck">' + (sel[m.q.id] ? '&#9745;' : '&#9744;') + '</span>' : '') + '<span class="grow" dir="auto">' + esc(m.q.text) + '<div class="mut">' + esc(m.q.attribution || '') + '</div></span></button>'; });
 if (N > PS) h += '<div class="row" style="margin-top:8px;gap:6px"><button class="btn grow" id="srPrev" type="button"' + (pg ? '' : ' disabled') + '>&lsaquo; Prev</button><span class="mut" style="flex:1;text-align:center">' + (from + 1) + '-' + shown + ' of ' + N + '</span><button class="btn grow" id="srNext" type="button"' + (shown < N ? '' : ' disabled') + '>Next &rsaquo;</button></div>';
-h += '<div class="mut" style="margin-top:8px;font-size:12px">' + (selMode ? 'Tick quotes, then press Play, Favorite or List.' : 'Tap a quote for its menu.') + '</div>';
+h += '<div class="mut" style="margin-top:8px;font-size:12px">' + (selMode ? 'Tick quotes, then press Play, Favorite or List.' : '') + '</div>';
 res.innerHTML = h;
 $('#srPlay').onclick = function () { var l = ids(!selMode); S.set.src = { t: 'ids', ids: l, name: 'Search: ' + clip(q.trim(), 24) }; save(); stageId = null; hist = []; shownKey = ''; show('stage'); setDisp(true); };
 if ($('#srFav')) $('#srFav').onclick = function () { var l = ids(false).filter(function (i) { return !byId(i).favorite; }); act(l.length + ' added to favorites', function () { l.forEach(function (i) { byId(i).favorite = true; }); touch(l.length); }); draw(); };
@@ -1994,18 +2000,18 @@ return -1;
 }
 function plainTab() { try { return !standalone() && !window.__appLike && matchMedia('(display-mode: browser)').matches; } catch (_) { return false; } }
 function aiWeb(res, q, why) {
-res.innerHTML = (why ? '<p class="mut">' + esc(why) + '</p>' : '') + '<div class="mut" style="margin:8px 0 6px">Type your request in the line above, then:</div><button class="btn go" id="aiSend" type="button" style="width:100%">&#10024; Send my question to an AI</button><button class="btn" id="aiCopy" type="button" style="width:100%;margin-top:6px">Copy question</button><div class="mut" id="aiOk" hidden style="color:var(--acc);margin-top:8px">Question copied</div><div class="mut" id="aiTxt" hidden style="border:1px dashed var(--line);border-radius:10px;padding:8px;margin-top:6px;font-size:12px"></div><div class="mut" id="aiHow" hidden style="margin-top:6px">Open any AI yourself (its app, or its website in your browser), paste this, copy its answer and come back here.</div><button class="btn" id="aiPaste" type="button" style="width:100%;margin-top:10px">Paste the answer</button><textarea id="aiBox" dir="auto" hidden placeholder="Paste the answer here" style="margin-top:6px"></textarea><button class="btn" id="aiUse" type="button" hidden style="width:100%;margin-top:6px">Use this text</button><div class="mut" style="font-size:12px;margin-top:8px">AI quotes can be wrong or misattributed: check them before you trust them.</div>';
+res.innerHTML = (why ? '<p class="mut">' + esc(why) + '</p>' : '') + '<button class="btn go" id="aiSend" type="button" style="width:100%;margin-top:8px">&#10024; Ask an AI</button>' + INF('inA', '1. Type your request in the line above. 2. Press Ask an AI: the question is copied and your phone\'s share list opens (pick an AI app if you have one, or open any AI yourself and paste). 3. Copy the AI\'s answer, come back here and press Paste the answer. AI quotes can be wrong or misattributed: check them.') + '<div class="mut" id="aiOk" hidden style="color:var(--acc)">Question copied</div><div class="mut" id="aiTxt" hidden style="border:1px dashed var(--line);border-radius:10px;padding:8px;margin-top:6px;font-size:12px"></div><button class="btn" id="aiPaste" type="button" style="width:100%;margin-top:10px">Paste the answer</button><textarea id="aiBox" dir="auto" hidden placeholder="Paste the answer here" style="margin-top:6px"></textarea><button class="btn" id="aiUse" type="button" hidden style="width:100%;margin-top:6px">Use this text</button>';
 var box = $('#aiBox'), use = $('#aiUse');
 function qv() { return ($('#srQ').value || '').trim(); }
 function take(t) { q = qv() || q; var it = aiParse(t || ''); if (!it.length) { toast('No quotes found in that text'); return; } if (!q) q = 'ai'; AIQ = { k: norm(q), list: [], i: -1 }; if (!aiAddAll(it)) { toast('All of those are already in your library'); return; } srchAI(res, q); }
 function ask(share) {
 var qq = qv(); if (!qq) { toast('Type what you want in the line above first'); return; }
-var p = aiPrompt(qq, 10); $('#aiTxt').textContent = p; $('#aiTxt').hidden = false; $('#aiHow').hidden = false;
+var p = aiPrompt(qq, 10); $('#aiTxt').textContent = p; $('#aiTxt').hidden = false;
 function done() { $('#aiOk').hidden = false; }
 try { navigator.clipboard.writeText(p).then(done, function () { box.hidden = false; box.value = p; }); } catch (_) { box.hidden = false; box.value = p; }
 if (share && navigator.share) { try { navigator.share({ text: p }).catch(function () {}); } catch (_) {} }
 }
-$('#aiSend').onclick = function () { ask(true); }; $('#aiCopy').onclick = function () { ask(false); };
+$('#aiSend').onclick = function () { ask(true); };
 $('#aiPaste').onclick = function () { if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(take, function () { box.hidden = false; use.hidden = false; box.value = ''; toast('Paste into the box, then Use this text'); }); else { box.hidden = false; use.hidden = false; } };
 use.onclick = function () { take(box.value); };
 }
