@@ -166,7 +166,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .wbtns{display:flex;flex-direction:column;gap:10px;margin-top:6px}.wbtns .btn{width:100%}
 .wskip{background:none;border:0;color:inherit;opacity:.7;padding:12px;font-size:13px}
 .wopt{border:1px dashed var(--acc);border-radius:12px;padding:10px 12px;font-size:13px}
-#hmForm{margin:14px 0 6px}#hmQ{width:100%;box-sizing:border-box;border-radius:999px;padding:14px 18px;font-size:16px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+#hmForm{margin:14px 0 6px;gap:8px}#hmGo svg{width:18px;height:18px}#hmQ{min-width:0;box-sizing:border-box;border-radius:999px;padding:14px 18px;font-size:16px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .hmBig{display:block;width:100%;border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:18px;padding:18px 10px;font-size:17px;margin-top:10px}
 .hmBig.go{background:var(--acc);color:var(--accTxt);border-color:var(--acc);font-weight:700}
 .linkb{background:none;border:0;color:var(--acc);padding:2px 0;font-size:inherit;text-decoration:underline}
@@ -180,13 +180,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <section id="v-home" class="view">
     <div class="top" style="padding-left:0;padding-right:0"><span class="dot"></span><h1>Subtext</h1></div>
     <div id="banner"></div>
-    <form id="hmForm" action="#"><input id="hmQ" type="search" dir="auto" enterkeyhint="search" placeholder="Search quotes or the web" autocomplete="off" aria-label="Search quotes or the web"></form>
+    <form id="hmForm" action="#" class="row" style="flex-wrap:nowrap"><input id="hmQ" class="grow" type="search" dir="auto" enterkeyhint="search" placeholder="Search a quote, or say how you feel" autocomplete="off" aria-label="Search a quote"><button id="hmGo" class="btn go" type="submit" aria-label="Search"><span data-ic="search"></span>Search</button></form>
     <button id="hmShow" class="hmBig go" type="button">&#9654; Play my quotes</button>
-    <button id="hmSur" class="hmBig" type="button">&#127922; Surprise me</button>
-    <button id="hmAdd" class="hmBig" type="button" style="border-color:var(--acc);color:var(--acc)">+ Add a quote</button>
-    <div class="mut" style="margin:10px 2px 0">Try: <button class="linkb" type="button" data-try="cheer me up">cheer me up</button> &middot; <button class="linkb" type="button" data-try="courage">courage</button> &middot; <button class="linkb" type="button" data-try="by Einstein">by Einstein</button></div>
-    <div class="mut" style="margin:14px 2px 6px">Or play only:</div>
-    <div class="chips" style="flex-wrap:wrap"><button class="chip" type="button" id="hmFav">&#9733; Favorites</button><button class="chip" type="button" data-pick="1">An author</button><button class="chip" type="button" data-pick="1">A topic</button><button class="chip" type="button" data-pick="1">A list</button></div>
   </section>
 
   <section id="v-stage" class="view" hidden>
@@ -261,7 +256,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.27.1';
+var VERSION = '0.27.4';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -2158,16 +2153,12 @@ var m = qrMake(text); if (!m) return '';
 var n = m.length, d = ''; m.forEach(function (r, y) { var x = 0; while (x < n) { if (r[x]) { var s = x; while (x < n && r[x]) x++; d += 'M' + (s + 4) + ' ' + (y + 4) + 'h' + (x - s) + 'v1h-' + (x - s) + 'z'; } else x++; } });
 return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (n + 8) + ' ' + (n + 8) + '" shape-rendering="crispEdges" role="img" aria-label="QR code"><rect width="100%" height="100%" fill="#fff"/><path fill="#000" d="' + d + '"/></svg>';
 }
-$('#hmForm').onsubmit = function (e) { e.preventDefault(); var q = $('#hmQ').value.trim(); if (!q) return; $('#hmQ').blur(); srchHist(q); srchSheet(q); };
-$$('[data-try]').forEach(function (b) { b.onclick = function () { $('#hmQ').value = b.dataset.try; srchHist(b.dataset.try); srchSheet(b.dataset.try); }; });
+$('#hmForm').onsubmit = function (e) { e.preventDefault(); var q = $('#hmQ').value.trim(); $('#hmQ').blur(); if (!q) { srchSheet(); return; } srchHist(q); srchSheet(q); };
 function playAll() { S.set.src = { t: 'all', id: '' }; save(); stageId = null; hist = []; shownKey = ''; show('stage'); }
 $('#hmShow').onclick = playAll;
-$('#hmSur').onclick = function () { srchSheet('', 'surprise'); };
-$('#hmFav').onclick = function () { if (!S.quotes.some(function (q) { return q.favorite; })) { toast('No favorites yet. Tap the heart on a quote.'); return; } S.set.src = { t: 'fav', id: '' }; save(); stageId = null; hist = []; shownKey = ''; show('stage'); };
-$$('[data-pick]').forEach(function (b) { b.onclick = function () { show('stage'); srcSheet(); }; });
+$('#hmQ').onfocus = function () { this.blur(); srchSheet(); var i = $('#srQ'); if (i) i.focus(); };
 $('#homeBtn').onclick = function () { show('home'); };
 $('#libAddBtn').onclick = function () { show('add'); };
-$('#hmAdd').onclick = function () { show('add'); };
 function goBack() { show(cur === 'stage' ? 'home' : (prevView && prevView !== cur ? prevView : 'home')); }
 $$('.backBtn').forEach(function (b) { b.onclick = goBack; });
 var exitArmed = 0;
