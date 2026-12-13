@@ -170,6 +170,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .seg3{display:flex;gap:6px;margin-top:8px}.seg3 .chip{flex:1;text-align:center;min-height:40px}
 
 #onSur,#srBack{display:none!important}#srTop{margin-top:12px}#srRes{margin-top:6px}#hmPlay{margin-top:18px}.aiic{width:22px;height:22px;border-radius:50%;background:#fff;padding:3px;box-sizing:border-box;vertical-align:middle;margin-right:6px}.aib{display:flex;gap:6px;flex-wrap:wrap}.aib .tb{flex:1;min-width:96px}
+#dispBtn.playGo{background:#22c55e;color:#000;border-color:#22c55e;font-weight:700;padding-left:16px;padding-right:16px}
 </style>
 </head>
 <body>
@@ -186,7 +187,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <div id="bgLayer"></div>
     <div id="tbar"><i></i></div>
     <div class="top" style="padding-left:0;padding-right:0"><span class="dot"></span><h1>Subtext</h1></div>
-    <div class="row src" id="srcRow"><button id="srcBtn" class="btn sm aa" hidden type="button" aria-label="Text size" title="Text size">Aa</button><button id="setBtn" class="btn sm" hidden type="button" aria-label="Auto-play and look settings" data-ic="sliders"></button><button id="dispBtn" class="btn sm" type="button" aria-label="Display mode, hide the controls" data-ic="eye"></button></div><div style="text-align:center"><button id="srcCap" class="btn sm" type="button" aria-label="What plays on the Stage" style="margin-top:6px;font-size:12px"></button></div>
+    <div class="row src" id="srcRow"><button id="srcBtn" class="btn sm aa" hidden type="button" aria-label="Text size" title="Text size">Aa</button><button id="setBtn" class="btn sm" hidden type="button" aria-label="Auto-play and look settings" data-ic="sliders"></button><button id="dispBtn" class="btn sm playGo" type="button" aria-label="Play: hide the controls">&#9654; Play</button></div><div style="text-align:center"><button id="srcCap" class="btn sm" type="button" aria-label="What plays on the Stage" style="margin-top:6px;font-size:12px"></button></div>
     <div class="stageBody" id="stageBody"><p id="sq" dir="auto"></p><div id="sa" dir="auto"></div><div id="sx"></div><div id="sm" class="row" style="justify-content:center;flex-wrap:wrap;gap:6px;margin-top:8px"></div></div>
     <div class="actions" id="stageActions"></div>
     <div class="mut hint" id="swHint" style="text-align:center">Swipe left for the next quote, right to go back</div>
@@ -251,7 +252,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.28.0';
+var VERSION = '0.28.1';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -1829,7 +1830,7 @@ cur.slice(from, shown).forEach(function (m) { h += '<button class="srow" data-id
 if (N > PS) h += '<div class="row" style="margin-top:8px;gap:6px"><button class="btn grow" id="srPrev" type="button"' + (pg ? '' : ' disabled') + '>&lsaquo; Prev</button><span class="mut" style="flex:1;text-align:center">' + (from + 1) + '-' + shown + ' of ' + N + '</span><button class="btn grow" id="srNext" type="button"' + (shown < N ? '' : ' disabled') + '>Next &rsaquo;</button></div>';
 h += '<div class="mut" style="margin-top:8px;font-size:12px">' + (selMode ? 'Tick quotes, then press Play, Favorite or List.' : 'Tap a quote for its menu.') + '</div>';
 res.innerHTML = h;
-$('#srPlay').onclick = function () { var l = ids(!selMode); S.set.src = { t: 'ids', ids: l, name: 'Search: ' + clip(q.trim(), 24) }; save(); stageId = null; hist = []; shownKey = ''; show('stage'); toast('Playing ' + l.length + ' quotes'); };
+$('#srPlay').onclick = function () { var l = ids(!selMode); S.set.src = { t: 'ids', ids: l, name: 'Search: ' + clip(q.trim(), 24) }; save(); stageId = null; hist = []; shownKey = ''; show('stage'); setDisp(true); };
 if ($('#srFav')) $('#srFav').onclick = function () { var l = ids(false).filter(function (i) { return !byId(i).favorite; }); act(l.length + ' added to favorites', function () { l.forEach(function (i) { byId(i).favorite = true; }); touch(l.length); }); draw(); };
 if ($('#srList')) $('#srList').onclick = function () { srchAddSheet(ids(false), q); };
 $('#srSel').onclick = function () { keep(function () { selMode = !selMode; sel = {}; }); };
@@ -1842,7 +1843,7 @@ $$('.srow', res).forEach(function (b) { b.onclick = function () { if (selMode) {
 }
 $('#srForm').onsubmit = function (e) { e.preventDefault(); searched = inp.value.trim(); draw(); if ((scope !== 'mine' || cur.length) && norm(inp.value)) srchHist(inp.value.trim()); try { inp.blur(); } catch (_) {} };
 $('#onSur').onclick = function () { srchOnline(res, ''); };
-$$('[data-sc]', sh).forEach(function (b) { b.onclick = function () { setScope(b.dataset.sc, !!searched && searched === inp.value.trim()); }; }); SRAPI = { redraw: function () { if (scope === 'mine' && norm(inp.value) && searched) draw(); }, open: function (q0, mode) { var has = typeof q0 === 'string'; if (has) { inp.value = q0; searched = q0.trim(); } if (!has) { inp.value = ''; searched = ''; } lastQ = '\u0000'; setScope('mine', has); if (mode === 'surprise') { setScope('online', false); srchOnline(res, ''); } } }; draw();
+$$('[data-sc]', sh).forEach(function (b) { b.onclick = function () { setScope(b.dataset.sc, !!searched && searched === inp.value.trim()); }; }); SRAPI = { ai: function (q0) { inp.value = q0; searched = q0; lastQ = '\u0000'; setScope('ai', true); }, redraw: function () { if (scope === 'mine' && norm(inp.value) && searched) draw(); }, open: function (q0, mode) { var has = typeof q0 === 'string'; if (has) { inp.value = q0; searched = q0.trim(); } if (!has) { inp.value = ''; searched = ''; } lastQ = '\u0000'; setScope('mine', has); if (mode === 'surprise') { setScope('online', false); srchOnline(res, ''); } } }; draw();
 })($('#v-home'));
 function sizeSheet() {
 var n = SIZES.length;
@@ -1985,11 +1986,11 @@ for (var c = 0; c < n; c++) { i += dir; if (i >= n || i < 0) return -1; if (!fin
 return -1;
 }
 function aiWeb(res, q, why) {
-res.innerHTML = (why ? '<p class="mut">' + esc(why) + '</p>' : '') + '<div class="mut" style="margin:8px 0 6px"><b>1.</b> Type your request above, then pick an AI. It is copied and the AI opens.</div><div class="aib"><button class="tb go" data-w="https://gemini.google.com/app" type="button"><img class="aiic" src="icons/ai-gemini.png" alt="" onerror="this.style.display=\'none\'">Gemini</button><button class="tb go" data-w="https://copilot.microsoft.com/" type="button"><img class="aiic" src="icons/ai-copilot.png" alt="" onerror="this.style.display=\'none\'">Copilot</button><button class="tb go" data-w="https://chatgpt.com/" type="button"><img class="aiic" src="icons/ai-chatgpt.png" alt="" onerror="this.style.display=\'none\'">ChatGPT</button></div><div class="mut" style="margin:10px 0 6px"><b>2.</b> Paste your question there, copy its answer and come back here.</div><button class="btn go" id="aiPaste" type="button" style="width:100%">Paste the answer</button><textarea id="aiBox" dir="auto" hidden placeholder="Paste the answer here" style="margin-top:6px"></textarea><button class="btn" id="aiUse" type="button" hidden style="width:100%;margin-top:6px">Use this text</button><div class="mut" style="font-size:12px;margin-top:8px">AI quotes can be wrong or misattributed: check them before you trust them.</div>';
+res.innerHTML = (why ? '<p class="mut">' + esc(why) + '</p>' : '') + '<div class="mut" style="margin:8px 0 6px"><b>1.</b> Type your request above, then pick an AI. It is copied and the AI opens.</div><div class="aib"><a class="tb go" data-w="https://gemini.google.com/app" href="https://gemini.google.com/app" target="_blank" rel="noopener"><img class="aiic" src="icons/ai-gemini.png" alt="" onerror="this.style.display=\'none\'">Gemini</a><a class="tb go" data-w="https://copilot.microsoft.com/" href="https://copilot.microsoft.com/" target="_blank" rel="noopener"><img class="aiic" src="icons/ai-copilot.png" alt="" onerror="this.style.display=\'none\'">Copilot</a><a class="tb go" data-w="https://chatgpt.com/" href="https://chatgpt.com/" target="_blank" rel="noopener"><img class="aiic" src="icons/ai-chatgpt.png" alt="" onerror="this.style.display=\'none\'">ChatGPT</a></div><div class="mut" style="margin:10px 0 6px"><b>2.</b> Paste your question there and copy its answer. Then come back to Subtext: press Done or Back at the top of the AI page, or switch apps (swipe up and pick Subtext).</div><button class="btn go" id="aiPaste" type="button" style="width:100%">Paste the answer</button><textarea id="aiBox" dir="auto" hidden placeholder="Paste the answer here" style="margin-top:6px"></textarea><button class="btn" id="aiUse" type="button" hidden style="width:100%;margin-top:6px">Use this text</button><div class="mut" style="font-size:12px;margin-top:8px">AI quotes can be wrong or misattributed: check them before you trust them.</div>';
 var box = $('#aiBox'), use = $('#aiUse');
 function qv() { return ($('#srQ').value || '').trim(); }
 function take(t) { q = qv() || q; if (!q) { toast('Type what you want in the box above first'); return; } var it = aiParse(t || ''); if (!it.length) { toast('No quotes found in that text'); return; } AIQ = { k: norm(q), list: [], i: -1 }; if (!aiAddAll(it)) { toast('All of those are already in your library'); return; } srchAI(res, q); }
-$$('[data-w]', res).forEach(function (b) { b.onclick = function () { q = qv(); if (!q) { toast('Type what you want in the box above first'); return; } var p = aiPrompt(q, 10); try { navigator.clipboard.writeText(p).then(function () { toast('Question copied. Paste it in the chat.'); }, function () { box.hidden = false; box.value = p; toast('Copy the question from the box'); }); } catch (_) { box.hidden = false; box.value = p; } try { window.open(b.dataset.w, '_blank', 'noopener'); } catch (_) {} }; });
+$$('[data-w]', res).forEach(function (b) { b.onclick = function (e) { q = qv(); if (!q) { e.preventDefault(); toast('Type what you want in the box above first'); return; } var p = aiPrompt(q, 10); S.set.aiPend = { q: q, t: Date.now() }; save(); try { navigator.clipboard.writeText(p).then(function () { toast('Question copied. Paste it in the chat.'); }, function () { box.hidden = false; box.value = p; toast('Copy the question from the box'); }); } catch (_) { box.hidden = false; box.value = p; } }; });
 $('#aiPaste').onclick = function () { if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(take, function () { box.hidden = false; use.hidden = false; box.value = ''; toast('Paste into the box, then Use this text'); }); else { box.hidden = false; use.hidden = false; } };
 use.onclick = function () { take(box.value); };
 }
@@ -2012,6 +2013,8 @@ else if (step === 'prev') { i = aiMove(-1); if (i >= 0) AIQ.i = i; }
 else if (AIQ.i < 0) { i = aiMove(1); if (i < 0) { more('Every quote of the list is already in your library.'); return; } AIQ.i = i; }
 aiView(res, q);
 }
+function aiResume() { var a = S.set.aiPend; if (!a || Date.now() - a.t > 3600000 || !a.q) return; delete S.set.aiPend; save(); show('home'); SRAPI.ai(a.q); }
+document.addEventListener('visibilitychange', function () { if (!document.hidden && S.set.aiPend) { delete S.set.aiPend; save(); } });
 var PACK = { fresh: 0 };
 function packGet() { return fetch('starter.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); }
 function packLoad() {
@@ -2044,6 +2047,7 @@ function wDraw(dots, title, body, btns, skip) {
 var e = $('#wiz'); if (!e) { e = document.createElement('div'); e.id = 'wiz'; document.body.appendChild(e); }
 e.innerHTML = '<div class="wbox"><div class="mut">' + dots + '</div><h2>' + title + '</h2>' + body + '<div class="wbtns">' + btns + '</div>' + (skip ? '<button type="button" class="wskip" id="wSkip">' + skip + '</button>' : '') + '</div>'; e.scrollTop = 0;
 }
+function wizSeen(set) { try { if (set) localStorage.setItem('sublite_wizseen', '1'); return localStorage.getItem('sublite_wizseen') === '1'; } catch (_) { return false; } }
 function wClose() { var e = $('#wiz'); if (e) e.remove(); }
 function wDone() { S.set.wiz = 1; save(); wClose(); show('home'); renderBanner(); }
 function wBind(map) { Object.keys(map).forEach(function (id) { if ($('#' + id)) $('#' + id).onclick = map[id]; }); }
@@ -2143,7 +2147,7 @@ var m = qrMake(text); if (!m) return '';
 var n = m.length, d = ''; m.forEach(function (r, y) { var x = 0; while (x < n) { if (r[x]) { var s = x; while (x < n && r[x]) x++; d += 'M' + (s + 4) + ' ' + (y + 4) + 'h' + (x - s) + 'v1h-' + (x - s) + 'z'; } else x++; } });
 return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (n + 8) + ' ' + (n + 8) + '" shape-rendering="crispEdges" role="img" aria-label="QR code"><rect width="100%" height="100%" fill="#fff"/><path fill="#000" d="' + d + '"/></svg>';
 }
-function playSrc(src) { S.set.src = src; save(); stageId = null; hist = []; shownKey = ''; show('stage'); }
+function playSrc(src) { S.set.src = src; save(); stageId = null; hist = []; shownKey = ''; show('stage'); setDisp(true); }
 function playAll() { playSrc({ t: 'all', id: '' }); }
 $('#hmShow').onclick = playAll;
 function hmPick(kind) {
@@ -2403,9 +2407,9 @@ function renderAll() { renderBanner(); if (cur === 'stage') renderStage(); else 
 $$('[data-ic]').forEach(function (e) { e.innerHTML = ic(e.dataset.ic); });
 $$('#tabs button').forEach(function (b) { b.onclick = function () { if (b.dataset.v !== 'add' && E.id) clearForm(); show(b.dataset.v); }; });
 $('#sheetBg').addEventListener('click', function (e) { if (e.target.id === 'sheetBg') closeSheet(); });
-load(); SYNC.prime(); try { driveBoot(); } catch (_) {} tm.left = (S.set.timer || 0) * 1000; applyTheme(); applyLook(); show('home'); try { renderStage(); } catch (_) {} themesLoad();
+load(); SYNC.prime(); try { driveBoot(); } catch (_) {} tm.left = (S.set.timer || 0) * 1000; applyTheme(); applyLook(); show('home'); try { renderStage(); } catch (_) {} themesLoad(); aiResume();
 document.addEventListener('visibilitychange', timerSync);
-if (!window.__noWiz) setTimeout(function () { var go = function () { if (FRESH && !S.set.wiz) wiz(1); else wClose(); }; if (inApp()) wApp(go); else go(); setTimeout(packCheck, 5000); }, 300);
+if (!window.__noWiz) setTimeout(function () { var go = function () { if (FRESH && !S.set.wiz && storageOk && !wizSeen()) { wizSeen(1); wiz(1); } else wClose(); }; if (inApp()) wApp(go); else go(); setTimeout(packCheck, 5000); }, 300);
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.body.classList.contains('disp')) setDisp(false); });
 $('#pasteBtn').onclick = pasteSheet;
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) {}
