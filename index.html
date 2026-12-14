@@ -139,9 +139,9 @@ body.sel #topBtn{bottom:calc(env(safe-area-inset-bottom) + 150px)}
 button.code{background:none;font:inherit;font-size:11px;font-weight:700;cursor:pointer}
 #srcBtn.aa{font-weight:700;min-width:40px}
 body.disp #srcCap{display:none}
-#srQ{width:100%;margin-bottom:8px}
+
 #srcCap{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#srTop{position:sticky;top:-14px;z-index:2;background:var(--card);padding:14px 0 8px;margin-top:-14px}
+#srTop{margin-top:8px}
 #srTop h3{margin:0 0 8px}
 #srQ{margin:0}
 .srck{font-size:20px;color:var(--acc);min-width:26px}
@@ -169,28 +169,44 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #libTop .top{flex-wrap:wrap}.adv{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:0 12px}.adv summary{padding:14px 0;font-weight:700;font-size:15px}
 .seg3{display:flex;gap:6px;margin-top:8px}.seg3 .chip{flex:1;text-align:center;min-height:40px}
 
-#onSur,#srBack{display:none!important}#srTop{margin-top:12px}#srRes{margin-top:6px}#hmPlay{margin-top:18px}.aiic{width:22px;height:22px;border-radius:50%;background:#fff;padding:3px;box-sizing:border-box;vertical-align:middle;margin-right:6px}.aib{display:flex;gap:6px;flex-wrap:wrap}.aib .tb{flex:1;min-width:96px}
+#onSur,#srBack{display:none!important}#srTop{margin-top:12px}#srRes{margin-top:6px}.aiic{width:22px;height:22px;border-radius:50%;background:#fff;padding:3px;box-sizing:border-box;vertical-align:middle;margin-right:6px}.aib{display:flex;gap:6px;flex-wrap:wrap}.aib .tb{flex:1;min-width:96px}
 #dispBtn.playGo{min-width:40px}
-#srForm{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 4px 4px 16px;margin:6px 0}
-#srForm .srIc svg,#srForm .srGo svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}#srForm .srIc{color:var(--mut);display:flex}
-#srQ{flex:1;min-width:0;border:0;background:transparent;color:var(--txt);font-size:18px;padding:14px 4px;outline:none}
-#srForm .srGo{width:46px;height:46px;border-radius:50%;border:0;background:var(--acc);color:var(--accTxt);display:flex;align-items:center;justify-content:center;flex:none}
-.hmRound{display:block;margin:34px auto 12px;width:112px;height:112px;border-radius:50%;border:0;background:var(--acc);color:var(--accTxt);font-size:48px;box-shadow:0 4px 18px rgba(45,212,191,.3)}
 #hmChip{padding:8px 16px;font-size:14px}
-#srForm{padding-left:18px}
 .irow{display:flex;margin:4px 0}.ii{width:22px;height:22px;border-radius:50%;border:1px solid var(--mut);background:transparent;color:var(--mut);font:italic 13px/20px Georgia,serif;padding:0;text-align:center}.ii[aria-expanded=true]{border-color:var(--acc);color:var(--acc)}
 .info{background:var(--card2);border-radius:10px;padding:9px 11px;font-size:13px;line-height:1.4;color:var(--mut);margin:4px 0 8px}
-#hmPlay.mini{display:flex;align-items:center;gap:10px;margin-top:6px}#hmPlay.mini .hmRound{width:40px;height:40px;font-size:18px;margin:0;box-shadow:none}#hmPlay.mini>div{text-align:left!important}
-#hmTwo{display:flex;gap:22px;justify-content:center;margin-top:60px}#hmTwo>div{text-align:center}.hmLab{margin-top:8px;color:var(--mut);font-size:14px}
-#hmTwo .hmRound{margin:0;width:128px;height:128px;font-size:54px}.hmRound.ghost,.hmSmall.ghost{background:var(--card);color:var(--acc);border:2px solid var(--acc);box-shadow:none}.hmRound svg{width:52px;height:52px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-.hmChipRow{display:flex;justify-content:center;align-items:center;gap:8px}
-#hmSrchIcon{display:flex;align-items:center;justify-content:center;gap:10px;margin:18px 0}#hmSrchIcon[hidden]{display:none}.hmSmall{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0}.hmSmall svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-.tabsr{display:flex;align-items:center;gap:8px}.tabsr[hidden]{display:none}.tabsr .seg3{flex:1;margin-top:8px}
-#hmTwo[hidden],#hmPlay[hidden]{display:none}
-#v-home[data-hm=""] #srTop,#v-home[data-hm=""] #srRes,#v-home[data-hm=play] #srTop,#v-home[data-hm=play] #srRes{display:none}
-#v-home[data-hm=play] #hmTwo,#v-home[data-hm=search] #hmTwo{display:none}
-#srForm{margin-left:-8px;margin-right:-8px}
-#hmPlay.mini .hmChipRow{margin:0}
+
+.hmRound{display:block;margin:34px auto 12px;width:112px;height:112px;border-radius:50%;border:0;background:var(--acc);color:var(--accTxt);font-size:48px;box-shadow:0 4px 18px rgba(45,212,191,.3);flex:none}
+.hmChipRow{display:flex;justify-content:center;align-items:center;gap:8px}#hmPlay{flex:none}#hmChip{padding:8px 16px;font-size:14px}
+#hmPlay[hidden]{display:none}
+#v-home[data-hm=play] #srTop,#v-home[data-hm=play] #srRes{display:none}
+.hmFab{position:fixed;right:16px;bottom:calc(70px + env(safe-area-inset-bottom));width:48px;height:48px;border-radius:50%;border:0;background:var(--acc);color:var(--accTxt);opacity:.5;display:flex;align-items:center;justify-content:center;z-index:12;padding:0}.hmFab:active,.hmFab:focus{opacity:1}.hmFab.ghost{background:var(--card2);color:var(--acc)}.hmFab svg{width:22px;height:22px}
+.hmFab{display:none}
+#v-home[data-hm=search]:not(.typing) #hmFabPlay,#v-home[data-hm=play] #hmFabSearch{display:flex}
+.srXp{display:flex;gap:8px;align-items:flex-start;margin:6px -8px 8px}
+.srBox{flex:1;min-width:0;position:relative;background:var(--card2);border:1px solid var(--line);border-radius:30px;padding:10px 14px;display:flex;align-items:center;min-height:46px;box-sizing:border-box}
+.srLogo,.srClr,.srMd2,.srBox .srGo{display:none}
+.srBox svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.srHint{position:absolute;left:16px;right:96px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;transition:opacity .6s,transform .6s}
+.srHint.out{opacity:0;transform:translateY(-70%)}.srHint.gone{display:none}
+#srQ{flex:1;min-width:0;border:0;background:transparent;color:var(--txt);font:16px system-ui;padding:4px 0;margin:0 90px 0 0;outline:none;resize:none;overflow:hidden;height:26px;line-height:1.35;border-radius:0}
+.srIdle{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:8px;color:var(--txt)}
+.srMic{border:0;background:transparent;color:var(--txt);padding:2px;display:flex}.srDiv{width:1px;height:22px;background:var(--line)}.srMd{color:var(--acc);display:flex}
+#srBig{display:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--card2);color:var(--txt);align-items:center;justify-content:center;flex:none;margin-top:4px;padding:0}
+#srTop.act .srBox{border-radius:22px;min-height:104px;padding:12px 14px 52px;align-items:flex-start}
+#srTop.act .srIdle{display:none}
+#srTop.act .srLogo{display:block;position:absolute;left:12px;top:12px}
+#srTop.act .srLogo svg{width:30px;height:30px;stroke:none}
+#srTop.act #srQ{margin:0 30px 0 42px;padding:6px 0;min-height:30px}
+#srTop.act .srHint{left:56px;right:40px;top:19px;transform:none}
+#srTop.act .srHint.out{transform:translateY(-6px)}
+#srTop.act .srMd2{display:flex;position:absolute;left:12px;bottom:10px;color:var(--acc)}
+#srTop.act .srBox .srGo{display:flex;position:absolute;right:10px;bottom:9px;width:40px;height:40px;border-radius:50%;border:0;background:var(--acc);color:var(--accTxt);align-items:center;justify-content:center;padding:0}
+#srTop.act .srClr.on{display:flex;position:absolute;right:10px;top:12px;width:22px;height:22px;border-radius:50%;border:0;background:var(--line);color:var(--card2);align-items:center;justify-content:center;padding:0}
+#srTop.act .srClr svg{width:12px;height:12px;stroke-width:3}
+#srTop.act #srBig{display:flex}
+.tabsr{display:flex;align-items:center;gap:8px}.srBd{display:flex;gap:8px;flex:1}.srBd .chip{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;border-radius:24px;background:var(--card2)}.srBd .chip[aria-pressed=true]{display:none}.srBd .chip svg{width:20px;height:20px;fill:none;stroke:var(--acc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.srow.qcard{display:flex;gap:8px;align-items:flex-start;cursor:pointer}.qa{display:flex;gap:6px;margin-top:6px}.qa button{width:34px;height:30px;border-radius:15px;border:1px solid var(--line);background:transparent;color:var(--acc);padding:0;display:flex;align-items:center;justify-content:center}.qa button svg{width:16px;height:16px}.qa button.on{background:var(--acc);color:var(--accTxt)}
+#srQ{min-height:26px;height:26px;box-sizing:content-box;width:auto}#srTop.act #srQ{height:auto}
 </style>
 </head>
 <body>
@@ -198,11 +214,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <section id="v-home" class="view">
     <div class="top" style="padding-left:0;padding-right:0"><span class="dot"></span><h1>Subtext</h1></div>
     <div id="banner"></div>
-    <div id="hmTwo"><div><button id="hmGoPlay" class="hmRound" type="button" aria-label="Play">&#9654;</button><div class="hmLab">Play</div></div><div><button id="hmGoSearch" class="hmRound ghost" type="button" aria-label="Search" data-ic="search"></button><div class="hmLab">Search</div></div></div>
     <div id="hmPlay" hidden><button id="hmShow" class="hmRound" type="button" aria-label="Play">&#9654;</button><div class="hmChipRow"><button id="hmChip" class="chip" type="button" aria-label="Choose what plays">All quotes &#9662;</button><button class="ii" type="button" data-inf="inPlay" aria-label="Explain">i</button></div><div class="info" id="inPlay" hidden>Tap the big play icon to play. Tap the chip to choose what plays: all, favorites, an author, a topic or a list.</div></div>
-    <div id="hmSrchIcon" hidden><button id="hmMiniSearch" class="hmSmall ghost" type="button" aria-label="Search" data-ic="search"></button><span class="mut">Search</span></div>
-    <div id="srTop"><form id="srForm" action="#"><input id="srQ" type="search" enterkeyhint="search" dir="auto" placeholder="Try: short quotes about courage" autocomplete="off" aria-label="Search a quote"><button class="srGo" id="srGo" type="submit" aria-label="Search" data-ic="search"></button></form><div class="tabsr" id="srScope" hidden><div class="seg3"><button class="chip" type="button" data-sc="mine" aria-pressed="true" id="scMine">My quotes</button><button class="chip" type="button" data-sc="online" aria-pressed="false">&#127760; Web</button><button class="chip" type="button" data-sc="ai" aria-pressed="false">&#10024; Ask AI</button></div><button class="ii" type="button" id="srI" aria-label="Explain">i</button></div><div class="info" id="inHome" hidden></div><div class="row" id="srBack" hidden style="margin-top:8px"><button class="chip" type="button" id="onSur" hidden>&#127922; Surprise me</button></div></div>
+    <div id="srTop"><div class="srXp"><form id="srForm" action="#" class="srBox"><span class="srLogo"><svg viewBox="0 0 192 192" width="30" height="30" aria-hidden="true"><circle cx="96" cy="96" r="92" fill="#0d1526" stroke="#2dd4bf" stroke-width="6"/><g fill="#2dd4bf"><circle cx="78" cy="88" r="19"/><path d="M62 98l6 40 14-34z"/><circle cx="125" cy="88" r="19"/><path d="M109 98l6 40 14-34z"/></g></svg></span><span class="srHint" id="srHint"></span><textarea id="srQ" rows="1" enterkeyhint="search" dir="auto" autocomplete="off" aria-label="Search a quote"></textarea><button class="srClr" id="srClr" type="button" aria-label="Clear the text" data-ic="close"></button><span class="srIdle"><button class="srMic" id="srMic" type="button" aria-label="Voice search (coming)" data-ic="mic"></button><span class="srDiv"></span><span class="srMd" id="srMode"></span></span><span class="srMd2" id="srMode2"></span><button class="srGo" id="srGo" type="submit" aria-label="Search" data-ic="arrow"></button></form><button id="srBig" type="button" aria-label="Back to the search bar" data-ic="close"></button></div><div class="tabsr"><div id="srScope" class="srBd"><button class="chip" type="button" data-sc="mine" aria-pressed="true"><span data-ic="openbook"></span><span id="scMine">My quotes</span></button><button class="chip" type="button" data-sc="online" aria-pressed="false"><span data-ic="globe"></span><span>Web</span></button><button class="chip" type="button" data-sc="ai" aria-pressed="false"><span data-ic="spark"></span><span>AI</span></button></div><button class="ii" type="button" id="srI" aria-label="Explain">i</button></div><div class="info" id="inHome" hidden></div><div class="row" id="srBack" hidden style="margin-top:8px"><button class="chip" type="button" id="onSur" hidden>&#127922; Surprise me</button></div></div>
     <div id="srRes"></div>
+    <button id="hmFabPlay" class="hmFab" type="button" aria-label="Play" data-ic="play"></button><button id="hmFabSearch" class="hmFab ghost" type="button" aria-label="Search" data-ic="search"></button>
   </section>
 
   <section id="v-stage" class="view" hidden>
@@ -274,7 +289,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.30.0';
+var VERSION = '0.31.0';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -311,6 +326,11 @@ text: 'M4 7V4h16v3M9 20h6M12 4v16',
 stop: 'M6 6h12v12H6z',
 pause: 'M6 4h4v16H6zM14 4h4v16h-4z',
 sliders: 'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',
+openbook: 'M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13C17 4 14 4.5 12 6zM12 6v13',
+spark: 'M11 3l1.8 5.2L18 10l-5.2 1.8L11 17l-1.8-5.2L4 10l5.2-1.8zM19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z',
+mic: 'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3',
+close: 'M6 6l12 12M18 6L6 18',
+arrow: 'M5 12h14M13 6l6 6-6 6',
 eye: 'M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6'
 };
 function ic(n, fill) { return '<svg class="i' + (fill ? ' fill' : '') + '" viewBox="0 0 24 24" aria-hidden="true"><path d="' + P[n] + '"/></svg>'; }
@@ -1826,32 +1846,43 @@ document.addEventListener('click', function (e) { var b = e.target.closest && e.
 var SRAPI = null;
 function srchSheet(init, mode) { show('home'); if (SRAPI) SRAPI.open(init, mode); }
 (function (sh) {
-var inp = $('#srQ'), res = $('#srRes'), cur = [], pg = 0, PS = 5, searched = '', lastQ = '', sel = {}, selMode = false, pend = '', scope = 'mine';
+var inp = $('#srQ'), res = $('#srRes'), cur = [], pg = 0, PS = 3, searched = '', lastQ = '', sel = {}, selMode = false, pend = '', scope = 'mine';
 function ids(all) { return cur.map(function (m) { return m.q.id; }).filter(function (i) { return all || sel[i]; }); }
 var VW = $('#v-home'); function keep(fn) { var y = VW.scrollTop; fn(); draw(); VW.scrollTop = y; }
-function setScope(s2, run) { if (s2 === 'mine' && !run) $('#scMine').textContent = 'My quotes'; scope = s2; $$('[data-sc]', sh).forEach(function (c) { c.setAttribute('aria-pressed', String(c.dataset.sc === s2)); }); sel = {}; selMode = false; $('#inHome').hidden = true; $('#onSur').hidden = s2 !== 'online'; $('#srBack').hidden = s2 !== 'online'; lastQ = '\u0000'; draw(!run); }
-function PL() { $('#srScope').hidden = false; }
-function draw(blank) {
-if (scope === 'ai') { PL(false); srchAI(res, blank ? '' : inp.value.trim()); return; }
-if (scope === 'online') { var oq = blank ? '' : inp.value.trim(); PL(!!oq); if (!oq) { res.innerHTML = INF('inW', 'Type a name or a topic and press the search button. Wikiquote, DummyJSON, Type.fit and QuoteSlate are asked. Results are not checked.'); return; } srchOnline(res, oq); return; }
+var ICN = { mine: 'openbook', online: 'globe', ai: 'spark' };
+function setScope(s2, run) { if (s2 === 'mine' && !run) $('#scMine').textContent = 'My quotes'; scope = s2; $('#srMode').innerHTML = ic(ICN[s2]); $('#srMode2').innerHTML = ic(ICN[s2]); $$('[data-sc]', sh).forEach(function (c) { c.setAttribute('aria-pressed', String(c.dataset.sc === s2)); }); sel = {}; selMode = false; $('#inHome').hidden = true; $('#onSur').hidden = s2 !== 'online'; $('#srBack').hidden = s2 !== 'online'; lastQ = '\u0000'; draw(!run); }
+function PL() {}
+function setAct(on) { $('#srTop').classList.toggle('act', !!on); $('#v-home').classList.toggle('typing', !!on); grow(); }
+function hintSync() { $('#srHint').classList.toggle('gone', !!inp.value); $('#srClr').classList.toggle('on', !!inp.value); }
+function grow() { inp.style.height = 'auto'; inp.style.height = Math.max(26, inp.scrollHeight) + 'px'; }
+inp.addEventListener('focus', function () { setAct(true); hintStop(); });
+inp.addEventListener('input', function () { hintSync(); grow(); });
+inp.addEventListener('blur', function () { setTimeout(function () { if (!inp.value && !searched && !$('#srTop').contains(document.activeElement)) { setAct(false); hintRun(); } }, 200); });
+inp.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#srForm').dispatchEvent(new Event('submit', { cancelable: true })); } });
+$('#srClr').onclick = function () { inp.value = ''; hintSync(); grow(); try { inp.focus(); } catch (_) {} };
+$('#srBig').onclick = function () { inp.value = ''; searched = ''; lastQ = '\u0000'; hintSync(); grow(); setAct(false); try { inp.blur(); } catch (_) {} $('#inHome').hidden = true; draw(true); hintRun(); };
+$('#srMic').onclick = function () { toast('Voice search is coming soon. For now use the microphone on your keyboard.'); };
+function draw(blank, go) {
+if (scope === 'ai') { PL(false); srchAI(res, blank ? '' : inp.value.trim(), go); return; }
+if (scope === 'online') { var oq = blank ? '' : inp.value.trim(); PL(!!oq); if (!oq) { res.innerHTML = INF('inW', 'Type a name or a topic and press the search button. Wikiquote, DummyJSON, Type.fit and QuoteSlate are asked. Results are not checked.'); return; } srchOnline(res, oq, go); return; }
 var q = blank ? '' : inp.value, fz = null; if (q !== lastQ) { pg = 0; lastQ = q; sel = {}; selMode = false; pend = ''; } PL(!!norm(q)); cur = srchRun(q); if (!cur.length && norm(q)) { fz = srchFuzzy(q); if (fz) cur = fz.res; }
 if (!norm(q)) {
 var hs = S.set.srh || [], h0 = INF('inM', 'Type what you want, then press the search button: "short quotes about courage", "by einstein", "my favorites in Hebrew". It searches the text, author, topics, notes and translations of your ' + S.quotes.length + ' quotes, offline.');
 if (hs.length) h0 += '<div class="mut" style="font-size:12px;margin:8px 0 4px">Recent searches</div><div class="chips" style="flex-wrap:wrap">' + hs.map(function (x, i) { return '<button class="chip" type="button" data-h="' + i + '">' + esc(clip(x, 28)) + '</button>'; }).join('') + '<button class="chip" type="button" id="srHClr">Clear</button></div>';
 res.innerHTML = h0;
-$$('[data-h]', res).forEach(function (b) { b.onclick = function () { inp.value = hs[+b.dataset.h]; draw(); srchHist(inp.value); }; });
+$$('[data-h]', res).forEach(function (b) { b.onclick = function () { inp.value = hs[+b.dataset.h]; searched = inp.value; hintSync(); grow(); setAct(true); draw(false, true); srchHist(inp.value); }; });
 if ($('#srHClr')) $('#srHClr').onclick = function () { S.set.srh = []; save(); draw(); };
 return;
 }
 var pr = srchParse(q), why = (pr.themes.length ? '<div class="mut" style="font-size:12px;margin-bottom:4px">Looking for: ' + esc(pr.themes.join(', ')) + (cur.length && !cur[0].full ? ' (closest matches)' : '') + '</div>' : '') + (fz ? '<div style="font-size:13px;margin-bottom:4px">No exact match for <b>' + esc(fz.from.join(', ')) + '</b>. Showing <b>' + esc(fz.to.join(', ')) + '</b>.</div>' : '');
-if (!cur.length) { res.innerHTML = '<p class="mut">Nothing close in your quotes. Try the Web or Ask AI tab above.</p>'; $('#scMine').textContent = 'My quotes 0'; return; }
+if (!cur.length) { res.innerHTML = '<p class="mut">Nothing close in your quotes. Try Web or AI below the bar.</p>'; $('#scMine').textContent = 'My quotes 0'; return; }
 var N = cur.length, from = pg * PS, shown = Math.min(from + PS, N), ns = ids(false).length; $('#scMine').textContent = 'My quotes ' + N;
 var h = why + '<div class="mut" style="margin:4px 0"><b>From your quotes</b> - ' + N + (N === 1 ? ' quote' : ' quotes') +  (selMode ? ' - ' + ns + ' selected' : '') + '</div><div class="row tbr">';
 var B = function (id, ico, lab, cls, dis) { return '<button class="tb' + (cls ? ' ' + cls : '') + '" id="' + id + '" type="button"' + (dis ? ' disabled' : '') + '><i>' + ico + '</i>' + lab + '</button>'; }, off = selMode && !ns;
 if (!selMode) h += '<button class="btn go grow" id="srPlay" type="button">&#9654; Play these ' + N + '</button><button class="btn" id="srSel" type="button">Select...</button>';
 else h += B('srPlay', '&#9654;', 'Play', off ? '' : 'go', off) + B('srFav', '&#9825;', 'Favorite', '', off) + B('srList', '&#65291;', 'List', '', off) + '</div><div class="row tbr"><button class="tb" id="srAllSel" type="button">Select all</button><button class="tb" id="srNone" type="button">None</button><button class="tb" id="srSel" type="button">Done</button>';
 h += '</div>';
-cur.slice(from, shown).forEach(function (m) { h += '<button class="srow" data-id="' + esc(m.q.id) + '">' + (selMode ? '<span class="srck">' + (sel[m.q.id] ? '&#9745;' : '&#9744;') + '</span>' : '') + '<span class="grow" dir="auto">' + esc(m.q.text) + '<div class="mut">' + esc(m.q.attribution || '') + '</div></span></button>'; });
+cur.slice(from, shown).forEach(function (m) { var f = !!m.q.favorite; h += '<div class="srow qcard" data-id="' + esc(m.q.id) + '">' + (selMode ? '<span class="srck">' + (sel[m.q.id] ? '&#9745;' : '&#9744;') + '</span>' : '') + '<span class="grow" dir="auto">' + esc(m.q.text) + '<div class="mut">' + esc(m.q.attribution || '') + '</div>' + (selMode ? '' : '<div class="qa"><button type="button" class="' + (f ? 'on' : '') + '" data-qf="' + esc(m.q.id) + '" aria-label="Favorite">' + ic('heart', f) + '</button><button type="button" data-ql="' + esc(m.q.id) + '" aria-label="Add to a list">' + ic('plus') + '</button></div>') + '</span></div>'; });
 if (N > PS) h += '<div class="row" style="margin-top:8px;gap:6px"><button class="btn grow" id="srPrev" type="button"' + (pg ? '' : ' disabled') + '>&lsaquo; Prev</button><span class="mut" style="flex:1;text-align:center">' + (from + 1) + '-' + shown + ' of ' + N + '</span><button class="btn grow" id="srNext" type="button"' + (shown < N ? '' : ' disabled') + '>Next &rsaquo;</button></div>';
 h += '<div class="mut" style="margin-top:8px;font-size:12px">' + (selMode ? 'Tick quotes, then press Play, Favorite or List.' : '') + '</div>';
 res.innerHTML = h;
@@ -1864,13 +1895,16 @@ if ($('#srNone')) $('#srNone').onclick = function () { keep(function () { sel = 
 function page(d) { pg += d; draw(); VW.scrollTop = 0; }
 if ($('#srPrev')) $('#srPrev').onclick = function () { page(-1); };
 if ($('#srNext')) $('#srNext').onclick = function () { page(1); };
+$$('[data-qf]', res).forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); toggleFav(b.dataset.qf); draw(); }; });
+$$('[data-ql]', res).forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); listPicker(b.dataset.ql); }; });
 $$('.srow', res).forEach(function (b) { b.onclick = function () { if (selMode) { keep(function () { sel[b.dataset.id] = sel[b.dataset.id] ? 0 : 1; }); return; } quoteSheet(b.dataset.id); }; });
 }
-$('#srForm').onsubmit = function (e) { e.preventDefault(); searched = inp.value.trim(); draw(); if ((scope !== 'mine' || cur.length) && norm(inp.value)) srchHist(inp.value.trim()); try { inp.blur(); } catch (_) {} };
+$('#srForm').onsubmit = function (e) { e.preventDefault(); searched = inp.value.trim(); hintSync(); setAct(!!searched); draw(false, true); if ((scope !== 'mine' || cur.length) && norm(inp.value)) srchHist(inp.value.trim()); try { inp.blur(); } catch (_) {} };
 $('#onSur').onclick = function () { srchOnline(res, ''); };
 $$('[data-sc]', sh).forEach(function (b) { b.onclick = function () { setScope(b.dataset.sc, !!searched && searched === inp.value.trim()); }; }); var INFOS = { mine: 'Type what you want, then press the search button: "short quotes about courage", "by einstein", "cheer me up". It searches the text, author, topics, notes and translations of your quotes, offline. Tap a quote for its menu.', online: 'Type a name or a topic and press the search button. Wikiquote, DummyJSON, Type.fit and QuoteSlate are asked. Results are not checked.', ai: '1. Type your request in the line above. 2. Press Send question: the question is copied and your phone\'s share list opens (pick an AI app if you have one, or open any AI yourself and paste). 3. Copy the AI\'s answer, come back here and press Paste the answer. AI quotes can be wrong: check them.' };
+hintSync(); setScope('mine', false);
 $('#srI').onclick = function () { var x = $('#inHome'); if (!x.hidden) { x.hidden = true; return; } x.textContent = INFOS[scope]; x.hidden = false; };
-SRAPI = { ai: function (q0) { inp.value = q0; searched = q0; lastQ = '\u0000'; setScope('ai', true); }, redraw: function () { if (scope === 'mine' && norm(inp.value) && searched) draw(); }, open: function (q0, mode) { setHm('search'); var has = typeof q0 === 'string'; if (has) { inp.value = q0; searched = q0.trim(); } if (!has) { inp.value = ''; searched = ''; } lastQ = '\u0000'; setScope('mine', has); if (mode === 'surprise') { setScope('online', false); srchOnline(res, ''); } } }; draw();
+SRAPI = { ai: function (q0) { inp.value = q0; searched = q0; hintSync(); setAct(true); lastQ = '\u0000'; setScope('ai', true); }, redraw: function () { if (scope === 'mine' && norm(inp.value) && searched) draw(); }, open: function (q0, mode) { setHm('search'); var has = typeof q0 === 'string'; if (has) { inp.value = q0; searched = q0.trim(); } if (!has) { inp.value = ''; searched = ''; } hintSync(); grow(); setAct(has); lastQ = '\u0000'; setScope('mine', has); if (mode === 'surprise') { setScope('online', false); srchOnline(res, ''); } } }; draw();
 })($('#v-home'));
 function sizeSheet() {
 var n = SIZES.length;
@@ -1977,26 +2011,41 @@ var d = findText(x.text); if (d) return false;
 S.quotes.unshift({ id: uid(), text: x.text, attribution: x.attribution || 'Unknown', tags: (x.tags || []).concat(['unverified']).filter(function (t, i, a) { return a.indexOf(t) === i; }), favorite: false, origin: 'online', addedByMe: true, originLang: hasRtl(x.text) ? 'he' : 'en', translations: [], sourceName: ONS[x.src] || '', sourceUrl: x.url || '', added: Date.now() });
 return true;
 }
-var ONSHOW = 5;
+var ONSHOW = 3;
 function onDraw(res, q, st, items, left, surprise, lim) {
-var cap = typeof lim === 'number' ? lim : ONSHOW, all = items; items = all.slice(0, cap);
+var q0 = q, cap = typeof lim === 'number' ? lim : ONSHOW, all = items; items = all.slice(0, cap);
 var h = '<div class="mut" style="font-size:12px;margin:2px 0 6px">' + (left ? 'Searching... ' : '') + st.map(function (s) { return esc(ONS[s.k]) + ': ' + (s.err ? 'failed (' + esc(s.err) + ')' : (s.txt || s.n)); }).join(' &middot; ') + '</div>';
 var hid = st.reduce(function (a, s) { return a + (s.hid || 0); }, 0); if (hid) h += '<div class="mut" style="font-size:12px;margin:0 0 6px">' + hid + ' already in your library (hidden)</div>';
 var fresh = items.filter(function (x) { return !findText(x.text) && !dupOf(x.text); });
 if (!items.length) h += left ? '' : '<p class="mut">Nothing found online' + (st.length && st.every(function (s) { return s.err; }) ? '. Every source failed: check the internet or try another network.' : '.') + '</p>';
-else if (items.length > 1) h += '<div class="row tbr"><button class="tb go" id="onAll" type="button"' + (fresh.length ? '' : ' disabled') + '><i>&#65291;</i>Add all new (' + fresh.length + ')</button></div>';
-items.forEach(function (x, i) { var has = !!findText(x.text), dd = has ? null : dupOf(x.text), mb = dd && dd.sc < 0.85; h += '<div class="srow on" data-i="' + i + '"><span class="grow" dir="auto">' + esc(x.text) + '<div class="mut">' + esc(x.attribution) + ' &middot; ' + esc(ONS[x.src] || '') + ' <span class="tag">unverified</span></div>' + (mb ? '<div class="mut" style="color:#e8cf8a">Looks similar to a quote you have: "' + esc(dd.q.text.slice(0, 90)) + '"</div>' : '') + '</span><button class="btn' + (has ? '' : ' go') + '" type="button" data-a="' + i + '"' + (has ? ' disabled' : '') + '>' + (has ? 'In library' : mb ? 'Add anyway' : 'Add') + '</button></div>'; });
-if (all.length > items.length) h += '<button class="btn" id="onMore" type="button" style="width:100%;margin-top:8px">Show ' + Math.min(5, all.length - items.length) + ' more (' + all.length + ' found)</button>';
-h += '<div class="mut" style="margin-top:8px;font-size:12px">' + (items[0] && items[0].src === 'ai' ? 'AI quotes can be wrong or misattributed: check them before you trust them. Your request is sent to Google (Gemini).' : 'Online quotes are not checked. Add only what you trust. Your search words are sent to these sites.') + ' (Lite ' + VERSION + ')</div>';
+items.forEach(function (x, i) { var fq = findText(x.text), has = !!fq, dd = has ? null : dupOf(x.text), mb = dd && dd.sc < 0.85; h += '<div class="srow on qcard" data-i="' + i + '"><span class="grow" dir="auto">' + esc(x.text) + '<div class="mut">' + esc(x.attribution) + ' &middot; ' + esc(ONS[x.src] || '') + ' <span class="tag">unverified</span></div>' + (mb ? '<div class="mut" style="color:#e8cf8a">Looks similar to a quote you have: "' + esc(dd.q.text.slice(0, 90)) + '"</div>' : '') + '<div class="qa"><button type="button" class="' + (fq && fq.favorite ? 'on' : '') + '" data-h="' + i + '" aria-label="Favorite">' + ic('heart', !!(fq && fq.favorite)) + '</button><button type="button" data-a="' + i + '" aria-label="Add to a list">' + ic('plus') + '</button></div></span></div>'; });
 res.innerHTML = h;
-$$('[data-a]', res).forEach(function (b) { b.onclick = function () { if (onAdd(items[+b.dataset.a])) { touch(); save(); renderAll(); toast('Added to your library'); onDraw(res, q, st, all, left, surprise, lim); } }; });
-if ($('#onMore')) $('#onMore').onclick = function () { ONSHOW += 5; onDraw(res, q, st, all, left, surprise); };
-if ($('#onAll')) $('#onAll').onclick = function () { var l = fresh.slice(); act('Added ' + l.length + ' quotes', function () { l.forEach(onAdd); touch(l.length); }); onDraw(res, q, st, all, left, surprise, lim); };
+function ensure(x) { if (!findText(x.text)) { onAdd(x); touch(); save(); renderAll(); } return findText(x.text); }
+$$('[data-h]', res).forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); var q = ensure(items[+b.dataset.h]); if (q) { q.favorite = !q.favorite; touch(); save(); renderAll(); toast(q.favorite ? 'Saved to your quotes as a favorite' : 'Removed from favorites'); onDraw(res, q0, st, all, left, surprise, lim); } }; });
+$$('[data-a]', res).forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); var q = ensure(items[+b.dataset.a]); if (q) { toast('Saved to your quotes'); onDraw(res, q0, st, all, left, surprise, lim); listPicker(q.id); } }; });
 }
-function srchOnline(res, q) {
-if (navigator.onLine === false) { res.innerHTML = '<p class="mut">You are offline. Online search needs the internet. "Mine" works offline.</p>'; return; }
-var my = srchOnline.run = (srchOnline.run || 0) + 1; ONSHOW = 5; res.innerHTML = '<p class="mut">Searching...</p>';
-onRun(q === '' ? null : q, function (items, st, total) { if (my === srchOnline.run && res.isConnected !== false && $('#srRes') === res) onDraw(res, q, st.slice(), items, st.length < total); });
+var ONK = { q: '', items: [], pos: 0, page: null, st: [] };
+function srchOnline(res, q, go) {
+if (navigator.onLine === false) { res.innerHTML = '<p class="mut">You are offline. Web search needs the internet. My quotes works offline.</p>'; return; }
+var k = norm(q);
+if (q !== '' && ONK.q === k && ONK.page) {
+if (!go) { onDraw(res, q, ONK.st, ONK.page, false); return; }
+var nx = []; while (nx.length < 3 && ONK.pos < ONK.items.length) { var z = ONK.items[ONK.pos++]; if (!wasSeen(z.text) && !findText(z.text)) nx.push(z); }
+if (nx.length) { nx.forEach(function (z) { markSeen(z.text); }); ONK.page = nx; onDraw(res, q, ONK.st, nx, false); return; }
+}
+var my = srchOnline.run = (srchOnline.run || 0) + 1, fin = false; res.innerHTML = '<p class="mut">Searching...</p>';
+onRun(q === '' ? null : q, function (items, st, total) {
+if (my !== srchOnline.run || res.isConnected === false || $('#srRes') !== res) return;
+if (q === '') { onDraw(res, q, st.slice(), items, st.length < total); return; }
+if (st.length < total) { onDraw(res, q, st.slice(), [], true); return; }
+if (fin) return; fin = true;
+var fresh = items.filter(function (x) { return !wasSeen(x.text) && !findText(x.text); });
+if (!fresh.length && items.length) { var again = items.filter(function (x) { return !findText(x.text); }); if (!ONK.page || ONK.q !== k) fresh = again; }
+var pg = fresh.slice(0, 3); pg.forEach(function (z) { markSeen(z.text); });
+ONK = { q: k, items: fresh, pos: 3, page: pg, st: st.slice() };
+if (!pg.length && items.length) { res.innerHTML = '<p class="mut">No more new quotes for this search. Try other words.</p>'; return; }
+onDraw(res, q, st.slice(), pg, false);
+});
 }
 function aiPrompt(q, n) { return 'Suggest ' + (n || 8) + ' real, well known quotes that fit this request: "' + q.replace(/"/g, "'") + '". Use only quotes you are confident a real person said, with the real author. Reply with a JSON array only: [{"text":"...","author":"..."}]. No notes.'; }
 function aiClean(t) { var d = document.createElement('textarea'); d.innerHTML = String(t || ''); return d.value.replace(/\u00a0/g, ' ').replace(/```[a-z]*\n?/gi, '').replace(/\\[ \t]*$/gm, '').replace(/\\([_*\[\]()#>~`-])/g, '$1'); }
@@ -2005,48 +2054,33 @@ t = aiClean(t); var a; try { a = JSON.parse(t); } catch (_) { var m = String(t).
 if (!Array.isArray(a)) a = parseMany(t).filter(function (x) { return x.attribution !== 'Unknown' && x.text.split(/\s+/).length >= 5; }).map(function (x) { return { text: x.text, author: x.attribution }; });
 return a.filter(function (x) { return x && x.text && String(x.text).length > 10; }).map(function (x) { return { text: onDash(String(x.text).trim()), attribution: String(x.author || 'Unknown').trim(), tags: ['ai'], src: 'ai', url: '' }; });
 }
-var AIQ = { k: '', list: [], i: -1 };
+var AIQ = { k: '', list: [], pos: 0, page: null };
 function aiAddAll(items) { var have = {}, n = 0; AIQ.list.forEach(function (x) { have[norm(x.text)] = 1; }); items.forEach(function (x) { if (!have[norm(x.text)]) { if (isDup(x.text)) { AIQ.hid = (AIQ.hid || 0) + 1; return; } have[norm(x.text)] = 1; AIQ.list.push(x); n++; } }); return n; }
-function aiMove(dir) {
-var n = AIQ.list.length, i = AIQ.i;
-for (var c = 0; c < n; c++) { i += dir; if (i >= n || i < 0) return -1; if (!findText(AIQ.list[i].text)) return i; }
-return -1;
-}
-function plainTab() { try { return !standalone() && !window.__appLike && matchMedia('(display-mode: browser)').matches; } catch (_) { return false; } }
-function aiWeb(res, q, why) {
-res.innerHTML = (why ? '<p class="mut">' + esc(why) + '</p>' : '') + '<button class="btn go" id="aiSend" type="button" style="width:100%;margin-top:8px">&#8599; Send question</button>' + '<div class="mut" id="aiOk" hidden style="color:var(--acc)">Question copied</div><div class="mut" id="aiTxt" hidden style="border:1px dashed var(--line);border-radius:10px;padding:8px;margin-top:6px;font-size:12px"></div><button class="btn" id="aiPaste" type="button" style="width:100%;margin-top:10px">Paste the answer</button><textarea id="aiBox" dir="auto" hidden placeholder="Long-press here and choose Paste" style="margin-top:6px"></textarea>';
+function aiWeb(res, q, why, go) {
+res.innerHTML = (why ? '<p class="mut">' + esc(why) + '</p>' : '') + '<div class="mut" id="aiOk" hidden style="color:var(--acc)">&#10003; Question copied. Paste it in your AI.</div><details id="aiDet" hidden class="mut" style="margin:4px 0"><summary>View the question</summary><div id="aiTxt" style="border:1px dashed var(--line);border-radius:10px;padding:8px;margin-top:6px;font-size:12px"></div></details><button class="btn" id="aiPaste" type="button" style="width:100%;margin-top:10px">Paste the answer</button><textarea id="aiBox" dir="auto" hidden placeholder="Long-press here and choose Paste" style="margin-top:6px"></textarea>';
 var box = $('#aiBox'), paste = $('#aiPaste'), boxOn = false;
 function qv() { return ($('#srQ').value || '').trim(); }
-function take(t) { q = qv() || q; var it = aiParse(t || ''); if (!it.length) { toast('No quotes found in that text'); return; } if (!q) q = 'ai'; AIQ = { k: norm(q), list: [], i: -1 }; if (!aiAddAll(it)) { toast('All of those are already in your library'); return; } srchAI(res, q); }
+function take(t) { q = qv() || q; var it = aiParse(t || ''); if (!it.length) { toast('No quotes found in that text'); return; } if (!q) q = 'ai'; AIQ = { k: norm(q), list: [], pos: 0, page: null }; if (!aiAddAll(it)) { toast('All of those are already in your library'); return; } srchAI(res, q, true); }
+function boxMode(pre) { boxOn = true; box.hidden = false; if (pre) box.value = pre; paste.textContent = 'Use this text'; paste.classList.add('go'); }
 function ask(share) {
 var qq = qv(); if (!qq) { toast('Type what you want in the line above first'); return; }
-var p = aiPrompt(qq, 10); $('#aiTxt').textContent = p; $('#aiTxt').hidden = false;
+var p = aiPrompt(qq, 10); $('#aiTxt').textContent = p; $('#aiDet').hidden = false;
 function done() { $('#aiOk').hidden = false; }
 try { navigator.clipboard.writeText(p).then(done, function () { boxMode(p); }); } catch (_) { boxMode(p); }
 if (share && navigator.share) { try { navigator.share({ text: p }).catch(function () {}); } catch (_) {} }
 }
-$('#aiSend').onclick = function () { ask(true); };
-function boxMode(pre) { boxOn = true; box.hidden = false; if (pre) box.value = pre; paste.textContent = 'Use this text'; paste.classList.add('go'); }
+if (go) ask(true);
 paste.onclick = function () { if (boxOn) { take(box.value); return; } if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(take, function () { boxMode(''); toast('Paste into the box, then press Use this text'); }); else boxMode(''); };
 }
-function aiView(res, q) {
-var x = AIQ.list[AIQ.i], n = AIQ.list.length;
-onDraw(res, q, [{ k: 'ai', txt: 'quote ' + (AIQ.i + 1) + ' of ' + n + (AIQ.hid ? ' &middot; ' + AIQ.hid + ' already in your library (hidden)' : '') }], [x], false);
-var bar = document.createElement('div'); bar.className = 'row tbr'; bar.style.marginTop = '8px';
-bar.innerHTML = '<button class="tb" id="aiPrev" type="button"><i>&#9664;</i>Previous</button><button class="tb go" id="aiNext" type="button"><i>&#9654;</i>Next</button><button class="tb" id="aiAll" type="button"><i>&#9776;</i>All ' + n + '</button>';
-res.insertBefore(bar, res.lastChild);
-$('#aiPrev').onclick = function () { srchAI(res, q, 'prev'); }; $('#aiNext').onclick = function () { srchAI(res, q, 'next'); };
-$('#aiAll').onclick = function () { onDraw(res, q, [{ k: 'ai', txt: n + ' quotes' }], AIQ.list, false, false, 999); var b2 = document.createElement('button'); b2.className = 'btn'; b2.type = 'button'; b2.style.cssText = 'width:100%;margin-top:8px'; b2.textContent = 'One at a time'; res.insertBefore(b2, res.lastChild); b2.onclick = function () { srchAI(res, q); }; };
+function srchAI(res, q, go) {
+var k = norm(q); if (AIQ.k !== k) AIQ = { k: k, list: [], pos: 0, page: null };
+if (!AIQ.list.length) { aiWeb(res, q, '', go); return; }
+if (go || !AIQ.page) {
+var out = []; while (out.length < 3 && AIQ.pos < AIQ.list.length) { var x = AIQ.list[AIQ.pos++]; if (!findText(x.text)) out.push(x); }
+if (!out.length) { AIQ.page = null; aiWeb(res, q, AIQ.pos ? 'That was the last quote of the list. Press Paste the answer for a new list.' : 'Every quote of the list is already in your library.', false); return; }
+AIQ.page = out;
 }
-function srchAI(res, q, step) {
-var k = norm(q); if (AIQ.k !== k) AIQ = { k: k, list: [], i: -1 };
-function more(why) { aiWeb(res, q, why || ''); }
-if (!AIQ.list.length) { more(''); return; }
-var i;
-if (step === 'next') { i = aiMove(1); if (i < 0) { more('That was the last quote of the list (' + AIQ.list.length + ').'); return; } AIQ.i = i; }
-else if (step === 'prev') { i = aiMove(-1); if (i >= 0) AIQ.i = i; }
-else if (AIQ.i < 0) { i = aiMove(1); if (i < 0) { more('Every quote of the list is already in your library.'); return; } AIQ.i = i; }
-aiView(res, q);
+onDraw(res, q, [{ k: 'ai', txt: 'quotes up to ' + Math.min(AIQ.pos, AIQ.list.length) + ' of ' + AIQ.list.length + (AIQ.hid ? ' &middot; ' + AIQ.hid + ' already in your library (hidden)' : '') }], AIQ.page, false, false, 3);
 }
 var PACK = { fresh: 0 };
 function packGet() { return fetch('starter.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); }
@@ -2186,13 +2220,12 @@ function hmLabel(h) { return h.t === 'fav' ? 'Favorites' : h.t === 'list' ? (lis
 function hmDraw() { $('#hmChip').innerHTML = esc(clip(hmLabel(hmSrc()), 26)) + ' &#9662;'; }
 function playAll() { var h = hmSrc(); playSrc({ t: h.t, id: h.id || '' }); }
 function setHm(m) {
-var v = $('#v-home'); v.dataset.hm = m; $('#hmTwo').hidden = m !== ''; $('#hmPlay').hidden = m === ''; $('#hmPlay').classList.toggle('mini', m === 'search'); $('#hmSrchIcon').hidden = m !== 'play';
-if (m === 'search') $('#srScope').hidden = false; v.scrollTop = 0;
+var v = $('#v-home'); v.dataset.hm = m; $('#hmPlay').hidden = m !== 'play'; v.scrollTop = 0;
 }
 window.setHm = setHm;
-$('#hmGoPlay').onclick = function () { setHm('play'); }; $('#hmGoSearch').onclick = function () { setHm('search'); }; $('#hmMiniSearch').onclick = function () { setHm('search'); };
+$('#hmFabPlay').onclick = function () { setHm('play'); }; $('#hmFabSearch').onclick = function () { setHm('search'); };
 $('#hmShow').onclick = function () { if ($('#v-home').dataset.hm === 'play') playAll(); else setHm('play'); };
-setHm('');
+setHm('search');
 function hmSet(h) { S.set.hmSrc = h; save(); hmDraw(); }
 function hmPick(kind) {
 var rows = kind === 'topic' ? topics() : kind === 'author' ? authors() : S.lists.filter(function (l) { return l.ids.length; }).map(function (l) { return [l.name, l.ids.length, l.id]; });
@@ -2212,8 +2245,15 @@ else hmPick(k);
 });
 }
 $('#hmChip').onclick = hmMenu; hmDraw();
-var EXQ = ['short quotes about courage', 'cheer me up', 'by Einstein', 'funny quotes about work', 'my favorites in Hebrew', 'something about patience'];
-$('#srQ').placeholder = 'Try: ' + EXQ[Math.floor(Math.random() * EXQ.length)];
+var EXPOOL = ["something for when I'm nervous before a talk", 'cheer me up after a bad day', 'quotes about never giving up', 'wisdom about money', 'how to start again after failing', 'funny lines from Seinfeld', 'Friends quotes about friendship', 'a Simpsons quote about life', 'Frasier on being clever', 'Socrates on knowing yourself', 'Stoic quotes for a stressful day', 'Nietzsche on becoming who you are', 'Aristotle on happiness', 'Kahneman on thinking fast and slow', 'Dan Ariely on irrational choices', 'behavioral economics quotes about decisions', 'why we fear losses more than we love gains', 'quotes about hope from songs', 'quotes about starting over from songs', 'Beatles quotes about love', 'Bob Dylan on change', 'a witty quote to open a speech', 'quotes for a Monday morning', 'by Einstein about imagination'];
+var EXQ = EXPOOL.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 10), exI = 0, exT = null;
+function hintShow() { var h = $('#srHint'); h.textContent = EXQ[exI % EXQ.length]; h.classList.remove('out'); }
+function hintNext() { var h = $('#srHint'); h.classList.add('out'); setTimeout(function () { exI++; hintShow(); }, 600); }
+function hintStop() { if (exT) clearInterval(exT); exT = null; }
+function hintRun() { hintStop(); exT = setInterval(hintNext, 4000); }
+window.hintList = function () { return EXQ.slice(); };
+window.hintNext = function () { exI++; hintShow(); };
+hintShow(); hintRun();
 $('#libAddBtn').onclick = function () { show('add'); };
 function goBack() { show(cur === 'stage' ? 'home' : (prevView && prevView !== cur ? prevView : 'home')); }
 $$('.backBtn').forEach(function (b) { b.onclick = goBack; });
@@ -2471,7 +2511,7 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && do
 $('#pasteBtn').onclick = pasteSheet;
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) {}
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
-window.Lite = { wiz: wiz, wApp: wApp, inApp: inApp, instBan: instBan, themesLoad: themesLoad, themeScan: themeScan, packLoad: packLoad, packCheck: packCheck, renderBanner: renderBanner, qrMake: qrMake, qrSvg: qrSvg, deferSet: function (v) { deferred = v; }, goBack: goBack, backPress: backPress, srchRun: srchRun, srchParse: srchParse, srchOnline: srchOnline, onQueue: function () { return ONQ.length; }, onSeen: function () { return ONSEEN.length; }, onReset: function () { ONQ = []; ONSEEN = []; }, aiParse: aiParse, wasSeen: wasSeen, seenReset: function () { SEENC = []; try { localStorage.removeItem(SEENK); } catch (_) {} }, dupOf: function (t) { return dupOf(t); }, aiState: function () { return { i: AIQ.i, n: AIQ.list.length }; }, onRun: onRun, onAdd: onAdd, wqLines: wqLines, srchFuzzy: srchFuzzy, srchSheet: srchSheet, fiList: fiList, fiSheet: fiSheet, MODES: MODES, modeList: modeList, moodScore: moodScore, moodPick: moodPick, timePick: timePick, surprisePick: surprisePick, startMode: startMode, setMark: setMark, moodSheet: moodSheet, markSheet: markSheet, moodsData: moodsData, mergeMoods: mergeMoods, moodsNew: moodsNew, seenBump: seenBump, notesOf: notesOf, addNote: addNote, editNote: editNote, delNote: delNote, noteTotal: noteTotal, mergeNotes: mergeNotes, notesNew: notesNew, thisDay: thisDay, orphanNotes: orphanNotes, notesSheet: notesSheet, allNotesSheet: allNotesSheet, daySheet: daySheet, related: related, relatedSheet: relatedSheet, quoteSheet: quoteSheet, importFiles: importFiles, pkOpen: pkOpen, pkChosen: pkChosen, SEL: SEL, selToggleMode: selToggleMode, selTap: selTap, selList: selList, selAddTo: selAddTo, selFav: selFav, libNewList: libNewList, scInfo: scInfo, scTo: scTo, scRefresh: scRefresh, wordsOf: wordsOf, inLen: inLen, lenText: lenText, libLenSheet: libLenSheet, playLenSheet: playLenSheet, playLen: playLen, SYD: SYD, driveSync: driveSync, driveCheck: driveCheck, renderGoogle: renderGoogle, SYNC: SYNC, syncPreview: syncPreview, syncOpenText: syncOpenText, syBundle: syBundle, syncSaveFile: syncSaveFile, trSave: trSave, trTarget: trTarget, trTo: trTo, trRemove: trRemove, trIdx: trIdx, trSheet: trSheet, findDupGroups: findDupGroups, dupJob: dupJob, dupMerge: dupMerge, dupSheet: dupSheet, DS: DS, shOpts: shOpts, pictureSheet: pictureSheet, SHAPES: SHAPES, resetLook: resetLook, bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, makeImage: makeImage, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
+window.Lite = { wiz: wiz, wApp: wApp, inApp: inApp, instBan: instBan, themesLoad: themesLoad, themeScan: themeScan, packLoad: packLoad, packCheck: packCheck, renderBanner: renderBanner, qrMake: qrMake, qrSvg: qrSvg, deferSet: function (v) { deferred = v; }, goBack: goBack, backPress: backPress, srchRun: srchRun, srchParse: srchParse, srchOnline: srchOnline, onQueue: function () { return ONQ.length; }, onSeen: function () { return ONSEEN.length; }, onReset: function () { ONQ = []; ONSEEN = []; }, aiParse: aiParse, wasSeen: wasSeen, seenReset: function () { SEENC = []; try { localStorage.removeItem(SEENK); } catch (_) {} }, dupOf: function (t) { return dupOf(t); }, aiState: function () { return { i: AIQ.pos, n: AIQ.list.length }; }, onRun: onRun, onAdd: onAdd, wqLines: wqLines, srchFuzzy: srchFuzzy, srchSheet: srchSheet, fiList: fiList, fiSheet: fiSheet, MODES: MODES, modeList: modeList, moodScore: moodScore, moodPick: moodPick, timePick: timePick, surprisePick: surprisePick, startMode: startMode, setMark: setMark, moodSheet: moodSheet, markSheet: markSheet, moodsData: moodsData, mergeMoods: mergeMoods, moodsNew: moodsNew, seenBump: seenBump, notesOf: notesOf, addNote: addNote, editNote: editNote, delNote: delNote, noteTotal: noteTotal, mergeNotes: mergeNotes, notesNew: notesNew, thisDay: thisDay, orphanNotes: orphanNotes, notesSheet: notesSheet, allNotesSheet: allNotesSheet, daySheet: daySheet, related: related, relatedSheet: relatedSheet, quoteSheet: quoteSheet, importFiles: importFiles, pkOpen: pkOpen, pkChosen: pkChosen, SEL: SEL, selToggleMode: selToggleMode, selTap: selTap, selList: selList, selAddTo: selAddTo, selFav: selFav, libNewList: libNewList, scInfo: scInfo, scTo: scTo, scRefresh: scRefresh, wordsOf: wordsOf, inLen: inLen, lenText: lenText, libLenSheet: libLenSheet, playLenSheet: playLenSheet, playLen: playLen, SYD: SYD, driveSync: driveSync, driveCheck: driveCheck, renderGoogle: renderGoogle, SYNC: SYNC, syncPreview: syncPreview, syncOpenText: syncOpenText, syBundle: syBundle, syncSaveFile: syncSaveFile, trSave: trSave, trTarget: trTarget, trTo: trTo, trRemove: trRemove, trIdx: trIdx, trSheet: trSheet, findDupGroups: findDupGroups, dupJob: dupJob, dupMerge: dupMerge, dupSheet: dupSheet, DS: DS, shOpts: shOpts, pictureSheet: pictureSheet, SHAPES: SHAPES, resetLook: resetLook, bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, makeImage: makeImage, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
 })();
 </script>
 </body>
