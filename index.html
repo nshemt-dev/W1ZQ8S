@@ -210,6 +210,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 
 #v-home #srTop{position:sticky;top:0;z-index:7;background:var(--bg);margin:0 -16px;padding:8px 16px 6px}
 .srTry{display:block;width:100%;margin:6px 0 2px;padding:10px 14px;border:1px dashed var(--line);border-radius:14px;background:transparent;color:var(--mut);font:14px system-ui;text-align:left;white-space:normal;line-height:1.35}.srTry[hidden]{display:none}.srTry:before{content:'Try: ';color:var(--acc);font-weight:700}
+#aiGuide{position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}.agBox{background:var(--card);color:var(--txt);border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));width:100%;max-width:640px;box-sizing:border-box}.agBox h2{margin:0 0 8px;font-size:18px}.agBox p{margin:10px 0;display:flex;gap:10px;align-items:flex-start;line-height:1.4}.agBox p b:first-child{flex:none;width:24px;height:24px;border-radius:50%;background:var(--acc);color:var(--accTxt);text-align:center;line-height:24px}.aiStrip{border:2px solid var(--acc);background:var(--card2);border-radius:14px;padding:10px;margin:6px 0;font-size:14px}.aiStrip[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -270,6 +271,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <div class="mrow"><b>Find duplicates</b><div class="mut">Finds copies and near-copies of a quote. You review each group and choose which to keep.</div><div style="margin-top:8px"><button id="dupBtn" class="btn" type="button">Find duplicates...</button></div></div>
     <div class="mrow"><b>Front screen icons</b><div class="mut">Choose which 5 buttons show under the quote. Translate is on by default; Share is in the quote menu.</div><div style="margin-top:8px"><button id="icBtn" class="btn" type="button">Choose icons</button></div></div>
     <div class="mrow"><b>Stage look</b><div class="mut">Auto-play, animation, colours, background and picture. Reset gives the plain original Stage. Your quotes are not touched, and you can undo.</div><div style="margin-top:8px"><button id="rstBtn" class="btn" type="button">Reset to the plain original look</button></div></div>
+    <div class="mrow"><b>AI search</b><div class="mut">How to ask an AI and bring its answer back.</div><div class="row" style="margin-top:8px"><button id="aiHelpBtn" class="btn" type="button">How AI search works</button></div></div>
     <div class="mrow"><b>Setup</b><div class="mut">Run the welcome steps again.</div><div class="row" style="margin-top:8px"><button id="wzBtn" class="btn" type="button">Welcome steps</button></div></div>
     <div class="mrow"><b>Share Subtext</b><div class="mut">A friend scans this with the phone camera to open the app.</div><div id="qrBox" style="width:180px;margin:10px 0;background:#fff;border-radius:8px;overflow:hidden"></div><div class="mut" style="word-break:break-all"></div><div style="margin-top:8px"><button id="qrCopy" class="btn" type="button">Copy link</button></div></div>
     <div class="mrow"><b>Reflection notes</b><div class="mut" id="notesTxt"></div><div class="row" style="margin-top:8px"><button id="dayBtn" class="btn" type="button">This day</button><button id="notesBtn" class="btn" type="button">All notes</button></div></div>
@@ -291,7 +293,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.31.6';
+var VERSION = '0.32.0';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -1905,9 +1907,9 @@ $$('.srow', res).forEach(function (b) { b.onclick = function () { if (selMode) {
 }
 $('#srForm').onsubmit = function (e) { e.preventDefault(); searched = inp.value.trim(); hintSync(); setAct(!!searched); draw(false, true); if ((scope !== 'mine' || cur.length) && norm(inp.value)) srchHist(inp.value.trim()); try { inp.blur(); } catch (_) {} };
 $('#onSur').onclick = function () { srchOnline(res, ''); };
-$$('[data-sc]', sh).forEach(function (b) { b.onclick = function () { setScope(b.dataset.sc, !!searched && searched === inp.value.trim()); }; }); var INFOS = { mine: 'Type what you want, then press the search button: "short quotes about courage", "by einstein", "cheer me up". It searches the text, author, topics, notes and translations of your quotes, offline. Tap a quote for its menu.', online: 'Type a name or a topic and press the search button. Wikiquote, DummyJSON, Type.fit and QuoteSlate are asked. Results are not checked.', ai: '1. Type your request in the line above. 2. Press Send question: the question is copied and your phone\'s share list opens (pick an AI app if you have one, or open any AI yourself and paste). 3. Copy the AI\'s answer, come back here and press Paste the answer. AI quotes can be wrong: check them.' };
+$$('[data-sc]', sh).forEach(function (b) { b.onclick = function () { setScope(b.dataset.sc, !!searched && searched === inp.value.trim()); }; });
 hintSync(); setScope('mine', false);
-$('#srI').onclick = function () { var x = $('#inHome'); if (!x.hidden) { x.hidden = true; return; } x.textContent = INFOS[scope]; x.hidden = false; };
+$('#srI').onclick = function () { var x = $('#inHome'); if (!x.hidden) { x.hidden = true; return; } x.textContent = SRINFOS[scope]; if (scope === 'ai') { x.appendChild(document.createElement('br')); var gb = document.createElement('button'); gb.type = 'button'; gb.className = 'chip'; gb.id = 'aiSteps'; gb.style.marginTop = '8px'; gb.textContent = 'Show the 4 steps'; gb.onclick = function () { aiGuide(); }; x.appendChild(gb); } x.hidden = false; };
 SRAPI = { ai: function (q0) { inp.value = q0; searched = q0; hintSync(); setAct(true); lastQ = '\u0000'; setScope('ai', true); }, redraw: function () { if (scope === 'mine' && norm(inp.value) && searched) draw(); }, open: function (q0, mode) { setHm('search'); var has = typeof q0 === 'string'; if (has) { inp.value = q0; searched = q0.trim(); } if (!has) { inp.value = ''; searched = ''; } hintSync(); grow(); setAct(has); lastQ = '\u0000'; setScope('mine', has); if (mode === 'surprise') { setScope('online', false); srchOnline(res, ''); } } }; draw();
 })($('#v-home'));
 function sizeSheet() {
@@ -2059,9 +2061,19 @@ if (!Array.isArray(a)) a = parseMany(t).filter(function (x) { return x.attributi
 return a.filter(function (x) { return x && x.text && String(x.text).length > 10 && String(x.text).split(/\s+/).length <= 50; }).map(function (x) { return { text: onDash(String(x.text).trim()), attribution: String(x.author || 'Unknown').trim(), tags: ['ai'], src: 'ai', url: '' }; });
 }
 var AIQ = { k: '', list: [], pos: 0, page: null };
+var SRINFOS = { mine: 'Type what you want, then press the search button: "short quotes about courage", "by einstein", "cheer me up". It searches the text, author, topics, notes and translations of your quotes, offline. Tap a quote for its menu.', online: 'Type a name or a topic and press the search button. Wikiquote, DummyJSON, Type.fit and QuoteSlate are asked. Results are not checked.', ai: '1. Type your request in the line above. 2. Press Send question: the question is copied and your phone\'s share list opens (pick an AI app if you have one, or open any AI yourself and paste). 3. Copy the AI\'s answer, come back here and press Paste the answer. AI quotes can be wrong: check them.' };
+function aiSeen(set) { try { if (set) localStorage.setItem('sublite_aiguide', '1'); return localStorage.getItem('sublite_aiguide') === '1'; } catch (_) { return false; } }
+function aiGuide(after) {
+var e = $('#aiGuide'); if (e) e.remove(); e = document.createElement('div'); e.id = 'aiGuide';
+e.innerHTML = '<div class="agBox"><h2>Use any AI with Subtext</h2><p><b>1</b><span>Press the arrow: your question is copied and the share list opens.</span></p><p><b>2</b><span>Pick your AI app, paste the question and send it. No AI app? Open any AI website and paste.</span></p><p><b>3</b><span>Copy the AI\'s answer.</span></p><p><b>4</b><span>Come back to Subtext and press <b>Paste the answer</b>. Your quotes show 3 at a time.</span></p><button class="btn go" id="agOk" type="button" style="width:100%">Got it</button><div class="mut" style="text-align:center;margin-top:8px">Open this again any time: the small i next to the badges (in AI mode), or More.</div></div>';
+document.body.appendChild(e);
+function close() { e.remove(); if (after) after(); }
+$('#agOk').onclick = close; e.onclick = function (ev) { if (ev.target === e) close(); };
+}
+if ($('#aiHelpBtn')) $('#aiHelpBtn').onclick = function () { aiGuide(); };
 function aiAddAll(items) { var have = {}, n = 0; AIQ.list.forEach(function (x) { have[norm(x.text)] = 1; }); items.forEach(function (x) { if (!have[norm(x.text)]) { if (isDup(x.text)) { AIQ.hid = (AIQ.hid || 0) + 1; return; } have[norm(x.text)] = 1; AIQ.list.push(x); n++; } }); return n; }
 function aiWeb(res, q, why, go) {
-res.innerHTML = (why ? '<p class="mut">' + esc(why) + '</p>' : '') + '<div class="mut" id="aiOk" hidden style="color:var(--acc)">&#10003; Question copied. Paste it in your AI.</div><details id="aiDet" hidden class="mut" style="margin:4px 0"><summary>View the question</summary><div id="aiTxt" style="border:1px dashed var(--line);border-radius:10px;padding:8px;margin-top:6px;font-size:12px"></div></details><button class="btn" id="aiPaste" type="button" style="width:100%;margin-top:10px">Paste the answer</button><textarea id="aiBox" dir="auto" hidden placeholder="Long-press here and choose Paste" style="margin-top:6px"></textarea>';
+res.innerHTML = (why ? '<p class="mut">' + esc(why) + '</p>' : '') + '<div class="aiStrip" id="aiOk" hidden><b>&#10003; Question copied.</b> Ask your AI, copy its answer, then come back and press Paste the answer.</div><details id="aiDet" hidden class="mut" style="margin:4px 0"><summary>View the question</summary><div id="aiTxt" style="border:1px dashed var(--line);border-radius:10px;padding:8px;margin-top:6px;font-size:12px"></div></details><button class="btn" id="aiPaste" type="button" style="width:100%;margin-top:10px">Paste the answer</button><textarea id="aiBox" dir="auto" hidden placeholder="Long-press here and choose Paste" style="margin-top:6px"></textarea>';
 var box = $('#aiBox'), paste = $('#aiPaste'), boxOn = false;
 function qv() { return ($('#srQ').value || '').trim(); }
 function take(t) { q = qv() || q; var it = aiParse(t || ''); if (!it.length) { toast('No quotes found in that text'); return; } if (!q) q = 'ai'; AIQ = { k: norm(q), list: [], pos: 0, page: null }; if (!aiAddAll(it)) { toast('All of those are already in your library'); return; } srchAI(res, q, true); }
@@ -2073,7 +2085,7 @@ function done() { $('#aiOk').hidden = false; }
 try { navigator.clipboard.writeText(p).then(done, function () { boxMode(p); }); } catch (_) { boxMode(p); }
 if (share && navigator.share) { try { navigator.share({ text: p }).catch(function () {}); } catch (_) {} }
 }
-if (go) ask(true);
+if (go) { if (qv() && !aiSeen()) { aiSeen(1); aiGuide(function () { ask(true); }); } else ask(true); }
 paste.onclick = function () { if (boxOn) { take(box.value); return; } if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(take, function () { boxMode(''); toast('Paste into the box, then press Use this text'); }); else boxMode(''); };
 }
 function srchAI(res, q, go) {
