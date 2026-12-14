@@ -291,7 +291,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.31.4';
+var VERSION = '0.31.6';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -1934,7 +1934,7 @@ return best && bs >= 0.6 ? { q: best, sc: bs } : null;
 function isDup(t) { var d = dupOf(t); return !!d && d.sc >= 0.85; }
 function onJson(url, ms) { return tFetch(url, {}, ms || 8000).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); }
 function onReal(t) {
-if (!t) return false; var w = t.split(/\s+/).filter(Boolean).length; if (t.length < 25 || t.length > 300 || w < 5) return false;
+if (!t) return false; var w = t.split(/\s+/).filter(Boolean).length; if (t.length < 25 || t.length > 400 || w > 50 || w < 5) return false;
 if (/\bISBN\b|\bpp?\.\s?\d|\bquoted in\b|\binterview\b|\bas quoted\b|\(\s*(19|20)\d\d\s*\)\s*$/i.test(t) || /^(Category:|קטגוריה:)/i.test(t)) return false;
 return /[.!?…”"»)']$/.test(t);
 }
@@ -2051,12 +2051,12 @@ if (!pg.length && items.length) { res.innerHTML = '<p class="mut">No more new qu
 onDraw(res, q, st.slice(), pg, false);
 });
 }
-function aiPrompt(q, n) { return 'Suggest ' + (n || 8) + ' real, well known quotes that fit this request: "' + q.replace(/"/g, "'") + '". Use only quotes you are confident a real person said, with the real author. Reply with a JSON array only: [{"text":"...","author":"..."}]. No notes.'; }
+function aiPrompt(q, n) { return 'Suggest ' + (n || 8) + ' real, well known quotes that fit this request: "' + q.replace(/"/g, "'") + '". Each quote must be at most 50 words. Use only quotes you are confident a real person said, with the real author. Reply with a JSON array only: [{"text":"...","author":"..."}]. No notes.'; }
 function aiClean(t) { var d = document.createElement('textarea'); d.innerHTML = String(t || ''); return d.value.replace(/\u00a0/g, ' ').replace(/```[a-z]*\n?/gi, '').replace(/\\[ \t]*$/gm, '').replace(/\\([_*\[\]()#>~`-])/g, '$1'); }
 function aiParse(t) {
 t = aiClean(t); var a; try { a = JSON.parse(t); } catch (_) { var m = String(t).match(/\[[\s\S]*\]/); try { a = m && JSON.parse(m[0].replace(/[\u201c\u201d]/g, '"')); } catch (e2) { a = null; } }
 if (!Array.isArray(a)) a = parseMany(t).filter(function (x) { return x.attribution !== 'Unknown' && x.text.split(/\s+/).length >= 5; }).map(function (x) { return { text: x.text, author: x.attribution }; });
-return a.filter(function (x) { return x && x.text && String(x.text).length > 10; }).map(function (x) { return { text: onDash(String(x.text).trim()), attribution: String(x.author || 'Unknown').trim(), tags: ['ai'], src: 'ai', url: '' }; });
+return a.filter(function (x) { return x && x.text && String(x.text).length > 10 && String(x.text).split(/\s+/).length <= 50; }).map(function (x) { return { text: onDash(String(x.text).trim()), attribution: String(x.author || 'Unknown').trim(), tags: ['ai'], src: 'ai', url: '' }; });
 }
 var AIQ = { k: '', list: [], pos: 0, page: null };
 function aiAddAll(items) { var have = {}, n = 0; AIQ.list.forEach(function (x) { have[norm(x.text)] = 1; }); items.forEach(function (x) { if (!have[norm(x.text)]) { if (isDup(x.text)) { AIQ.hid = (AIQ.hid || 0) + 1; return; } have[norm(x.text)] = 1; AIQ.list.push(x); n++; } }); return n; }
@@ -2068,7 +2068,7 @@ function take(t) { q = qv() || q; var it = aiParse(t || ''); if (!it.length) { t
 function boxMode(pre) { boxOn = true; box.hidden = false; if (pre) box.value = pre; paste.textContent = 'Use this text'; paste.classList.add('go'); }
 function ask(share) {
 var qq = qv(); if (!qq) { toast('Type what you want in the line above first'); return; }
-var p = aiPrompt(qq, 10); $('#aiTxt').textContent = p; $('#aiDet').hidden = false;
+var p = aiPrompt(qq, 6); $('#aiTxt').textContent = p; $('#aiDet').hidden = false;
 function done() { $('#aiOk').hidden = false; }
 try { navigator.clipboard.writeText(p).then(done, function () { boxMode(p); }); } catch (_) { boxMode(p); }
 if (share && navigator.share) { try { navigator.share({ text: p }).catch(function () {}); } catch (_) {} }
