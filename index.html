@@ -200,11 +200,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .srTry{display:block;width:100%;margin:6px 0 2px;padding:10px 14px;border:1px dashed var(--line);border-radius:14px;background:transparent;color:var(--mut);font:14px system-ui;text-align:left;white-space:normal;line-height:1.35}.srTry[hidden]{display:none}.srTry:before{content:'Try: ';color:var(--acc);font-weight:700}
 #aiGuide{position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}.agBox{background:var(--card);color:var(--txt);border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));width:100%;max-width:640px;box-sizing:border-box}.agBox h2{margin:0 0 8px;font-size:18px}.agBox p{margin:10px 0;display:flex;gap:10px;align-items:flex-start;line-height:1.4}.agBox p b:first-child{flex:none;width:24px;height:24px;border-radius:50%;background:var(--acc);color:var(--accTxt);text-align:center;line-height:24px}.aiStrip{border:2px solid var(--acc);background:var(--card2);border-radius:14px;padding:10px;margin:6px 0;font-size:14px}.aiStrip[hidden]{display:none}
 
-.srMic2,.srStop{display:none}.srLng{display:flex;gap:6px;margin:6px 0}.srLng[hidden]{display:none}.srLng .chip{min-height:34px}
+.srMic2{display:none}.srLng{display:flex;gap:6px;margin:6px 0}.srLng[hidden]{display:none}.srLng .chip{min-height:34px}
 #srTop.act .srMic2{display:flex;position:absolute;right:52px;bottom:7px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--acc);align-items:center;justify-content:center;padding:0}
-#srTop.lis .srMic2{display:none}
-#srTop.lis .srStop{display:flex;position:absolute;right:8px;bottom:6px;width:38px;height:38px;border-radius:50%;border:0;background:var(--danger);color:#fff;align-items:center;justify-content:center;padding:0;font-size:14px;box-shadow:0 0 0 6px rgba(225,29,72,.22)}
-#srTop.lis .srBox .srGo{display:none}
+#srTop.lis .srMic2{background:var(--danger);border-color:var(--danger);color:#fff;box-shadow:0 0 0 6px rgba(225,29,72,.22)}
 </style>
 </head>
 <body>
@@ -212,7 +210,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <section id="v-home" class="view">
     <div id="banner"></div>
     <div id="hmPlay" hidden><button id="hmShow" class="hmRound" type="button" aria-label="Play">&#9654;</button><div class="hmChipRow"><button id="hmChip" class="chip" type="button" aria-label="Choose what plays">All quotes &#9662;</button><button class="ii" type="button" data-inf="inPlay" aria-label="Explain">i</button></div><div class="info" id="inPlay" hidden>Tap the big play icon to play. Tap the chip to choose what plays: all, favorites, an author, a topic or a list.</div></div>
-    <div id="srTop"><div class="srXp"><form id="srForm" action="#" class="srBox"><span class="srLogo"><svg viewBox="0 0 192 192" width="30" height="30" aria-hidden="true"><circle cx="96" cy="96" r="92" fill="#0d1526" stroke="#2dd4bf" stroke-width="6"/><g fill="#2dd4bf"><circle cx="78" cy="88" r="19"/><path d="M62 98l6 40 14-34z"/><circle cx="125" cy="88" r="19"/><path d="M109 98l6 40 14-34z"/></g></svg></span><span class="srHint" id="srHint"></span><textarea id="srQ" rows="1" enterkeyhint="search" dir="auto" autocomplete="off" aria-label="Search a quote"></textarea><button class="srClr" id="srClr" type="button" aria-label="Clear the text" data-ic="close"></button><span class="srIdle"><button class="srMic" id="srMic" type="button" aria-label="Speak" data-ic="mic"></button><span class="srDiv"></span><span class="srMd" id="srMode"></span></span><span class="srMd2" id="srMode2"></span><button class="srMic2" id="srMic2" type="button" aria-label="Speak" data-ic="mic"></button><button class="srStop" id="srStop" type="button" aria-label="Stop listening">&#9632;</button><button class="srGo" id="srGo" type="submit" aria-label="Search" data-ic="arrow"></button></form><button id="srBig" type="button" aria-label="Back to the search bar" data-ic="close"></button></div><button id="srTry" class="srTry" type="button" hidden></button><div id="srLng" class="srLng" hidden></div><div class="tabsr"><div id="srScope" class="srBd"><button class="chip" type="button" data-sc="mine" aria-pressed="true"><span data-ic="openbook"></span><span id="scMine">My quotes</span></button><button class="chip" type="button" data-sc="online" aria-pressed="false"><span data-ic="globe"></span><span>Web</span></button><button class="chip" type="button" data-sc="ai" aria-pressed="false"><span data-ic="spark"></span><span>AI</span></button></div><button class="ii" type="button" id="srI" aria-label="Explain">i</button></div><div class="info" id="inHome" hidden></div><div class="row" id="srBack" hidden style="margin-top:8px"><button class="chip" type="button" id="onSur" hidden>&#127922; Surprise me</button></div></div>
+    <div id="srTop"><div class="srXp"><form id="srForm" action="#" class="srBox"><span class="srLogo"><svg viewBox="0 0 192 192" width="30" height="30" aria-hidden="true"><circle cx="96" cy="96" r="92" fill="#0d1526" stroke="#2dd4bf" stroke-width="6"/><g fill="#2dd4bf"><circle cx="78" cy="88" r="19"/><path d="M62 98l6 40 14-34z"/><circle cx="125" cy="88" r="19"/><path d="M109 98l6 40 14-34z"/></g></svg></span><span class="srHint" id="srHint"></span><textarea id="srQ" rows="1" enterkeyhint="search" dir="auto" autocomplete="off" aria-label="Search a quote"></textarea><button class="srClr" id="srClr" type="button" aria-label="Clear the text" data-ic="close"></button><span class="srIdle"><button class="srMic" id="srMic" type="button" aria-label="Speak" data-ic="mic"></button><span class="srDiv"></span><span class="srMd" id="srMode"></span></span><span class="srMd2" id="srMode2"></span><button class="srMic2" id="srMic2" type="button" aria-label="Speak" data-ic="mic"></button><button class="srGo" id="srGo" type="submit" aria-label="Search" data-ic="arrow"></button></form><button id="srBig" type="button" aria-label="Back to the search bar" data-ic="close"></button></div><button id="srTry" class="srTry" type="button" hidden></button><div id="srLng" class="srLng" hidden></div><div class="tabsr"><div id="srScope" class="srBd"><button class="chip" type="button" data-sc="mine" aria-pressed="true"><span data-ic="openbook"></span><span id="scMine">My quotes</span></button><button class="chip" type="button" data-sc="online" aria-pressed="false"><span data-ic="globe"></span><span>Web</span></button><button class="chip" type="button" data-sc="ai" aria-pressed="false"><span data-ic="spark"></span><span>AI</span></button></div><button class="ii" type="button" id="srI" aria-label="Explain">i</button></div><div class="info" id="inHome" hidden></div><div class="row" id="srBack" hidden style="margin-top:8px"><button class="chip" type="button" id="onSur" hidden>&#127922; Surprise me</button></div></div>
     <div id="srRes"></div>
     <button id="hmFabPlay" class="hmFab" type="button" aria-label="Play" data-ic="play"></button><button id="hmFabSearch" class="hmFab ghost" type="button" aria-label="Search" data-ic="search"></button>
   </section>
@@ -288,7 +286,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.33.0';
+var VERSION = '0.33.1';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -2272,7 +2270,7 @@ function vSecond() { return S.set.vl2 || 'he-IL'; }
 function vCur() { return S.set.vl === vSecond() ? vSecond() : 'en-US'; }
 function vUi() {
 var top = $('#srTop'), lng = $('#srLng'), on = top.classList.contains('act') && !!vSR();
-top.classList.toggle('lis', vOn); SRAPI.v.inp.placeholder = vOn ? 'Listening...' : '';
+top.classList.toggle('lis', vOn); SRAPI.v.inp.placeholder = vOn ? 'Listening... (stops when you pause)' : ''; $('#srMic2').setAttribute('aria-label', vOn ? 'Stop listening' : 'Speak');
 lng.hidden = !on || !!SRAPI.v.inp.value && !vOn;
 lng.innerHTML = [['en-US', 'English'], [vSecond(), vName(vSecond())]].map(function (x) { return '<button type="button" class="chip" data-vl="' + x[0] + '" aria-pressed="' + (vCur() === x[0]) + '">' + esc(x[1]) + '</button>'; }).join('');
 $$('[data-vl]', lng).forEach(function (b) { b.onclick = function () { S.set.vl = b.dataset.vl; save(); if (vOn && vRec) { vRec.onend = function () { vOn = false; vRec = null; vStart(); }; try { vRec.stop(); } catch (_) {} } else vUi(); }; });
@@ -2293,8 +2291,15 @@ r.onend = function () { vOn = false; vRec = null; vUi(); if (got && S.set.vauto)
 try { r.start(); vOn = true; vRec = r; } catch (_) { vOn = false; toast('Voice did not start. Use the microphone on your keyboard.'); }
 vUi();
 }
+function vCancel() { if (vRec) { var r = vRec; r.onresult = null; r.onend = null; r.onerror = null; try { (r.abort || r.stop).call(r); } catch (_) {} } vRec = null; vOn = false; vUi(); }
+function vToggle() { if (vOn) vStop(); else vStart(); }
 function vStop() { if (vRec) { try { vRec.stop(); } catch (_) {} } }
-$('#srMic').onclick = vStart; $('#srMic2').onclick = vStart; $('#srStop').onclick = vStop;
+$('#srMic').onclick = vToggle; $('#srMic2').onclick = vToggle;
+$('#srForm').addEventListener('submit', function () { if (vOn) vCancel(); });
+$('#srBig').addEventListener('click', vCancel);
+$('#srQ').addEventListener('input', function () { if (vOn) vCancel(); });
+new MutationObserver(function () { if ($('#v-home').hidden) vCancel(); }).observe($('#v-home'), { attributes: true, attributeFilter: ['hidden'] });
+document.addEventListener('visibilitychange', function () { if (document.hidden) vCancel(); });
 new MutationObserver(vUi).observe($('#srTop'), { attributes: true, attributeFilter: ['class'] });
 var vs = $('#vl2'); if (vs) { vs.innerHTML = VL.filter(function (x) { return x[0] !== 'en-US'; }).map(function (x) { return '<option value="' + x[0] + '">' + x[1] + '</option>'; }).join(''); vs.value = vSecond(); vs.onchange = function () { S.set.vl2 = vs.value; if (S.set.vl && S.set.vl !== 'en-US') S.set.vl = vs.value; save(); vUi(); }; }
 var va = $('#vauto'); if (va) { va.checked = !!S.set.vauto; va.onchange = function () { S.set.vauto = va.checked; save(); }; }
