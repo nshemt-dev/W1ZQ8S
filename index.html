@@ -291,7 +291,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.31.3';
+var VERSION = '0.31.4';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -2109,9 +2109,10 @@ packLoad().then(function (r) { b.disabled = false; toast(r.added ? 'Added ' + r.
 };
 function inApp() {
 var u = navigator.userAgent || ''; if (standalone()) return false;
-if (isIos()) return !/Safari\//.test(u) || /CriOS|FxiOS|EdgiOS|OPiOS|FBAN|FBAV|Instagram|Line\//.test(u);
+if (isIos()) { if (/CriOS|FxiOS|EdgiOS|OPiOS/.test(u)) return false; return !/Safari\//.test(u) || /FBAN|FBAV|Instagram|Line\//.test(u); }
 return /android/i.test(u) && (/; wv\)/.test(u) || /FBAN|FBAV|Instagram|Line\/|Telegram/.test(u));
 }
+function appTold(set) { try { if (set) localStorage.setItem('sublite_apptold', '1'); return localStorage.getItem('sublite_apptold') === '1'; } catch (_) { return false; } }
 function appLink() { return location.href.split('#')[0].split('?')[0].replace(/index\.html$/, ''); }
 function copyLink() { var l = appLink(); try { navigator.clipboard.writeText(l).then(function () { toast('Link copied'); }, function () { toast(l); }); } catch (_) { toast(l); } }
 function wDraw(dots, title, body, btns, skip) {
@@ -2510,7 +2511,7 @@ $$('#tabs button').forEach(function (b) { b.onclick = function () { if (b.datase
 $('#sheetBg').addEventListener('click', function (e) { if (e.target.id === 'sheetBg') closeSheet(); });
 load(); SYNC.prime(); try { driveBoot(); } catch (_) {} tm.left = (S.set.timer || 0) * 1000; applyTheme(); applyLook(); show('home'); try { renderStage(); } catch (_) {} themesLoad();
 document.addEventListener('visibilitychange', timerSync);
-if (!window.__noWiz) setTimeout(function () { var go = function () { if (FRESH && !S.set.wiz && storageOk && !wizSeen() && standalone()) { wizSeen(1); S.set.wiz = 1; save(); wClose(); } else if (FRESH && !S.set.wiz && storageOk && !wizSeen()) { wizSeen(1); wiz(1); } else wClose(); }; if (inApp()) wApp(go); else go(); setTimeout(packCheck, 5000); }, 300);
+if (!window.__noWiz) setTimeout(function () { var go = function () { if (FRESH && !S.set.wiz && storageOk && !wizSeen() && standalone()) { wizSeen(1); S.set.wiz = 1; save(); wClose(); } else if (FRESH && !S.set.wiz && storageOk && !wizSeen()) { wizSeen(1); wiz(1); } else wClose(); }; if (inApp() && !appTold()) { appTold(1); wApp(go); } else go(); setTimeout(packCheck, 5000); }, 300);
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.body.classList.contains('disp')) setDisp(false); });
 $('#pasteBtn').onclick = pasteSheet;
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) {}
