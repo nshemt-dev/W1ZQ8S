@@ -192,16 +192,16 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .srIdle{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:8px;color:var(--txt)}
 .srMic{border:0;background:transparent;color:var(--txt);padding:2px;display:flex}.srDiv{width:1px;height:22px;background:var(--line)}.srMd{color:var(--acc);display:flex}
 #srBig{display:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--card2);color:var(--txt);align-items:center;justify-content:center;flex:none;margin-top:4px;padding:0}
-#srTop.act .srBox{border-radius:24px;min-height:50px;padding:5px 14px 5px 50px;align-items:flex-end}
+#srTop.act .srBox{border-radius:22px;min-height:0;padding:10px 14px 50px 14px;align-items:flex-start}
 #srTop.act .srIdle{display:none}
-#srTop.act .srLogo{display:block;position:absolute;left:10px;bottom:9px}
+#srTop.act .srLogo{display:block;position:absolute;left:12px;top:10px}
 #srTop.act .srLogo svg{width:30px;height:30px;stroke:none}
-#srTop.act #srQ{margin:0 112px 0 0;padding:7px 0;min-height:26px;max-height:30vh;overflow-y:auto}
-#srTop.act .srHint{left:50px;right:112px;top:auto;bottom:11px;transform:none;pointer-events:auto;cursor:pointer}
+#srTop.act #srQ{margin:0 30px 0 42px;padding:5px 0;min-height:26px;max-height:30vh;overflow-y:auto}
+#srTop.act .srHint{display:none}
 #srTop.act .srHint.out{transform:none}
-#srTop.act .srMd2{display:flex;position:absolute;right:58px;bottom:13px;color:var(--acc)}
-#srTop.act .srBox .srGo{display:flex;position:absolute;right:5px;bottom:4px;width:40px;height:40px;border-radius:50%;border:0;background:var(--acc);color:var(--accTxt);align-items:center;justify-content:center;padding:0}
-#srTop.act .srClr.on{display:flex;position:absolute;right:88px;bottom:13px;width:22px;height:22px;border-radius:50%;border:0;background:var(--line);color:var(--card2);align-items:center;justify-content:center;padding:0}
+#srTop.act .srMd2{display:flex;position:absolute;left:12px;bottom:12px;color:var(--acc)}
+#srTop.act .srBox .srGo{display:flex;position:absolute;right:8px;bottom:6px;width:38px;height:38px;border-radius:50%;border:0;background:var(--acc);color:var(--accTxt);align-items:center;justify-content:center;padding:0}
+#srTop.act .srClr.on{display:flex;position:absolute;right:10px;top:12px;width:22px;height:22px;border-radius:50%;border:0;background:var(--line);color:var(--card2);align-items:center;justify-content:center;padding:0}
 #srTop.act .srClr svg{width:12px;height:12px;stroke-width:3}
 #srTop.act #srBig{display:flex}
 .tabsr{display:flex;align-items:center;gap:8px}.srBd{display:flex;gap:8px;flex:1}.srBd .chip{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;border-radius:24px;background:var(--card2)}.srBd .chip[aria-pressed=true]{display:none}.srBd .chip svg{width:20px;height:20px;fill:none;stroke:var(--acc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -209,6 +209,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #srQ{min-height:26px;height:26px;box-sizing:content-box;width:auto}#srTop.act #srQ{height:auto}
 
 #v-home #srTop{position:sticky;top:0;z-index:7;background:var(--bg);margin:0 -16px;padding:8px 16px 6px}
+.srTry{display:block;width:100%;margin:6px 0 2px;padding:10px 14px;border:1px dashed var(--line);border-radius:14px;background:transparent;color:var(--mut);font:14px system-ui;text-align:left;white-space:normal;line-height:1.35}.srTry[hidden]{display:none}.srTry:before{content:'Try: ';color:var(--acc);font-weight:700}
 </style>
 </head>
 <body>
@@ -216,7 +217,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <section id="v-home" class="view">
     <div id="banner"></div>
     <div id="hmPlay" hidden><button id="hmShow" class="hmRound" type="button" aria-label="Play">&#9654;</button><div class="hmChipRow"><button id="hmChip" class="chip" type="button" aria-label="Choose what plays">All quotes &#9662;</button><button class="ii" type="button" data-inf="inPlay" aria-label="Explain">i</button></div><div class="info" id="inPlay" hidden>Tap the big play icon to play. Tap the chip to choose what plays: all, favorites, an author, a topic or a list.</div></div>
-    <div id="srTop"><div class="srXp"><form id="srForm" action="#" class="srBox"><span class="srLogo"><svg viewBox="0 0 192 192" width="30" height="30" aria-hidden="true"><circle cx="96" cy="96" r="92" fill="#0d1526" stroke="#2dd4bf" stroke-width="6"/><g fill="#2dd4bf"><circle cx="78" cy="88" r="19"/><path d="M62 98l6 40 14-34z"/><circle cx="125" cy="88" r="19"/><path d="M109 98l6 40 14-34z"/></g></svg></span><span class="srHint" id="srHint"></span><textarea id="srQ" rows="1" enterkeyhint="search" dir="auto" autocomplete="off" aria-label="Search a quote"></textarea><button class="srClr" id="srClr" type="button" aria-label="Clear the text" data-ic="close"></button><span class="srIdle"><button class="srMic" id="srMic" type="button" aria-label="Voice search (coming)" data-ic="mic"></button><span class="srDiv"></span><span class="srMd" id="srMode"></span></span><span class="srMd2" id="srMode2"></span><button class="srGo" id="srGo" type="submit" aria-label="Search" data-ic="arrow"></button></form><button id="srBig" type="button" aria-label="Back to the search bar" data-ic="close"></button></div><div class="tabsr"><div id="srScope" class="srBd"><button class="chip" type="button" data-sc="mine" aria-pressed="true"><span data-ic="openbook"></span><span id="scMine">My quotes</span></button><button class="chip" type="button" data-sc="online" aria-pressed="false"><span data-ic="globe"></span><span>Web</span></button><button class="chip" type="button" data-sc="ai" aria-pressed="false"><span data-ic="spark"></span><span>AI</span></button></div><button class="ii" type="button" id="srI" aria-label="Explain">i</button></div><div class="info" id="inHome" hidden></div><div class="row" id="srBack" hidden style="margin-top:8px"><button class="chip" type="button" id="onSur" hidden>&#127922; Surprise me</button></div></div>
+    <div id="srTop"><div class="srXp"><form id="srForm" action="#" class="srBox"><span class="srLogo"><svg viewBox="0 0 192 192" width="30" height="30" aria-hidden="true"><circle cx="96" cy="96" r="92" fill="#0d1526" stroke="#2dd4bf" stroke-width="6"/><g fill="#2dd4bf"><circle cx="78" cy="88" r="19"/><path d="M62 98l6 40 14-34z"/><circle cx="125" cy="88" r="19"/><path d="M109 98l6 40 14-34z"/></g></svg></span><span class="srHint" id="srHint"></span><textarea id="srQ" rows="1" enterkeyhint="search" dir="auto" autocomplete="off" aria-label="Search a quote"></textarea><button class="srClr" id="srClr" type="button" aria-label="Clear the text" data-ic="close"></button><span class="srIdle"><button class="srMic" id="srMic" type="button" aria-label="Voice search (coming)" data-ic="mic"></button><span class="srDiv"></span><span class="srMd" id="srMode"></span></span><span class="srMd2" id="srMode2"></span><button class="srGo" id="srGo" type="submit" aria-label="Search" data-ic="arrow"></button></form><button id="srBig" type="button" aria-label="Back to the search bar" data-ic="close"></button></div><button id="srTry" class="srTry" type="button" hidden></button><div class="tabsr"><div id="srScope" class="srBd"><button class="chip" type="button" data-sc="mine" aria-pressed="true"><span data-ic="openbook"></span><span id="scMine">My quotes</span></button><button class="chip" type="button" data-sc="online" aria-pressed="false"><span data-ic="globe"></span><span>Web</span></button><button class="chip" type="button" data-sc="ai" aria-pressed="false"><span data-ic="spark"></span><span>AI</span></button></div><button class="ii" type="button" id="srI" aria-label="Explain">i</button></div><div class="info" id="inHome" hidden></div><div class="row" id="srBack" hidden style="margin-top:8px"><button class="chip" type="button" id="onSur" hidden>&#127922; Surprise me</button></div></div>
     <div id="srRes"></div>
     <button id="hmFabPlay" class="hmFab" type="button" aria-label="Play" data-ic="play"></button><button id="hmFabSearch" class="hmFab ghost" type="button" aria-label="Search" data-ic="search"></button>
   </section>
@@ -224,7 +225,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <section id="v-stage" class="view" hidden>
     <div id="bgLayer"></div>
     <div id="tbar"><i></i></div>
-    <div class="top" style="padding-left:0;padding-right:0"><span class="dot"></span><h1>Subtext</h1></div>
+    <div class="top" style="padding-left:0;padding-right:0;padding-bottom:0"></div>
     <div class="row src" id="srcRow"><button id="srcBtn" class="btn sm aa" hidden type="button" aria-label="Text size" title="Text size">Aa</button><button id="setBtn" class="btn sm" hidden type="button" aria-label="Auto-play and look settings" data-ic="sliders"></button><button id="dispBtn" class="btn sm go playGo" type="button" aria-label="Play: hide the controls">&#9654;</button></div><div style="text-align:center"><button id="srcCap" class="btn sm" type="button" aria-label="What plays on the Stage" style="margin-top:6px;font-size:12px"></button></div>
     <div class="stageBody" id="stageBody"><p id="sq" dir="auto"></p><div id="sa" dir="auto"></div><div id="sx"></div><div id="sm" class="row" style="justify-content:center;flex-wrap:wrap;gap:6px;margin-top:8px"></div></div>
     <div class="actions" id="stageActions"></div>
@@ -290,7 +291,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.31.1';
+var VERSION = '0.31.3';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -1853,10 +1854,11 @@ var VW = $('#v-home'); function keep(fn) { var y = VW.scrollTop; fn(); draw(); V
 var ICN = { mine: 'openbook', online: 'globe', ai: 'spark' };
 function setScope(s2, run) { if (s2 === 'mine' && !run) $('#scMine').textContent = 'My quotes'; scope = s2; $('#srMode').innerHTML = ic(ICN[s2]); $('#srMode2').innerHTML = ic(ICN[s2]); $$('[data-sc]', sh).forEach(function (c) { c.setAttribute('aria-pressed', String(c.dataset.sc === s2)); }); sel = {}; selMode = false; $('#inHome').hidden = true; $('#onSur').hidden = s2 !== 'online'; $('#srBack').hidden = s2 !== 'online'; lastQ = '\u0000'; draw(!run); }
 function PL() {}
-function setAct(on) { $('#srTop').classList.toggle('act', !!on); $('#v-home').classList.toggle('typing', !!on); grow(); }
-function hintSync() { $('#srHint').classList.toggle('gone', !!inp.value); $('#srClr').classList.toggle('on', !!inp.value); }
+function setAct(on) { $('#srTop').classList.toggle('act', !!on); $('#v-home').classList.toggle('typing', !!on); grow(); tryUp(); }
+function tryUp() { var b = $('#srTry'); if (!b) return; var on = $('#srTop').classList.contains('act') && !inp.value && !searched; if (on && !b.textContent) b.textContent = $('#srHint').textContent; if (!on) b.textContent = ''; b.hidden = !on; }
+function hintSync() { $('#srHint').classList.toggle('gone', !!inp.value); $('#srClr').classList.toggle('on', !!inp.value); tryUp(); }
 function grow() { inp.style.height = 'auto'; inp.style.height = Math.max(26, inp.scrollHeight) + 'px'; }
-$('#srHint').onclick = function () { if (inp.value || !$('#srTop').classList.contains('act')) return; inp.value = this.textContent; hintSync(); grow(); try { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); } catch (_) {} };
+$('#srTry').onclick = function () { inp.value = this.textContent; hintSync(); grow(); try { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); } catch (_) {} };
 inp.addEventListener('focus', function () { setAct(true); hintStop(); });
 inp.addEventListener('input', function () { hintSync(); grow(); });
 inp.addEventListener('blur', function () { setTimeout(function () { if (!inp.value && !searched && !$('#srTop').contains(document.activeElement)) { setAct(false); hintRun(); } }, 200); });
