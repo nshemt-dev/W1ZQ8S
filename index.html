@@ -212,7 +212,13 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #srTop:not(.act) .srIdle{gap:12px;right:16px}#srTop:not(.act) .srIdle svg{width:28px;height:28px}
 #srTop:not(.act) .srBd .chip{min-height:50px;font-size:15px}#srTop:not(.act) .srBd .chip svg{width:22px;height:22px}
 .upBan{border:2px solid var(--acc);background:var(--card2);border-radius:14px;padding:10px;margin:8px 0;font-size:14px}.upBan .btn{margin:8px 6px 0 0}
-.libBar{display:flex;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--line);border-radius:30px;padding:4px 12px 4px 8px;min-height:52px;box-sizing:border-box;min-width:0}#libLogo svg{width:34px;height:34px;display:block;flex:none}.libBar #libSearch{flex:1;min-width:0;border:0;background:transparent;box-shadow:none;min-height:0;height:auto;padding:6px 4px;font-size:17px;outline:none;-webkit-appearance:none;appearance:none;margin:0;width:100%}.libMic{border:0;background:transparent;color:var(--txt);padding:2px;display:flex;flex:none}.libMic svg{width:24px;height:24px}.libMic.lis{color:var(--danger)}
+
+#libHead{margin:0 0 6px}.libH{font-size:30px;font-weight:700;margin:6px 0 0;line-height:1.15}#libCount{margin:2px 0 10px;font-size:14px}
+.libRnd{width:42px;height:42px;border-radius:50%;border:0;background:var(--acc);color:var(--accTxt);display:flex;align-items:center;justify-content:center;padding:0;flex:none;margin-right:6px}.libRnd svg{width:22px;height:22px}
+#libMenu{position:absolute;right:16px;margin-top:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.28);padding:6px;z-index:9;min-width:170px}#libMenu[hidden]{display:none}#libMenu button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--txt);padding:12px;font-size:16px;border-radius:10px}
+.libBar{display:flex;align-items:center;gap:8px;background:var(--card2);border:2px solid var(--acc);border-radius:40px;padding:4px 14px 4px 10px;min-height:68px;box-sizing:border-box;min-width:0;box-shadow:0 4px 14px rgba(13,148,136,.22)}#libLogo svg{width:44px;height:44px;display:block;flex:none}.libBar #libSearch{flex:1;min-width:0;border:0;background:transparent;box-shadow:none;min-height:0;height:auto;padding:6px 4px;font-size:19px;outline:none;-webkit-appearance:none;appearance:none;margin:0;width:100%}
+.libMic{border:0;background:transparent;color:var(--txt);padding:2px;display:flex;flex:none;position:relative}.libMic svg{width:28px;height:28px}.libMic.lis{color:var(--danger)}#libFilt{color:var(--acc)}#libFilt.dot:after{content:'';position:absolute;top:0;right:0;width:10px;height:10px;border-radius:50%;background:var(--danger)}
+#libTop{padding-top:6px}#libFSheet{position:fixed;inset:0;z-index:18;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}#libFSheet[hidden]{display:none}.lfBox{background:var(--card);color:var(--txt);border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));width:100%;max-width:640px;box-sizing:border-box}.lfBox .sel2{display:flex!important;flex-direction:column;gap:8px;margin:10px 0 0}.lfBox select{width:100%}
 </style>
 </head>
 <body>
@@ -236,15 +242,18 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   </section>
 
   <section id="v-lib" class="view" hidden>
+    <div id="libHead"><div class="top" style="padding-left:0;padding-right:0;padding-bottom:0"><button class="btn sm backBtn" type="button" aria-label="Back" data-ic="back"></button><span class="grow"></span><button class="libRnd" id="libPlusBtn" type="button" aria-label="Add" aria-expanded="false" data-ic="plus"></button><button class="btn sm" id="libSelBtn" type="button" aria-pressed="false">Select</button></div>
+      <div id="libMenu" hidden><button id="libAddBtn" type="button">Add quote</button><button id="libPlus" type="button">New list</button></div>
+      <h1 class="libH">My quotes</h1><div class="mut" id="libCount"></div></div>
     <div id="libTop">
-      <div class="top" style="padding-left:0;padding-right:0"><button class="btn sm backBtn" type="button" aria-label="Back" data-ic="back"></button><h1>My quotes</h1><span class="mut" id="libCount"></span><button class="btn sm" id="libSelBtn" type="button" aria-pressed="false">Select</button></div>
-      <div class="row" style="margin:6px 0"><button class="btn sm go grow" id="libAddBtn" type="button">+ Add quote</button><button class="btn sm grow" id="libPlus" type="button">+ New list</button></div>
-      <div class="row" style="flex-wrap:nowrap"><div class="libBar grow" id="libBox"><span id="libLogo"></span><input id="libSearch" type="search" placeholder="Filter your quotes..." autocomplete="off" aria-label="Filter your quotes"><button class="libMic" id="libMic" type="button" aria-label="Speak" data-ic="mic"></button></div><button class="chip" id="libFilt" type="button" aria-pressed="false">Filter &#9662;</button></div>
+      <div class="libBar" id="libBox"><span id="libLogo"></span><input id="libSearch" type="search" placeholder="Filter your quotes..." autocomplete="off" aria-label="Filter your quotes"><button class="libMic" id="libMic" type="button" aria-label="Speak" data-ic="mic"></button><button class="libMic" id="libFilt" type="button" aria-label="Filter" aria-pressed="false" data-ic="filter"></button></div>
       <div class="mut" id="libWideRow" hidden style="margin:4px 2px"><button class="chip" type="button" id="libWide"></button></div>
       <div class="chips" id="libChips"></div>
+    </div>
+    <div id="libFSheet" hidden><div class="lfBox"><b style="font-size:18px">Filter</b>
       <div class="sel2" id="libSel"></div>
       <div class="sel2" id="libLenRow"><button class="chip" id="libLen" type="button" aria-pressed="false" style="width:100%">Length: any</button><select id="libSort" aria-label="Sort"><option value="">Sort: as added</option><option value="auth">Author A to Z</option><option value="short">Shortest first</option><option value="long">Longest first</option></select></div>
-    </div>
+      <div class="row" style="margin-top:12px"><button class="btn grow" id="libReset" type="button">Reset</button><button class="btn go" id="libShow" type="button" style="flex:2">Show</button></div></div></div>
     <div id="libBody"></div>
     <div id="selBar" hidden></div>
   </section>
@@ -299,7 +308,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.35.0';
+var VERSION = '0.36.0';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -341,6 +350,7 @@ spark: 'M11 3l1.8 5.2L18 10l-5.2 1.8L11 17l-1.8-5.2L4 10l5.2-1.8zM19 15l.7 1.8 1
 mic: 'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3',
 close: 'M6 6l12 12M18 6L6 18',
 arrow: 'M5 12h14M13 6l6 6-6 6',
+filter: 'M22 3H2l8 9.46V19l4 2v-8.54L22 3z',
 };
 function ic(n, fill) { return '<svg class="i' + (fill ? ' fill' : '') + '" viewBox="0 0 24 24" aria-hidden="true"><path d="' + P[n] + '"/></svg>'; }
 var mem = {}, storageOk = true, FRESH = false;
@@ -725,7 +735,7 @@ var showFilters = !(L.filter === 'lists' && !L.list);
 if (!showFilters && SEL.on) selOff();
 libChrome(showFilters);
 $('#libSel').style.display = showFilters ? '' : 'none';
-$('#libBox').style.display = showFilters ? '' : 'none'; $('#libLenRow').style.display = showFilters && (LFO || SEL.on) ? '' : 'none'; $('#libFilt').style.display = showFilters ? '' : 'none'; $('#libFilt').setAttribute('aria-pressed', LFO); $('#libFilt').textContent = LFO ? 'Filter \u25b4' : 'Filter \u25be';
+$('#libBox').style.display = showFilters ? '' : 'none'; $('#libFSheet').hidden = !(LFO && showFilters); $('#libFilt').setAttribute('aria-pressed', LFO); $('#libFilt').classList.toggle('dot', !!(L.author || L.tag || L.min || L.max || L.sort)); var sn = libItems().length; $('#libShow').textContent = 'Show ' + sn.toLocaleString('en-US') + (sn === 1 ? ' quote' : ' quotes');
 $('#libLen').textContent = 'Quote length: ' + (L.min || L.max ? lenText(L.min, L.max).replace(' words', '').toLowerCase() : 'any'); $('#libLen').setAttribute('aria-pressed', !!(L.min || L.max)); $('#libSort').value = L.sort;
 if (showFilters) {
 $('#libSel').innerHTML = '<select id="selAuth" aria-label="Author"><option value="">All authors</option>' + authors().map(function (a) { return '<option value="' + esc(a[0]) + '"' + (L.author === a[0] ? ' selected' : '') + '>' + esc(a[0]) + ' (' + a[1] + ')</option>'; }).join('') + '</select>' +
@@ -1365,7 +1375,7 @@ function libLenSheet() { lenSheet('Quote length in words', { min: L.min, max: L.
 function playLenSheet() { lenSheet('Quote length in words (what plays)', { min: S.set.lenMin, max: S.set.lenMax }, countIn, function (mn, mx) { S.set.lenMin = mn; S.set.lenMax = mx; save(); stageId = null; hist = []; shownKey = ''; renderStage(); tm.left = S.set.timer * 1000; }); }
 function playLen() { return { min: cleanLen(S.set.lenMin), max: cleanLen(S.set.lenMax) }; }
 function updateWc() { var e = $('#fWc'); if (e) e.textContent = wordsTag(wordsOf($('#fText').value)); }
-$('#fText').addEventListener('input', updateWc); $('#libLen').onclick = libLenSheet; $('#libFilt').onclick = function () { LFO = !LFO; renderLib(); }; $('#libSort').onchange = function () { L.sort = this.value; L.limit = 60; renderLib(); };
+$('#fText').addEventListener('input', updateWc); $('#libLen').onclick = libLenSheet; $('#libFilt').onclick = function () { LFO = !LFO; renderLib(); }; $('#libShow').onclick = function () { LFO = false; renderLib(); }; $('#libFSheet').onclick = function (e) { if (e.target === this) { LFO = false; renderLib(); } }; $('#libReset').onclick = function () { L.author = ''; L.tag = ''; L.min = 0; L.max = 0; L.sort = ''; L.limit = 60; renderLib(); }; $('#libPlusBtn').onclick = function (e) { e.stopPropagation(); var m = $('#libMenu'); m.hidden = !m.hidden; this.setAttribute('aria-expanded', String(!m.hidden)); }; document.addEventListener('click', function () { $('#libMenu').hidden = true; }); $('#libSort').onchange = function () { L.sort = this.value; L.limit = 60; renderLib(); };
 var SEL = { on: false, ids: {} };
 function selList() { var a = []; libItems().forEach(function (q) { if (SEL.ids[q.id]) a.push(q.id); }); return a; }
 function selOff() { SEL.on = false; SEL.ids = {}; document.body.classList.remove('sel'); }
@@ -1420,12 +1430,12 @@ function libNewList() {
 askName('New list', '', function (n) { var had = listByName(n), l = createList(n); if (!l) return; save(); renderAll(); toast(had ? 'A list named "' + l.name + '" already exists' : 'List "' + l.name + '" created'); });
 }
 function libChrome(showFilters) {
-var s = $('#libSelBtn'); s.style.display = showFilters && (LFO || SEL.on) ? '' : 'none'; s.setAttribute('aria-pressed', SEL.on); s.textContent = SEL.on ? 'Cancel' : 'Select';
+var s = $('#libSelBtn'); s.style.display = showFilters ? '' : 'none'; s.setAttribute('aria-pressed', SEL.on); s.textContent = SEL.on ? 'Cancel' : 'Select';
 document.body.classList.toggle('sel', SEL.on);
 }
 function libTail() { selBar(); scRefresh(); }
 function selToggleMode() { if (SEL.on) selOff(); else { SEL.on = true; SEL.ids = {}; } renderLib(); }
-$('#libSelBtn').onclick = selToggleMode; $('#libPlus').onclick = libNewList;
+$('#libSelBtn').onclick = selToggleMode; $('#libPlus').onclick = function () { $('#libMenu').hidden = true; libNewList(); };
 var SC = { t: 0, drag: false };
 function scMax(v) { return Math.max(0, v.scrollHeight - v.clientHeight); }
 function scInfo(r) {
@@ -2283,7 +2293,7 @@ function hintRun() { hintStop(); exT = setInterval(hintNext, 4000); }
 window.hintList = function () { return EXQ.slice(); };
 window.hintNext = function () { exI++; hintShow(); };
 hintShow(); hintRun();
-$('#libAddBtn').onclick = function () { show('add'); };
+$('#libAddBtn').onclick = function () { $('#libMenu').hidden = true; show('add'); };
 $('#srHLogo').innerHTML = $('.srLogo').innerHTML;
 $('#libLogo').innerHTML = $('.srLogo').innerHTML;
 function subSync() {
