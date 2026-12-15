@@ -196,7 +196,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .tabsr{display:flex;align-items:center;gap:8px}.srBd{display:flex;gap:8px;flex:1}.srBd .chip{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;border-radius:24px;background:var(--card2)}.srBd .chip[aria-pressed=true]{display:none}.srBd .chip svg{width:20px;height:20px;fill:none;stroke:var(--acc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .srow.qcard{display:flex;gap:8px;align-items:flex-start;cursor:pointer}.qa{display:flex;gap:6px;margin-top:6px}.qa button{width:34px;height:30px;border-radius:15px;border:1px solid var(--line);background:transparent;color:var(--acc);padding:0;display:flex;align-items:center;justify-content:center}.qa button svg{width:16px;height:16px}.qa button.on{background:var(--acc);color:var(--accTxt)}
 #srQ{min-height:26px;height:26px;box-sizing:content-box;width:auto}#srTop.act #srQ{height:auto}
-#v-home #srTop{position:sticky;top:0;z-index:7;background:var(--bg);margin:0 -16px;padding:8px 16px 6px}
+#v-home #srTop{position:sticky;top:0;z-index:7;background:var(--bg);margin:0 -16px;padding:calc(env(safe-area-inset-top) + 10px) 16px 6px}#hmPlay{padding-top:calc(env(safe-area-inset-top) + 10px)}
 .srTry{display:block;width:100%;margin:6px 0 2px;padding:10px 14px;border:1px dashed var(--line);border-radius:14px;background:transparent;color:var(--mut);font:14px system-ui;text-align:left;white-space:normal;line-height:1.35}.srTry[hidden]{display:none}.srTry:before{content:'Try: ';color:var(--acc);font-weight:700}
 #aiGuide{position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}.agBox{background:var(--card);color:var(--txt);border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));width:100%;max-width:640px;box-sizing:border-box}.agBox h2{margin:0 0 8px;font-size:18px}.agBox p{margin:10px 0;display:flex;gap:10px;align-items:flex-start;line-height:1.4}.agBox p b:first-child{flex:none;width:24px;height:24px;border-radius:50%;background:var(--acc);color:var(--accTxt);text-align:center;line-height:24px}.aiStrip{border:2px solid var(--acc);background:var(--card2);border-radius:14px;padding:10px;margin:6px 0;font-size:14px}.aiStrip[hidden]{display:none}
 
@@ -287,7 +287,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.33.2';
+var VERSION = '0.33.3';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
