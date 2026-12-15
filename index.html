@@ -296,7 +296,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.34.0';
+var VERSION = '0.34.1';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -1937,6 +1937,7 @@ function isDup(t) { var d = dupOf(t); return !!d && d.sc >= 0.85; }
 function onJson(url, ms) { return tFetch(url, {}, ms || 8000).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); }
 function onReal(t) {
 if (!t) return false; var w = t.split(/\s+/).filter(Boolean).length; if (t.length < 25 || t.length > 400 || w > 50 || w < 5) return false;
+if (/\b(Season|Episode)\s*\d|\(\s*(season|episode|s\d|ep\.?)\b|^"[^"]{2,70}"\s*\(/i.test(t)) return false;
 if (/\bISBN\b|\bpp?\.\s?\d|\bquoted in\b|\binterview\b|\bas quoted\b|\(\s*(19|20)\d\d\s*\)\s*$/i.test(t) || /^(Category:|קטגוריה:)/i.test(t)) return false;
 return /[.!?…”"»)']$/.test(t);
 }
@@ -1950,6 +1951,7 @@ Array.prototype.forEach.call(el.children, function (li) {
 if (li.tagName !== 'LI') return; var c = li.cloneNode(true); Array.prototype.forEach.call(c.querySelectorAll('ul,ol,sup,.reference'), function (n) { n.parentNode.removeChild(n); });
 var t = (c.textContent || '').replace(/\[[^\]]*\]/g, '').replace(/\s+/g, ' ').trim().replace(/^["“„]\s*/, '').replace(/\s*["”]$/, '').trim();
 if (onReal(t) && out.indexOf(t) < 0) out.push(t);
+else Array.prototype.forEach.call(li.children, function (ul) { if (ul.tagName === 'UL' || ul.tagName === 'OL') Array.prototype.forEach.call(ul.children, function (n) { var k = n.cloneNode(true); Array.prototype.forEach.call(k.querySelectorAll('ul,ol,sup,.reference'), function (z) { z.parentNode.removeChild(z); }); var nt = (k.textContent || '').replace(/\[[^\]]*\]/g, '').replace(/\s+/g, ' ').trim().replace(/^["\u201c\u201e]\s*/, '').replace(/\s*["\u201d]$/, '').trim(); if (onReal(nt) && out.indexOf(nt) < 0) out.push(nt); }); });
 });
 });
 return out;
@@ -2024,7 +2026,7 @@ var h = '<div class="mut" style="font-size:12px;margin:2px 0 6px">' + (left ? 'S
 var hid = st.reduce(function (a, s) { return a + (s.hid || 0); }, 0); if (hid) h += '<div class="mut" style="font-size:12px;margin:0 0 6px">' + hid + ' already in your library (hidden)</div>';
 var fresh = items.filter(function (x) { return !findText(x.text) && !dupOf(x.text); });
 if (!items.length) h += left ? '' : '<p class="mut">Nothing found online' + (st.length && st.every(function (s) { return s.err; }) ? '. Every source failed: check the internet or try another network.' : '.') + '</p>';
-items.forEach(function (x, i) { var fq = findText(x.text), has = !!fq, dd = has ? null : dupOf(x.text), mb = dd && dd.sc < 0.85; h += '<div class="srow on qcard" data-i="' + i + '"><span class="grow" dir="auto">' + esc(x.text) + '<div class="mut">' + esc(x.attribution) + ' &middot; ' + esc(ONS[x.src] || '') + ' <span class="tag">unverified</span></div>' + (mb ? '<div class="mut" style="color:#e8cf8a">Looks similar to a quote you have: "' + esc(dd.q.text.slice(0, 90)) + '"</div>' : '') + '<div class="qa"><button type="button" class="' + (fq && fq.favorite ? 'on' : '') + '" data-h="' + i + '" aria-label="Favorite">' + ic('heart', !!(fq && fq.favorite)) + '</button><button type="button" data-a="' + i + '" aria-label="Add to a list">' + ic('plus') + '</button></div></span></div>'; });
+items.forEach(function (x, i) { var fq = findText(x.text), has = !!fq, dd = has ? null : dupOf(x.text), mb = dd && dd.sc < 0.85; h += '<div class="srow on qcard" data-i="' + i + '"><span class="grow" dir="auto">' + esc(x.text) + '<div class="mut">' + (has ? '<span class="tag" style="background:var(--acc);color:var(--accTxt)">&#10003; in your quotes</span> ' : '') + esc(x.attribution) + ' &middot; ' + esc(ONS[x.src] || '') + ' <span class="tag">unverified</span></div>' + (mb ? '<div class="mut" style="color:#e8cf8a">Looks similar to a quote you have: "' + esc(dd.q.text.slice(0, 90)) + '"</div>' : '') + '<div class="qa"><button type="button" class="' + (fq && fq.favorite ? 'on' : '') + '" data-h="' + i + '" aria-label="Favorite">' + ic('heart', !!(fq && fq.favorite)) + '</button><button type="button" data-a="' + i + '" aria-label="' + (has ? 'Add to a list' : 'Save to your quotes') + '">' + ic('plus') + '</button></div></span></div>'; });
 res.innerHTML = h;
 function ensure(x) { if (!findText(x.text)) { onAdd(x); touch(); save(); renderAll(); } return findText(x.text); }
 $$('[data-h]', res).forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); var q = ensure(items[+b.dataset.h]); if (q) { q.favorite = !q.favorite; touch(); save(); renderAll(); toast(q.favorite ? 'Saved to your quotes as a favorite' : 'Removed from favorites'); onDraw(res, q0, st, all, left, surprise, lim); } }; });
