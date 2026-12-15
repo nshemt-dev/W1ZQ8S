@@ -212,6 +212,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #srTop:not(.act) .srIdle{gap:12px;right:16px}#srTop:not(.act) .srIdle svg{width:28px;height:28px}
 #srTop:not(.act) .srBd .chip{min-height:50px;font-size:15px}#srTop:not(.act) .srBd .chip svg{width:22px;height:22px}
 .upBan{border:2px solid var(--acc);background:var(--card2);border-radius:14px;padding:10px;margin:8px 0;font-size:14px}.upBan .btn{margin:8px 6px 0 0}
+.libBar{display:flex;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--line);border-radius:30px;padding:4px 12px 4px 8px;min-height:52px;box-sizing:border-box;min-width:0}#libLogo svg{width:34px;height:34px;display:block;flex:none}.libBar #libSearch{flex:1;min-width:0;border:0;background:transparent;box-shadow:none;min-height:0;height:auto;padding:6px 4px;font-size:17px;outline:none;-webkit-appearance:none;appearance:none;margin:0;width:100%}.libMic{border:0;background:transparent;color:var(--txt);padding:2px;display:flex;flex:none}.libMic svg{width:24px;height:24px}.libMic.lis{color:var(--danger)}
 </style>
 </head>
 <body>
@@ -219,7 +220,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <section id="v-home" class="view">
     <div id="banner"></div>
     <div id="hmPlay" hidden><button id="hmShow" class="hmRound" type="button" aria-label="Play">&#9654;</button><div class="hmChipRow"><button id="hmChip" class="chip" type="button" aria-label="Choose what plays">All quotes &#9662;</button><button class="ii" type="button" data-inf="inPlay" aria-label="Explain">i</button></div><div class="info" id="inPlay" hidden>Tap the big play icon to play. Tap the chip to choose what plays: all, favorites, an author, a topic or a list.</div></div>
-    <div id="srTop"><div id="srHero"><span id="srHLogo"></span><div class="srHBrand">SUBTEXT</div><div class="srHTitle">Find a quote</div><div class="srHSub">Ask in your own words</div></div><div class="srXp"><form id="srForm" action="#" class="srBox"><span class="srLogo"><svg viewBox="0 0 192 192" width="30" height="30" aria-hidden="true"><circle cx="96" cy="96" r="92" fill="#0d1526" stroke="#2dd4bf" stroke-width="6"/><g fill="#2dd4bf"><circle cx="78" cy="88" r="19"/><path d="M62 98l6 40 14-34z"/><circle cx="125" cy="88" r="19"/><path d="M109 98l6 40 14-34z"/></g></svg></span><span class="srHint" id="srHint"></span><textarea id="srQ" rows="1" enterkeyhint="search" dir="auto" autocomplete="off" aria-label="Search a quote"></textarea><button class="srClr" id="srClr" type="button" aria-label="Clear the text" data-ic="close"></button><span class="srIdle"><button class="srMic" id="srMic" type="button" aria-label="Speak" data-ic="mic"></button><span class="srDiv"></span><span class="srMd" id="srMode"></span></span><span class="srMd2" id="srMode2"></span><button class="srMic2" id="srMic2" type="button" aria-label="Speak" data-ic="mic"></button><button class="srGo" id="srGo" type="submit" aria-label="Search" data-ic="arrow"></button></form><button id="srBig" type="button" aria-label="Back to the search bar" data-ic="close"></button></div><button id="srTry" class="srTry" type="button" hidden></button><div id="srLng" class="srLng" hidden></div><div id="srVs" class="mut srVs" hidden></div><div class="tabsr"><div id="srScope" class="srBd"><button class="chip" type="button" data-sc="mine" aria-pressed="true"><span data-ic="openbook"></span><span id="scMine">My quotes</span></button><button class="chip" type="button" data-sc="online" aria-pressed="false"><span data-ic="globe"></span><span>Web</span></button><button class="chip" type="button" data-sc="ai" aria-pressed="false"><span data-ic="spark"></span><span>AI</span></button></div><button class="ii" type="button" id="srI" aria-label="Explain">i</button></div><div class="info" id="inHome" hidden></div><div class="row" id="srBack" hidden style="margin-top:8px"><button class="chip" type="button" id="onSur" hidden>&#127922; Surprise me</button></div></div>
+    <div id="srTop"><div id="srHero"><span id="srHLogo"></span><div class="srHBrand">SUBTEXT</div><div class="srHTitle">Find a quote</div><div class="srHSub" id="srHSub"></div></div><div class="srXp"><form id="srForm" action="#" class="srBox"><span class="srLogo"><svg viewBox="0 0 192 192" width="30" height="30" aria-hidden="true"><circle cx="96" cy="96" r="92" fill="#0d1526" stroke="#2dd4bf" stroke-width="6"/><g fill="#2dd4bf"><circle cx="78" cy="88" r="19"/><path d="M62 98l6 40 14-34z"/><circle cx="125" cy="88" r="19"/><path d="M109 98l6 40 14-34z"/></g></svg></span><span class="srHint" id="srHint"></span><textarea id="srQ" rows="1" enterkeyhint="search" dir="auto" autocomplete="off" aria-label="Search a quote"></textarea><button class="srClr" id="srClr" type="button" aria-label="Clear the text" data-ic="close"></button><span class="srIdle"><button class="srMic" id="srMic" type="button" aria-label="Speak" data-ic="mic"></button><span class="srDiv"></span><span class="srMd" id="srMode"></span></span><span class="srMd2" id="srMode2"></span><button class="srMic2" id="srMic2" type="button" aria-label="Speak" data-ic="mic"></button><button class="srGo" id="srGo" type="submit" aria-label="Search" data-ic="arrow"></button></form><button id="srBig" type="button" aria-label="Back to the search bar" data-ic="close"></button></div><button id="srTry" class="srTry" type="button" hidden></button><div id="srLng" class="srLng" hidden></div><div id="srVs" class="mut srVs" hidden></div><div class="tabsr"><div id="srScope" class="srBd"><button class="chip" type="button" data-sc="mine" aria-pressed="true"><span data-ic="openbook"></span><span id="scMine">My quotes</span></button><button class="chip" type="button" data-sc="online" aria-pressed="false"><span data-ic="globe"></span><span>Web</span></button><button class="chip" type="button" data-sc="ai" aria-pressed="false"><span data-ic="spark"></span><span>AI</span></button></div><button class="ii" type="button" id="srI" aria-label="Explain">i</button></div><div class="info" id="inHome" hidden></div><div class="row" id="srBack" hidden style="margin-top:8px"><button class="chip" type="button" id="onSur" hidden>&#127922; Surprise me</button></div></div>
     <div id="srRes"></div>
     <button id="hmFabPlay" class="hmFab" type="button" aria-label="Play" data-ic="play"></button><button id="hmFabSearch" class="hmFab ghost" type="button" aria-label="Search" data-ic="search"></button>
   </section>
@@ -238,7 +239,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <div id="libTop">
       <div class="top" style="padding-left:0;padding-right:0"><button class="btn sm backBtn" type="button" aria-label="Back" data-ic="back"></button><h1>My quotes</h1><span class="mut" id="libCount"></span><button class="btn sm" id="libSelBtn" type="button" aria-pressed="false">Select</button></div>
       <div class="row" style="margin:6px 0"><button class="btn sm go grow" id="libAddBtn" type="button">+ Add quote</button><button class="btn sm grow" id="libPlus" type="button">+ New list</button></div>
-      <div class="row" style="flex-wrap:nowrap"><input id="libSearch" class="grow" type="search" placeholder="Search quotes, authors, topics" autocomplete="off"><button class="chip" id="libFilt" type="button" aria-pressed="false">Filter &#9662;</button></div>
+      <div class="row" style="flex-wrap:nowrap"><div class="libBar grow" id="libBox"><span id="libLogo"></span><input id="libSearch" type="search" placeholder="Filter your quotes..." autocomplete="off" aria-label="Filter your quotes"><button class="libMic" id="libMic" type="button" aria-label="Speak" data-ic="mic"></button></div><button class="chip" id="libFilt" type="button" aria-pressed="false">Filter &#9662;</button></div>
+      <div class="mut" id="libWideRow" hidden style="margin:4px 2px"><button class="chip" type="button" id="libWide"></button></div>
       <div class="chips" id="libChips"></div>
       <div class="sel2" id="libSel"></div>
       <div class="sel2" id="libLenRow"><button class="chip" id="libLen" type="button" aria-pressed="false" style="width:100%">Length: any</button><select id="libSort" aria-label="Sort"><option value="">Sort: as added</option><option value="auth">Author A to Z</option><option value="short">Shortest first</option><option value="long">Longest first</option></select></div>
@@ -272,6 +274,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <div class="mrow"><b>Find duplicates</b><div class="mut">Finds copies and near-copies of a quote. You review each group and choose which to keep.</div><div style="margin-top:8px"><button id="dupBtn" class="btn" type="button">Find duplicates...</button></div></div>
     <div class="mrow"><b>Front screen icons</b><div class="mut">Choose which 5 buttons show under the quote. Translate is on by default; Share is in the quote menu.</div><div style="margin-top:8px"><button id="icBtn" class="btn" type="button">Choose icons</button></div></div>
     <div class="mrow"><b>Stage look</b><div class="mut">Auto-play, animation, colours, background and picture. Reset gives the plain original Stage. Your quotes are not touched, and you can undo.</div><div style="margin-top:8px"><button id="rstBtn" class="btn" type="button">Reset to the plain original look</button></div></div>
+    <div class="mrow" id="stRow" hidden><b>Where your quotes live</b><div class="mut" id="stNote"></div></div>
     <div class="mrow"><b>Updates</b><div class="mut" id="upInfo"></div><div class="row" style="margin-top:8px"><button id="upBtn" class="btn" type="button">Check for updates</button><button id="upDo" class="btn go" type="button" hidden>Update now</button></div><label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="upAuto"> Check when I open the app (once a day)</label></div>
     <div class="mrow"><b>Voice search</b><div class="mut">Press the microphone in the search bar and speak. Your phone's speech service listens, so it needs the internet.</div><label class="mut" style="display:block;margin-top:8px">Second language (English is always there)</label><select id="vl2" aria-label="Second voice language"></select><label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="vauto"> Search as soon as I stop talking</label></div>
     <div class="mrow"><b>AI search</b><div class="mut">How to ask an AI and bring its answer back.</div><div class="row" style="margin-top:8px"><button id="aiHelpBtn" class="btn" type="button">How AI search works</button></div></div>
@@ -296,7 +299,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.34.1';
+var VERSION = '0.35.0';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -705,7 +708,7 @@ if (L.filter === 'tr') a = a.filter(function (q) { return trList(q).length; });
 if (L.filter === 'lists' && L.list) { var l = listById(L.list), ids = {}; (l ? l.ids : []).forEach(function (i) { ids[i] = 1; }); a = a.filter(function (q) { return ids[q.id]; }); }
 if (L.author) a = a.filter(function (q) { return (q.attribution || 'Unknown') === L.author; });
 if (L.tag) a = a.filter(function (q) { return (q.tags || []).indexOf(L.tag) >= 0; });
-if (L.q) { var n = norm(L.q); a = a.filter(function (q) { return norm(q.text + ' ' + q.attribution + ' ' + (q.tags || []).join(' ')).indexOf(n) >= 0; }); }
+if (L.q) { var n = norm(L.q), hit = {}; srchRun(L.q, null, L.wide).forEach(function (m) { hit[m.q.id] = 1; }); a = a.filter(function (q) { return hit[q.id] || norm(q.text + ' ' + q.attribution + ' ' + (q.tags || []).join(' ')).indexOf(n) >= 0; }); }
 if (L.min || L.max) a = a.filter(function (q) { return inLen(wordsOf(q.text), L.min, L.max); });
 if (L.sort === 'auth') { a = a.map(function (q, i) { return [i, q]; }).sort(function (x, y) { return String(x[1].attribution || 'Unknown').localeCompare(String(y[1].attribution || 'Unknown')) || x[0] - y[0]; }).map(function (r) { return r[1]; }); }
 else if (L.sort) { var k =L.sort === 'short' ? 1 : -1; a = a.map(function (q, i) { return [wordsOf(q.text), i, q]; }).sort(function (x, y) { return (x[0] - y[0]) * k || x[1] - y[1]; }).map(function (r) { return r[2]; }); }
@@ -713,14 +716,16 @@ return a;
 }
 function renderLib() {
 var favN = S.quotes.filter(function (q) { return q.favorite; }).length;
-$('#libCount').textContent = S.quotes.length + ' quotes';
+var fl = L.q ? libItems().length : 0, ex = 0; if (L.q && !L.wide) { L.wide = true; ex = libItems().length - fl; L.wide = false; }
+$('#libCount').textContent = L.q ? fl + ' of ' + S.quotes.length : S.quotes.length + ' quotes'; $('#libSearch').placeholder = 'Filter ' + S.quotes.length + ' quotes...';
+$('#libWideRow').hidden = !(ex > 0); $('#libWide').textContent = '+ ' + ex + ' more that match only some of your words'; $('#libWide').onclick = function () { L.wide = true; renderLib(); };
 $('#libChips').innerHTML = [['all', 'All'], ['fav', 'Favorites ' + favN], ['lists', 'Lists ' + S.lists.length], ['notes', 'Notes ' + S.quotes.filter(function (q) { return notesOf(q.id).length; }).length], ['tr', 'Translated ' + S.quotes.filter(function (q) { return trList(q).length; }).length]].map(function (c) { return '<button class="chip" type="button" data-f="' + c[0] + '" aria-pressed="' + (L.filter === c[0]) + '">' + c[1] + '</button>'; }).join('');
 $$('#libChips .chip').forEach(function (b) { b.onclick = function () { L.filter = b.dataset.f; L.list = ''; L.limit = 60; renderLib(); }; });
 var showFilters = !(L.filter === 'lists' && !L.list);
 if (!showFilters && SEL.on) selOff();
 libChrome(showFilters);
 $('#libSel').style.display = showFilters ? '' : 'none';
-$('#libSearch').style.display = showFilters ? '' : 'none'; $('#libLenRow').style.display = showFilters && (LFO || SEL.on) ? '' : 'none'; $('#libFilt').style.display = showFilters ? '' : 'none'; $('#libFilt').setAttribute('aria-pressed', LFO); $('#libFilt').textContent = LFO ? 'Filter \u25b4' : 'Filter \u25be';
+$('#libBox').style.display = showFilters ? '' : 'none'; $('#libLenRow').style.display = showFilters && (LFO || SEL.on) ? '' : 'none'; $('#libFilt').style.display = showFilters ? '' : 'none'; $('#libFilt').setAttribute('aria-pressed', LFO); $('#libFilt').textContent = LFO ? 'Filter \u25b4' : 'Filter \u25be';
 $('#libLen').textContent = 'Quote length: ' + (L.min || L.max ? lenText(L.min, L.max).replace(' words', '').toLowerCase() : 'any'); $('#libLen').setAttribute('aria-pressed', !!(L.min || L.max)); $('#libSort').value = L.sort;
 if (showFilters) {
 $('#libSel').innerHTML = '<select id="selAuth" aria-label="Author"><option value="">All authors</option>' + authors().map(function (a) { return '<option value="' + esc(a[0]) + '"' + (L.author === a[0] ? ' selected' : '') + '>' + esc(a[0]) + ' (' + a[1] + ')</option>'; }).join('') + '</select>' +
@@ -764,7 +769,7 @@ $('#lMore').onclick = function () { listSheet(L.list); };
 $('#lAdd').onclick = function () { pkOpen(L.list); }; var a2 = $('#lAdd2'); if (a2) a2.onclick = function () { pkOpen(L.list); };
 }
 }
-$('#libSearch').addEventListener('input', function (e) { L.q = e.target.value; L.limit = 60; renderLib(); });
+$('#libSearch').addEventListener('input', function (e) { L.q = e.target.value; L.wide = false; L.limit = 60; renderLib(); });
 function quoteSheet(id) {
 var q = byId(id); if (!q) return;
 sheet('<h3 dir="auto">' + esc(q.text.length > 120 ? q.text.slice(0, 117) + '...' : q.text) + '</h3><div class="mut" style="margin-bottom:6px">' + esc(q.attribution || 'Unknown') + '</div>' +
@@ -1798,7 +1803,7 @@ i++;
 if (p.themes.length) p.notes.push('looking for ' + p.themes.join(', ')); if (p.auth.length) p.notes.push('author ' + p.auth.join(' ')); if (p.words.length) p.notes.push('about ' + p.words.join(' '));
 return p;
 }
-function srchRun(q, pp) {
+function srchRun(q, pp, wide) {
 var p = pp || srchParse(q), out = []; if (!norm(q)) return out;
 var hasTh = p.themes && p.themes.length, any = p.words.length || hasTh || p.auth.length || p.fav || p.tr || p.he || p.short || p.long; if (!any) return out;
 S.quotes.forEach(function (x) {
@@ -1809,9 +1814,9 @@ if (p.short && n > 14) return; if (p.long && n < 25) return;
 for (var i = 0; i < p.auth.length; i++) { if (!wMatch(a, p.auth[i])) return; sc += 3; }
 if (hasTh) { var th = 0; p.tw.forEach(function (w) { if (wMatch(a, w) || wMatch(b, w)) th++; }); if (!th) return; sc += Math.min(th, 5); }
 p.words.forEach(function (t) { var ia = wMatch(a, t), ib = wMatch(b, t) || b.indexOf(t) >= 0, rel = false; if (!ia && !ib) synOf(t).forEach(function (w) { if (w !== t && (wMatch(a, w) || wMatch(b, w))) rel = true; }); if (ia || ib || rel) { hit++; sc += (ia ? 3 : 0) + (ib ? 1 : 0) + (rel ? 1 : 0); } });
-if (hit === need) out.push({ q: x, sc: sc + 1, full: true }); else if (need > 1 && hit * 2 >= need && hit > 0) out.push({ q: x, sc: sc, full: false });
+if (hit === need) out.push({ q: x, sc: sc + 1, full: true }); else if (need > 1 && hit * 2 >= need && hit > 0) out.push({ q: x, sc: sc, full: false }); else if (wide && p.auth.length && need && !hit) out.push({ q: x, sc: sc - 1, full: false });
 });
-var full = out.filter(function (m) { return m.full; }); if (full.length) out = full;
+var full = out.filter(function (m) { return m.full; }); if (full.length && !wide) out = full;
 return out.sort(function (m, n) { return n.sc - m.sc; });
 }
 function srchAddSheet(ids, q) {
@@ -1848,7 +1853,7 @@ if (!from.length) return null; var res = srchRun(q, p2); return res.length ? { r
 }
 function srchHist(q) { var h = (S.set.srh || []).filter(function (x) { return x !== q; }); h.unshift(q); S.set.srh = h.slice(0, 8); save(); }
 document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-inf]'); if (!b) return; var x = document.getElementById(b.dataset.inf); if (x) { x.hidden = !x.hidden; b.setAttribute('aria-expanded', String(!x.hidden)); } });
-var SRAPI = null;
+var SRAPI = null, wide = false;
 function srchSheet(init, mode) { show('home'); if (SRAPI) SRAPI.open(init, mode); }
 (function (sh) {
 var inp = $('#srQ'), res = $('#srRes'), cur = [], pg = 0, PS = 3, searched = '', lastQ = '', sel = {}, selMode = false, pend = '', scope = 'mine';
@@ -1871,7 +1876,7 @@ $('#srBig').onclick = function () { inp.value = ''; searched = ''; lastQ = '\u00
 function draw(blank, go) {
 if (scope === 'ai') { PL(false); srchAI(res, blank ? '' : inp.value.trim(), go); return; }
 if (scope === 'online') { var oq = blank ? '' : inp.value.trim(); PL(!!oq); if (!oq) { res.innerHTML = ''; return; } srchOnline(res, oq, go); return; }
-var q = blank ? '' : inp.value, fz = null; if (q !== lastQ) { pg = 0; lastQ = q; sel = {}; selMode = false; pend = ''; } PL(!!norm(q)); cur = srchRun(q); if (!cur.length && norm(q)) { fz = srchFuzzy(q); if (fz) cur = fz.res; }
+var q = blank ? '' : inp.value, fz = null; if (q !== lastQ) { pg = 0; wide = false; lastQ = q; sel = {}; selMode = false; pend = ''; } PL(!!norm(q)); cur = srchRun(q, null, wide); if (!cur.length && norm(q)) { fz = srchFuzzy(q); if (fz) cur = fz.res; }
 if (!norm(q)) {
 var hs = S.set.srh || [], h0 = '';
 if (hs.length) h0 += '<div class="mut" style="font-size:12px;margin:8px 0 4px">Recent searches</div><div class="chips" style="flex-wrap:wrap">' + hs.map(function (x, i) { return '<button class="chip" type="button" data-h="' + i + '">' + esc(clip(x, 28)) + '</button>'; }).join('') + '<button class="chip" type="button" id="srHClr">Clear</button></div>';
@@ -1882,7 +1887,7 @@ return;
 }
 var pr = srchParse(q), why = (pr.themes.length ? '<div class="mut" style="font-size:12px;margin-bottom:4px">Looking for: ' + esc(pr.themes.join(', ')) + (cur.length && !cur[0].full ? ' (closest matches)' : '') + '</div>' : '') + (fz ? '<div style="font-size:13px;margin-bottom:4px">No exact match for <b>' + esc(fz.from.join(', ')) + '</b>. Showing <b>' + esc(fz.to.join(', ')) + '</b>.</div>' : '');
 if (!cur.length) { res.innerHTML = '<p class="mut">Nothing close in your quotes. Try Web or AI below the bar.</p>'; $('#scMine').textContent = 'My quotes 0'; return; }
-var N = cur.length, from = pg * PS, shown = Math.min(from + PS, N), ns = ids(false).length; $('#scMine').textContent = 'My quotes ' + N;
+var wd = !wide ? srchRun(q, pr, true).length - cur.length : 0, N = cur.length, from = pg * PS, shown = Math.min(from + PS, N), ns = ids(false).length; $('#scMine').textContent = 'My quotes ' + N;
 var h = why + '<div class="mut" style="margin:4px 0"><b>From your quotes</b> - ' + N + (N === 1 ? ' quote' : ' quotes') +  (selMode ? ' - ' + ns + ' selected' : '') + '</div><div class="row tbr">';
 var B = function (id, ico, lab, cls, dis) { return '<button class="tb' + (cls ? ' ' + cls : '') + '" id="' + id + '" type="button"' + (dis ? ' disabled' : '') + '><i>' + ico + '</i>' + lab + '</button>'; }, off = selMode && !ns;
 if (!selMode) h += '<button class="btn go grow" id="srPlay" type="button">&#9654; Play these ' + N + '</button><button class="btn" id="srSel" type="button">Select...</button>';
@@ -1891,7 +1896,9 @@ h += '</div>';
 cur.slice(from, shown).forEach(function (m) { var f = !!m.q.favorite; h += '<div class="srow qcard" data-id="' + esc(m.q.id) + '">' + (selMode ? '<span class="srck">' + (sel[m.q.id] ? '&#9745;' : '&#9744;') + '</span>' : '') + '<span class="grow" dir="auto">' + esc(m.q.text) + '<div class="mut">' + esc(m.q.attribution || '') + '</div>' + (selMode ? '' : '<div class="qa"><button type="button" class="' + (f ? 'on' : '') + '" data-qf="' + esc(m.q.id) + '" aria-label="Favorite">' + ic('heart', f) + '</button><button type="button" data-ql="' + esc(m.q.id) + '" aria-label="Add to a list">' + ic('plus') + '</button></div>') + '</span></div>'; });
 if (N > PS) h += '<div class="row" style="margin-top:8px;gap:6px"><button class="btn grow" id="srPrev" type="button"' + (pg ? '' : ' disabled') + '>&lsaquo; Prev</button><span class="mut" style="flex:1;text-align:center">' + (from + 1) + '-' + shown + ' of ' + N + '</span><button class="btn grow" id="srNext" type="button"' + (shown < N ? '' : ' disabled') + '>Next &rsaquo;</button></div>';
 h += '<div class="mut" style="margin-top:8px;font-size:12px">' + (selMode ? 'Tick quotes, then press Play, Favorite or List.' : '') + '</div>';
+if (wd > 0) h += '<button class="chip" type="button" id="srWide" style="margin-top:8px">+ ' + wd + ' more that match only some of your words</button>';
 res.innerHTML = h;
+if ($('#srWide')) $('#srWide').onclick = function () { wide = true; draw(); };
 $('#srPlay').onclick = function () { var l = ids(!selMode); S.set.src = { t: 'ids', ids: l, name: 'Search: ' + clip(q.trim(), 24) }; save(); stageId = null; hist = []; shownKey = ''; show('stage'); setDisp(true); };
 if ($('#srFav')) $('#srFav').onclick = function () { var l = ids(false).filter(function (i) { return !byId(i).favorite; }); act(l.length + ' added to favorites', function () { l.forEach(function (i) { byId(i).favorite = true; }); touch(l.length); }); draw(); };
 if ($('#srList')) $('#srList').onclick = function () { srchAddSheet(ids(false), q); };
@@ -1910,7 +1917,7 @@ $('#onSur').onclick = function () { srchOnline(res, ''); };
 $$('[data-sc]', sh).forEach(function (b) { b.onclick = function () { setScope(b.dataset.sc, !!searched && searched === inp.value.trim()); }; });
 hintSync(); setScope('mine', false);
 $('#srI').onclick = function () { var x = $('#inHome'); if (!x.hidden) { x.hidden = true; return; } x.textContent = SRINFOS[scope]; if (scope === 'ai') { x.appendChild(document.createElement('br')); var gb = document.createElement('button'); gb.type = 'button'; gb.className = 'chip'; gb.id = 'aiSteps'; gb.style.marginTop = '8px'; gb.textContent = 'Show the 4 steps'; gb.onclick = function () { aiGuide(); }; x.appendChild(gb); } x.hidden = false; };
-SRAPI = { v: { inp: inp, act: setAct, set: function (t) { inp.value = t; hintSync(); grow(); }, go: function () { $('#srForm').dispatchEvent(new Event('submit', { cancelable: true })); } }, ai: function (q0) { inp.value = q0; searched = q0; hintSync(); setAct(true); lastQ = '\u0000'; setScope('ai', true); }, redraw: function () { if (scope === 'mine' && norm(inp.value) && searched) draw(); }, open: function (q0, mode) { setHm('search'); var has = typeof q0 === 'string'; if (has) { inp.value = q0; searched = q0.trim(); } if (!has) { inp.value = ''; searched = ''; } hintSync(); grow(); setAct(has); lastQ = '\u0000'; setScope('mine', has); if (mode === 'surprise') { setScope('online', false); srchOnline(res, ''); } } }; draw();
+SRAPI = { v: { inp: inp, act: setAct, set: function (t) { inp.value = t; hintSync(); grow(); }, go: function () { $('#srForm').dispatchEvent(new Event('submit', { cancelable: true })); } }, ai: function (q0) { inp.value = q0; searched = q0; hintSync(); setAct(true); lastQ = '\u0000'; setScope('ai', true); }, redraw: function () { if (scope === 'mine' && norm(inp.value) && searched) draw(); else if (!norm(inp.value)) draw(true); }, open: function (q0, mode) { setHm('search'); var has = typeof q0 === 'string'; if (has) { inp.value = q0; searched = q0.trim(); } if (!has) { inp.value = ''; searched = ''; } hintSync(); grow(); setAct(has); lastQ = '\u0000'; setScope('mine', has); if (mode === 'surprise') { setScope('online', false); srchOnline(res, ''); } } }; draw();
 })($('#v-home'));
 function sizeSheet() {
 var n = SIZES.length;
@@ -1938,6 +1945,7 @@ function onJson(url, ms) { return tFetch(url, {}, ms || 8000).then(function (r) 
 function onReal(t) {
 if (!t) return false; var w = t.split(/\s+/).filter(Boolean).length; if (t.length < 25 || t.length > 400 || w > 50 || w < 5) return false;
 if (/\b(Season|Episode)\s*\d|\(\s*(season|episode|s\d|ep\.?)\b|^"[^"]{2,70}"\s*\(/i.test(t)) return false;
+if (/^[A-Z][\w.'\u2019]*(?:\s+[A-Z][\w.,'\u2019]*){1,7}\s+[-\u2013]\s+[A-Z][\w.,'\u2019 ]{2,40}$/.test(t)) return false;
 if (/\bISBN\b|\bpp?\.\s?\d|\bquoted in\b|\binterview\b|\bas quoted\b|\(\s*(19|20)\d\d\s*\)\s*$/i.test(t) || /^(Category:|קטגוריה:)/i.test(t)) return false;
 return /[.!?…”"»)']$/.test(t);
 }
@@ -1960,12 +1968,14 @@ function onSearchWq(key, term, toks) {
 var base = ONH[key];
 return onJson(base + '/w/api.php?action=query&list=search&srsearch=' + encodeURIComponent(term) + '&srlimit=8&format=json&origin=*', 7000).then(function (j) {
 var hits = ((j.query && j.query.search) || []).map(function (h) { return h.title; });
-var title = hits.filter(function (t) { var n = ' ' + norm(t); return toks.every(function (w) { return wMatch(n, w); }); })[0] || hits[0];
-if (!title) return [];
+var ts = hits.filter(function (t) { var n = ' ' + norm(t); return toks.every(function (w) { return wMatch(n, w); }); }).slice(0, 2); if (!ts.length && hits[0]) ts = [hits[0]]; if (!ts.length) return [];
+return Promise.all(ts.map(function (title) { return onWqPage(base, key, title); })).then(function (r) { return [].concat.apply([], r); });
+});
+}
+function onWqPage(base, key, title) {
 return onJson(base + '/w/api.php?action=parse&page=' + encodeURIComponent(title) + '&prop=text&format=json&origin=*', 9000).then(function (p) {
 var lines = wqLines(p.parse && p.parse.text && p.parse.text['*']), url = base + '/wiki/' + encodeURIComponent(title.replace(/\s+/g, '_'));
 return lines.slice(0, 120).map(function (l) { return { text: l, attribution: title, tags: [key === 'he' ? 'hebrew' : 'wikiquote'], src: key, url: url }; });
-});
 });
 }
 function onData(key, map) { if (ONC[key]) return Promise.resolve(ONC[key]); return onJson(ONH[key], 14000).then(function (j) { ONC[key] = map(j); return ONC[key]; }); }
@@ -2275,6 +2285,12 @@ window.hintNext = function () { exI++; hintShow(); };
 hintShow(); hintRun();
 $('#libAddBtn').onclick = function () { show('add'); };
 $('#srHLogo').innerHTML = $('.srLogo').innerHTML;
+$('#libLogo').innerHTML = $('.srLogo').innerHTML;
+function subSync() {
+var b = $('#srScope [aria-pressed=true]'), sc = b ? b.dataset.sc : 'mine', n = S.quotes.length;
+$('#srHSub').textContent = sc === 'online' ? 'Search the web: Wikiquote and more' : sc === 'ai' ? 'Ask your AI, then paste its answer' : n ? 'Search your ' + n.toLocaleString('en-US') + ' quotes in your own words' : 'Your library is empty. Load the starter pack in More';
+}
+new MutationObserver(subSync).observe($('#srScope'), { attributes: true, subtree: true, attributeFilter: ['aria-pressed'] }); new MutationObserver(subSync).observe($('#v-home'), { attributes: true, attributeFilter: ['hidden'] }); setTimeout(subSync, 0);
 var VL = [['en-US', 'English'], ['he-IL', 'Hebrew'], ['ar-SA', 'Arabic'], ['fr-FR', 'French'], ['es-ES', 'Spanish'], ['de-DE', 'German'], ['it-IT', 'Italian'], ['pt-BR', 'Portuguese'], ['ru-RU', 'Russian']];
 var vRec = null, vOn = false, vLive = false, vTm = 0, vBase = '';
 function vSay(t) { var e = $('#srVs'); if (e) { e.textContent = t || ''; e.hidden = !t; } }
@@ -2320,6 +2336,17 @@ new MutationObserver(function () { if ($('#v-home').hidden) vCancel(); }).observ
 new MutationObserver(vUi).observe($('#srTop'), { attributes: true, attributeFilter: ['class'] });
 var vs = $('#vl2'); if (vs) { vs.innerHTML = VL.filter(function (x) { return x[0] !== 'en-US'; }).map(function (x) { return '<option value="' + x[0] + '">' + x[1] + '</option>'; }).join(''); vs.value = vSecond(); vs.onchange = function () { S.set.vl2 = vs.value; if (S.set.vl && S.set.vl !== 'en-US') S.set.vl = vs.value; save(); vUi(); }; }
 var va = $('#vauto'); if (va) { va.checked = !!S.set.vauto; va.onchange = function () { S.set.vauto = va.checked; save(); }; }
+var lRec = null;
+function lEnd() { lRec = null; $('#libMic').classList.remove('lis'); }
+$('#libMic').onclick = function () {
+if (lRec) { try { lRec.stop(); } catch (_) {} return; }
+var SR = vSR(); if (!SR) { toast('Voice search is not available in this browser. Use the microphone on your keyboard.'); return; }
+var inp = $('#libSearch'), r = new SR(), base = inp.value ? inp.value.trim() + ' ' : ''; r.lang = vCur(); r.interimResults = true; r.continuous = false; lRec = r; $('#libMic').classList.add('lis');
+r.onresult = function (e) { var t = ''; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; inp.value = base + t; inp.dispatchEvent(new Event('input')); };
+r.onerror = function (e) { vErr(e && e.error); }; r.onend = lEnd;
+try { r.start(); } catch (_) { lEnd(); toast('Voice did not start. Use the microphone on your keyboard.'); }
+};
+new MutationObserver(function () { if ($('#v-lib').hidden && lRec) { var r = lRec; r.onresult = null; r.onend = null; try { r.abort(); } catch (_) {} lEnd(); } }).observe($('#v-lib'), { attributes: true, attributeFilter: ['hidden'] });
 function vNum(v) { var a = String(v || '0').split('.').map(Number); return a[0] * 1e6 + (a[1] || 0) * 1e3 + (a[2] || 0); }
 function upGet(k, set) { try { if (set === null) localStorage.removeItem(k); else if (set != null) localStorage.setItem(k, set); return localStorage.getItem(k); } catch (_) { return null; } }
 function upFetch(u) { return fetch(u + '?c=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }); }
@@ -2333,6 +2360,7 @@ var f = upGet('sublite_upfail'), last = S.set.upLast ? new Date(S.set.upLast).to
 if (f && vNum(f) > vNum(VERSION)) upShow('Still on ' + VERSION + ' (needed ' + f + '). The phone kept the old copy. Press Check, then Update now to try again. If it fails again: close the app completely and open it again.', true, false);
 else upShow('You have ' + VERSION + '. Last checked: ' + last + '.', false, false);
 $('#upAuto').checked = S.set.upAuto !== false;
+var ios = isIos(), sa = standalone(), sr = $('#stRow'); sr.hidden = !ios; $('#stNote').textContent = sa ? 'Your quotes are stored inside this app icon (' + S.quotes.length + ' quotes). A Safari tab has its own separate copy, so quotes loaded in Safari are not here: import your backup file in this icon.' : 'You opened Subtext in a Safari tab. Safari erases a site\'s saved data after 7 days without a visit, and the Home Screen icon has its own separate storage, so quotes loaded here will not be in the icon. Add Subtext to the Home Screen, open that icon, and import your backup there.';
 }
 function upBan(on) {
 var e = $('#upBan'); if (e) e.remove(); if (!on || Date.now() - (S.set.upLater || 0) < 864e5) return;
@@ -2368,6 +2396,7 @@ if (vNum(VERSION) >= vNum(g)) { upGet('sublite_upfail', null); setTimeout(functi
 else { upGet('sublite_upfail', g); setTimeout(function () { toast('The update did not finish: still on ' + VERSION + '. See More > Updates.'); }, 700); }
 })();
 setTimeout(function () { if (S.set.upAuto !== false && Date.now() - (S.set.upLast || 0) > 864e5) upCheck(false); }, 4000);
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) {}
 function goBack() { show(cur === 'stage' ? 'home' : (prevView && prevView !== cur ? prevView : 'home')); }
 $$('.backBtn').forEach(function (b) { b.onclick = goBack; });
 var exitArmed = 0;
