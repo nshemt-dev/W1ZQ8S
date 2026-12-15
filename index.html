@@ -228,6 +228,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #selBar .danger{color:var(--danger);border-color:var(--danger)}
 
 #v-home:not([data-hm=play]):has(#srTop:not(.act)){display:flex;flex-direction:column;overflow:hidden}#v-home:has(#srTop:not(.act)) #srTop{flex:none}#v-home:has(#srTop:not(.act)) #srRes{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#v-home:has(#srTop:not(.act)) #banner,#v-home:has(#srTop:not(.act)) .upBan,#v-home:has(#srTop:not(.act)) #hmPlay{flex:none}#v-home:not([data-hm=play]):has(#srTop:not(.act)){padding-top:calc(env(safe-area-inset-top) + 6px)}#v-home:has(#srTop:not(.act)) #srTop:not(.act){padding-top:6vh}
 </style>
 </head>
 <body>
@@ -317,7 +318,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.36.4';
+var VERSION = '0.36.5';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
