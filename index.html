@@ -204,6 +204,14 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #srTop.act .srMic2{display:flex;position:absolute;right:52px;bottom:7px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--acc);align-items:center;justify-content:center;padding:0}
 #srTop.lis .srMic2{background:var(--danger);border-color:var(--danger);color:#fff;box-shadow:0 0 0 6px rgba(225,29,72,.22)}
 .srVs{font-size:12px;margin:2px 4px 4px}.srVs[hidden]{display:none}
+#srHero{display:none;text-align:center;margin:0 0 16px}#srTop:not(.act) #srHero{display:block}
+#srHLogo svg{width:84px;height:84px;display:block;margin:0 auto}.srHBrand{font-size:12px;letter-spacing:.2em;color:var(--acc);font-weight:700;margin:8px 0 2px}.srHTitle{font-size:30px;font-weight:700;color:var(--txt);line-height:1.15}.srHSub{color:var(--mut);font-size:14px;margin-top:4px}
+#v-home #srTop:not(.act){padding-top:calc(env(safe-area-inset-top) + 7vh)}
+#srTop:not(.act) .srBox{min-height:68px;border:2px solid var(--acc);box-shadow:0 4px 14px rgba(13,148,136,.25)}
+#srTop:not(.act) .srHint{font-size:19px;left:22px;right:120px}#srQ{font-size:19px}#srTop:not(.act) #srQ{padding-left:8px;margin-right:120px}
+#srTop:not(.act) .srIdle{gap:12px;right:16px}#srTop:not(.act) .srIdle svg{width:28px;height:28px}
+#srTop:not(.act) .srBd .chip{min-height:50px;font-size:15px}#srTop:not(.act) .srBd .chip svg{width:22px;height:22px}
+.upBan{border:2px solid var(--acc);background:var(--card2);border-radius:14px;padding:10px;margin:8px 0;font-size:14px}.upBan .btn{margin:8px 6px 0 0}
 </style>
 </head>
 <body>
@@ -211,7 +219,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <section id="v-home" class="view">
     <div id="banner"></div>
     <div id="hmPlay" hidden><button id="hmShow" class="hmRound" type="button" aria-label="Play">&#9654;</button><div class="hmChipRow"><button id="hmChip" class="chip" type="button" aria-label="Choose what plays">All quotes &#9662;</button><button class="ii" type="button" data-inf="inPlay" aria-label="Explain">i</button></div><div class="info" id="inPlay" hidden>Tap the big play icon to play. Tap the chip to choose what plays: all, favorites, an author, a topic or a list.</div></div>
-    <div id="srTop"><div class="srXp"><form id="srForm" action="#" class="srBox"><span class="srLogo"><svg viewBox="0 0 192 192" width="30" height="30" aria-hidden="true"><circle cx="96" cy="96" r="92" fill="#0d1526" stroke="#2dd4bf" stroke-width="6"/><g fill="#2dd4bf"><circle cx="78" cy="88" r="19"/><path d="M62 98l6 40 14-34z"/><circle cx="125" cy="88" r="19"/><path d="M109 98l6 40 14-34z"/></g></svg></span><span class="srHint" id="srHint"></span><textarea id="srQ" rows="1" enterkeyhint="search" dir="auto" autocomplete="off" aria-label="Search a quote"></textarea><button class="srClr" id="srClr" type="button" aria-label="Clear the text" data-ic="close"></button><span class="srIdle"><button class="srMic" id="srMic" type="button" aria-label="Speak" data-ic="mic"></button><span class="srDiv"></span><span class="srMd" id="srMode"></span></span><span class="srMd2" id="srMode2"></span><button class="srMic2" id="srMic2" type="button" aria-label="Speak" data-ic="mic"></button><button class="srGo" id="srGo" type="submit" aria-label="Search" data-ic="arrow"></button></form><button id="srBig" type="button" aria-label="Back to the search bar" data-ic="close"></button></div><button id="srTry" class="srTry" type="button" hidden></button><div id="srLng" class="srLng" hidden></div><div id="srVs" class="mut srVs" hidden></div><div class="tabsr"><div id="srScope" class="srBd"><button class="chip" type="button" data-sc="mine" aria-pressed="true"><span data-ic="openbook"></span><span id="scMine">My quotes</span></button><button class="chip" type="button" data-sc="online" aria-pressed="false"><span data-ic="globe"></span><span>Web</span></button><button class="chip" type="button" data-sc="ai" aria-pressed="false"><span data-ic="spark"></span><span>AI</span></button></div><button class="ii" type="button" id="srI" aria-label="Explain">i</button></div><div class="info" id="inHome" hidden></div><div class="row" id="srBack" hidden style="margin-top:8px"><button class="chip" type="button" id="onSur" hidden>&#127922; Surprise me</button></div></div>
+    <div id="srTop"><div id="srHero"><span id="srHLogo"></span><div class="srHBrand">SUBTEXT</div><div class="srHTitle">Find a quote</div><div class="srHSub">Ask in your own words</div></div><div class="srXp"><form id="srForm" action="#" class="srBox"><span class="srLogo"><svg viewBox="0 0 192 192" width="30" height="30" aria-hidden="true"><circle cx="96" cy="96" r="92" fill="#0d1526" stroke="#2dd4bf" stroke-width="6"/><g fill="#2dd4bf"><circle cx="78" cy="88" r="19"/><path d="M62 98l6 40 14-34z"/><circle cx="125" cy="88" r="19"/><path d="M109 98l6 40 14-34z"/></g></svg></span><span class="srHint" id="srHint"></span><textarea id="srQ" rows="1" enterkeyhint="search" dir="auto" autocomplete="off" aria-label="Search a quote"></textarea><button class="srClr" id="srClr" type="button" aria-label="Clear the text" data-ic="close"></button><span class="srIdle"><button class="srMic" id="srMic" type="button" aria-label="Speak" data-ic="mic"></button><span class="srDiv"></span><span class="srMd" id="srMode"></span></span><span class="srMd2" id="srMode2"></span><button class="srMic2" id="srMic2" type="button" aria-label="Speak" data-ic="mic"></button><button class="srGo" id="srGo" type="submit" aria-label="Search" data-ic="arrow"></button></form><button id="srBig" type="button" aria-label="Back to the search bar" data-ic="close"></button></div><button id="srTry" class="srTry" type="button" hidden></button><div id="srLng" class="srLng" hidden></div><div id="srVs" class="mut srVs" hidden></div><div class="tabsr"><div id="srScope" class="srBd"><button class="chip" type="button" data-sc="mine" aria-pressed="true"><span data-ic="openbook"></span><span id="scMine">My quotes</span></button><button class="chip" type="button" data-sc="online" aria-pressed="false"><span data-ic="globe"></span><span>Web</span></button><button class="chip" type="button" data-sc="ai" aria-pressed="false"><span data-ic="spark"></span><span>AI</span></button></div><button class="ii" type="button" id="srI" aria-label="Explain">i</button></div><div class="info" id="inHome" hidden></div><div class="row" id="srBack" hidden style="margin-top:8px"><button class="chip" type="button" id="onSur" hidden>&#127922; Surprise me</button></div></div>
     <div id="srRes"></div>
     <button id="hmFabPlay" class="hmFab" type="button" aria-label="Play" data-ic="play"></button><button id="hmFabSearch" class="hmFab ghost" type="button" aria-label="Search" data-ic="search"></button>
   </section>
@@ -264,6 +272,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <div class="mrow"><b>Find duplicates</b><div class="mut">Finds copies and near-copies of a quote. You review each group and choose which to keep.</div><div style="margin-top:8px"><button id="dupBtn" class="btn" type="button">Find duplicates...</button></div></div>
     <div class="mrow"><b>Front screen icons</b><div class="mut">Choose which 5 buttons show under the quote. Translate is on by default; Share is in the quote menu.</div><div style="margin-top:8px"><button id="icBtn" class="btn" type="button">Choose icons</button></div></div>
     <div class="mrow"><b>Stage look</b><div class="mut">Auto-play, animation, colours, background and picture. Reset gives the plain original Stage. Your quotes are not touched, and you can undo.</div><div style="margin-top:8px"><button id="rstBtn" class="btn" type="button">Reset to the plain original look</button></div></div>
+    <div class="mrow"><b>Updates</b><div class="mut" id="upInfo"></div><div class="row" style="margin-top:8px"><button id="upBtn" class="btn" type="button">Check for updates</button><button id="upDo" class="btn go" type="button" hidden>Update now</button></div><label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="upAuto"> Check when I open the app (once a day)</label></div>
     <div class="mrow"><b>Voice search</b><div class="mut">Press the microphone in the search bar and speak. Your phone's speech service listens, so it needs the internet.</div><label class="mut" style="display:block;margin-top:8px">Second language (English is always there)</label><select id="vl2" aria-label="Second voice language"></select><label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="vauto"> Search as soon as I stop talking</label></div>
     <div class="mrow"><b>AI search</b><div class="mut">How to ask an AI and bring its answer back.</div><div class="row" style="margin-top:8px"><button id="aiHelpBtn" class="btn" type="button">How AI search works</button></div></div>
     <div class="mrow"><b>Setup</b><div class="mut">Run the welcome steps again.</div><div class="row" style="margin-top:8px"><button id="wzBtn" class="btn" type="button">Welcome steps</button></div></div>
@@ -287,7 +296,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.33.3';
+var VERSION = '0.34.0';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -2263,6 +2272,7 @@ window.hintList = function () { return EXQ.slice(); };
 window.hintNext = function () { exI++; hintShow(); };
 hintShow(); hintRun();
 $('#libAddBtn').onclick = function () { show('add'); };
+$('#srHLogo').innerHTML = $('.srLogo').innerHTML;
 var VL = [['en-US', 'English'], ['he-IL', 'Hebrew'], ['ar-SA', 'Arabic'], ['fr-FR', 'French'], ['es-ES', 'Spanish'], ['de-DE', 'German'], ['it-IT', 'Italian'], ['pt-BR', 'Portuguese'], ['ru-RU', 'Russian']];
 var vRec = null, vOn = false, vLive = false, vTm = 0, vBase = '';
 function vSay(t) { var e = $('#srVs'); if (e) { e.textContent = t || ''; e.hidden = !t; } }
@@ -2308,6 +2318,54 @@ new MutationObserver(function () { if ($('#v-home').hidden) vCancel(); }).observ
 new MutationObserver(vUi).observe($('#srTop'), { attributes: true, attributeFilter: ['class'] });
 var vs = $('#vl2'); if (vs) { vs.innerHTML = VL.filter(function (x) { return x[0] !== 'en-US'; }).map(function (x) { return '<option value="' + x[0] + '">' + x[1] + '</option>'; }).join(''); vs.value = vSecond(); vs.onchange = function () { S.set.vl2 = vs.value; if (S.set.vl && S.set.vl !== 'en-US') S.set.vl = vs.value; save(); vUi(); }; }
 var va = $('#vauto'); if (va) { va.checked = !!S.set.vauto; va.onchange = function () { S.set.vauto = va.checked; save(); }; }
+function vNum(v) { var a = String(v || '0').split('.').map(Number); return a[0] * 1e6 + (a[1] || 0) * 1e3 + (a[2] || 0); }
+function upGet(k, set) { try { if (set === null) localStorage.removeItem(k); else if (set != null) localStorage.setItem(k, set); return localStorage.getItem(k); } catch (_) { return null; } }
+function upFetch(u) { return fetch(u + '?c=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }); }
+function upRemote(full) {
+return upFetch('sw.js').then(function (t) { var m = /subtext-lite-v([\d.]+)/.exec(t), sw = m ? m[1] : ''; if (!full) return { sw: sw, ix: sw }; return upFetch('index.html').then(function (h) { var n = /VERSION = '([\d.]+)'/.exec(h); return { sw: sw, ix: n ? n[1] : '' }; }); });
+}
+var UP = '';
+function upShow(msg, bad, can) { var i = $('#upInfo'); if (!i) return; i.textContent = msg; i.style.color = bad ? 'var(--danger)' : ''; $('#upDo').hidden = !can; }
+function upRender() {
+var f = upGet('sublite_upfail'), last = S.set.upLast ? new Date(S.set.upLast).toLocaleString() : 'never';
+if (f && vNum(f) > vNum(VERSION)) upShow('Still on ' + VERSION + ' (needed ' + f + '). The phone kept the old copy. Press Check, then Update now to try again. If it fails again: close the app completely and open it again.', true, false);
+else upShow('You have ' + VERSION + '. Last checked: ' + last + '.', false, false);
+$('#upAuto').checked = S.set.upAuto !== false;
+}
+function upBan(on) {
+var e = $('#upBan'); if (e) e.remove(); if (!on || Date.now() - (S.set.upLater || 0) < 864e5) return;
+e = document.createElement('div'); e.id = 'upBan'; e.className = 'upBan'; e.innerHTML = '<b>' + esc(UP) + ' is available.</b> Your quotes are not touched. The app restarts once.<br><button class="btn go sm" id="upBanGo" type="button">Update now</button><button class="btn sm" id="upBanLater" type="button">Later</button>';
+$('#v-home').insertBefore(e, $('#banner')); $('#upBanGo').onclick = upGo; $('#upBanLater').onclick = function () { S.set.upLater = Date.now(); save(); e.remove(); };
+}
+function upCheck(manual) {
+if (navigator.onLine === false) { if (manual) upShow('You are offline. Connect to the internet and try again.', true); return; }
+if (manual) upShow('Checking...');
+upRemote(manual).then(function (r) {
+S.set.upLast = Date.now(); save();
+if (!r.sw) { if (manual) upShow('Could not read the version from the server.', true); return; }
+if (manual && r.ix && r.ix !== r.sw) { upShow('The uploaded files do not match: index.html is ' + r.ix + ' but sw.js is ' + r.sw + '. Upload both files again.', true); return; }
+if (vNum(r.sw) > vNum(VERSION)) { UP = r.sw; upShow(r.sw + ' is available (you have ' + VERSION + '). Your quotes are not touched. The app restarts once.', false, true); upBan(true); }
+else { upBan(false); upGet('sublite_upfail', null); if (manual) upShow('You have the latest version (' + VERSION + ').'); }
+}, function () { if (manual) upShow('Could not check. Try again when the internet works.', true); });
+}
+function upGo() {
+upGet('sublite_upgoal', UP); upShow('Updating...'); var p = [], done = function () { location.replace(location.pathname + '?u=' + Date.now()); };
+try {
+if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) p.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); }));
+if (window.caches) p.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }));
+} catch (_) {}
+Promise.all(p).then(done, done);
+}
+window.__up = { check: upCheck, go: upGo };
+$('#upBtn').onclick = function () { upCheck(true); }; $('#upDo').onclick = upGo;
+$('#upAuto').onchange = function () { S.set.upAuto = this.checked; save(); };
+var upRM = renderMore; renderMore = function () { upRM(); upRender(); };
+(function () {
+var g = upGet('sublite_upgoal'); if (!g) return; upGet('sublite_upgoal', null);
+if (vNum(VERSION) >= vNum(g)) { upGet('sublite_upfail', null); setTimeout(function () { toast('Updated to ' + VERSION); }, 700); }
+else { upGet('sublite_upfail', g); setTimeout(function () { toast('The update did not finish: still on ' + VERSION + '. See More > Updates.'); }, 700); }
+})();
+setTimeout(function () { if (S.set.upAuto !== false && Date.now() - (S.set.upLast || 0) > 864e5) upCheck(false); }, 4000);
 function goBack() { show(cur === 'stage' ? 'home' : (prevView && prevView !== cur ? prevView : 'home')); }
 $$('.backBtn').forEach(function (b) { b.onclick = goBack; });
 var exitArmed = 0;
