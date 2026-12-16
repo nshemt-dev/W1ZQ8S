@@ -346,7 +346,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.44.4';
+var VERSION = '0.44.5';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -2038,9 +2038,9 @@ onDraw(res, q, st.slice(), pg, false);
 });
 }
 function aiPrompt(q, n) { return 'Suggest ' + (n || 8) + ' real, well known quotes that fit this request: "' + q.replace(/"/g, "'") + '". Each quote must be at most 50 words. Use only quotes you are confident a real person said, with the real author. Reply with a JSON array only: [{"text":"...","author":"..."}]. No notes.'; }
-function aiClean(t) { var d = document.createElement('textarea'); d.innerHTML = String(t || ''); return d.value.replace(/\u00a0/g, ' ').replace(/```[a-z]*\n?/gi, '').replace(/\\[ \t]*$/gm, '').replace(/\\([_*\[\]()#>~`-])/g, '$1'); }
+function aiClean(t) { var d = document.createElement('textarea'); d.innerHTML = String(t || ''); return d.value.replace(/[\u200b-\u200f\u2028\u2029\ufeff]/g, '').replace(/\u00a0/g, ' ').replace(/```[a-z]*\n?/gi, '').replace(/\\[ \t]*$/gm, '').replace(/\\([_*\[\]()#>~`-])/g, '$1'); }
 function aiParse(t) {
-t = aiClean(t); var a; try { a = JSON.parse(t); } catch (_) { var m = String(t).match(/\[[\s\S]*\]/); try { a = m && JSON.parse(m[0].replace(/[\u201c\u201d]/g, '"')); } catch (e2) { a = null; } }
+t = aiClean(t); var a; try { a = JSON.parse(t); } catch (_) { var m = String(t).match(/\[[\s\S]*\]/); try { a = m && JSON.parse(m[0].replace(/[\u201c\u201d\u201e\u201f\u2033\u00ab\u00bb]/g, '"')); } catch (e2) { a = null; } }
 if (!Array.isArray(a)) a = parseMany(t).filter(function (x) { return x.attribution !== 'Unknown' && x.text.split(/\s+/).length >= 5; }).map(function (x) { return { text: x.text, author: x.attribution }; });
 return a.filter(function (x) { return x && x.text && String(x.text).length > 10 && String(x.text).split(/\s+/).length <= 50; }).map(function (x) { return { text: onDash(String(x.text).trim()), attribution: String(x.author || 'Unknown').trim(), tags: ['ai'], src: 'ai', url: '' }; });
 }
@@ -2060,7 +2060,7 @@ function aiWeb(res, q, why, go) {
 res.innerHTML = (why ? '<p class="mut">' + esc(why) + '</p>' : '') + '<div class="aiStrip" id="aiOk" hidden><b>&#10003; Question copied.</b> Ask your AI, copy its answer, then come back and press Paste the answer.</div><details id="aiDet" hidden class="mut" style="margin:4px 0"><summary>View the question</summary><div id="aiTxt" style="border:1px dashed var(--line);border-radius:10px;padding:8px;margin-top:6px;font-size:12px"></div></details><button class="btn" id="aiPaste" type="button" style="width:100%;margin-top:10px">Paste the answer</button><textarea id="aiBox" dir="auto" hidden placeholder="Long-press here and choose Paste" style="margin-top:6px"></textarea>';
 var box = $('#aiBox'), paste = $('#aiPaste'), boxOn = false;
 function qv() { return ($('#srQ').value || '').trim(); }
-function take(t) { q = qv() || q; if (/Reply with a JSON array only/.test(t || '')) { toast('That is still your question. Copy the AI answer (the copy icon under it), then press Paste the answer.'); return; } var it = aiParse(t || ''); if (!it.length) { toast('No quotes found in that text'); return; } if (!q) q = 'ai'; AIQ = { k: norm(q), list: [], pos: 0, page: null }; if (!aiAddAll(it)) { toast('All of those are already in your library'); return; } srchAI(res, q, true); }
+function take(t) { q = qv() || q; if (/Reply with a JSON array only/.test(t || '')) { toast('That is still your question. Copy the AI answer (the copy icon under it), then press Paste the answer.'); return; } var it = aiParse(t || ''); if (!it.length) { boxMode(t || ''); toast('No quotes found. The text is in the box: check it, change it, then press Use this text'); return; } if (!q) q = 'ai'; AIQ = { k: norm(q), list: [], pos: 0, page: null }; if (!aiAddAll(it)) { toast('All of those are already in your library'); return; } srchAI(res, q, true); }
 function boxMode(pre) { boxOn = true; box.hidden = false; if (pre) box.value = pre; paste.textContent = 'Use this text'; paste.classList.add('go'); }
 function ask(share) {
 var qq = qv(); if (!qq) { toast('Type what you want in the line above first'); return; }
