@@ -255,6 +255,13 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .qtag{float:inline-end;font-size:11px;border:1px solid var(--acc);color:var(--acc);border-radius:10px;padding:1px 8px;margin-inline-start:8px}.qtag.m{border-color:var(--mut);color:var(--mut)}.qcard mark{background:rgba(45,212,191,.28);color:inherit;border-radius:3px}
 .a .qtag{float:none;margin-inline-start:6px;vertical-align:middle}
 .tgI{float:right;width:24px;height:24px;border:1px solid var(--mut);border-radius:50%;background:transparent;color:var(--mut);font:italic 14px serif;padding:0;display:flex;align-items:center;justify-content:center}.tgI.on{border-color:var(--acc);color:var(--acc)}.tgH{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0 10px;font-size:13px;color:var(--mut)}.tgH b{color:var(--txt)}.tgH div{margin:6px 0}.tgH .qtag{float:none;margin:0 6px 0 0}.tgH .sel{color:var(--txt)}.tgH .sel .qtag{box-shadow:0 0 0 3px rgba(45,212,191,.35)}
+#v-more details.mg{border:1px solid var(--line);background:var(--card);border-radius:14px;margin:8px 0;overflow:hidden}
+#v-more details.mg>summary{display:flex;align-items:center;padding:14px;font-weight:600;list-style:none;cursor:pointer}#v-more details.mg>summary::-webkit-details-marker{display:none}
+#v-more details.mg>summary span{margin-left:auto;margin-right:10px;color:var(--mut);font-size:12px;font-weight:400;text-align:right}
+#v-more details.mg>summary::after{content:'\25B8';color:var(--acc)}#v-more details.mg[open]>summary::after{content:'\25BE'}
+#v-more details.mg>.mrow{border-radius:0;margin:0;border-left:0;border-right:0;border-bottom:0}
+#gDanger>summary{color:#fda4af}#gSync>summary{color:var(--mut)}
+#v-more .upc{border:2px solid var(--acc);position:relative}#upDot{position:absolute;right:12px;top:12px;width:12px;height:12px;border-radius:50%;background:var(--danger)}#upDot[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -308,29 +315,39 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 
   <section id="v-more" class="view" hidden>
     <div class="top" style="padding-left:0;padding-right:0"><button class="btn sm backBtn" type="button" aria-label="Back" data-ic="back"></button><h1>More</h1></div>
-    <div class="mrow"><b>Import quotes</b><div class="mut">From one or several Subtext JSON files. It merges: nothing you have is overwritten.</div><div style="margin-top:8px"><label class="btn" for="impFile" style="margin:0;color:var(--txt)">Choose files</label><input id="impFile" type="file" multiple accept=".json,application/json,text/plain" style="display:none"></div></div>
-    <div class="mrow"><b>Back up my quotes</b><div class="mut" id="bkStatus"></div><div class="row" style="margin-top:8px"><button id="exDl" class="btn go" type="button">Download file</button><button id="exSh" class="btn" type="button">Share file</button></div></div>
-    <div class="mrow"><b>Theme</b><div class="seg" style="margin-top:8px" id="themeSeg"><button type="button" data-th="auto">Auto</button><button type="button" data-th="dark">Dark</button><button type="button" data-th="light">Light</button></div></div>
-    <div class="mrow"><b>Starter quotes</b><div class="mut" id="pkTxt"></div><div style="margin-top:8px"><button id="pkBtn" class="btn" type="button">Load starter pack</button></div></div>
-    <div class="mrow"><b>Install on the home screen</b><div class="mut" id="instTxt"></div><div style="margin-top:8px"><button id="instBtn" class="btn" type="button" hidden>Install</button></div></div>
-    <details id="advBox" class="adv"><summary>Advanced</summary>
-    <div class="mrow"><b>Sync with the PC app</b><div class="mut" id="syTxt"></div><div class="mut">Moves quotes, lists, favorites and translations both ways. Nothing is deleted or overwritten silently, and you see a preview first.</div><div class="row" style="margin-top:8px"><button id="sySave" class="btn go" type="button">Save sync file</button><label class="btn" for="syFile" style="margin:0;color:var(--txt)">Open sync file</label><input id="syFile" type="file" accept=".json,application/json,text/plain" style="display:none"></div><div id="syFolderRow" class="row" style="margin-top:8px"><button id="syPick" class="btn" type="button">Choose folder</button><button id="syNow" class="btn" type="button">Sync now</button><button id="syAutoB" class="chip" type="button" aria-pressed="false">Auto-save after changes</button><button id="syOpenB" class="chip" type="button" aria-pressed="false">Check on open</button></div></div>
-    <div class="mrow" id="gRow"><b>Google Drive sync (automatic)</b><div class="mut" id="gTxt"></div><div class="mut" id="gUri" style="word-break:break-all"></div><input id="gClient" placeholder="Google client ID" autocomplete="off" style="width:100%;margin-top:8px"><div class="row" style="margin-top:8px"><button id="gSaveId" class="btn" type="button">Save ID</button><button id="gIn" class="btn go" type="button">Sign in</button><button id="gNow" class="btn" type="button">Sync now</button><button id="gOut" class="btn" type="button">Sign out</button><button id="gAutoB" class="chip" type="button" aria-pressed="false">Auto-sync</button></div><div class="mut" style="margin-top:6px">Uses a hidden app folder in your Drive. A newer version is never merged without showing you a preview first. Deletions sync here and are Undo-able.</div></div>
-    <div class="mrow"><b>Translate to</b><div class="mut">Hebrew quotes go to English. Other quotes go to this language.</div><div class="chips" id="toChips" style="flex-wrap:wrap;margin-top:6px"></div></div>
-    <div class="mrow"><b>Find duplicates</b><div class="mut">Finds copies and near-copies of a quote. You review each group and choose which to keep.</div><div style="margin-top:8px"><button id="dupBtn" class="btn" type="button">Find duplicates...</button></div></div>
-    <div class="mrow"><b>Front screen icons</b><div class="mut">Choose which 5 buttons show under the quote. Translate is on by default; Share is in the quote menu.</div><div style="margin-top:8px"><button id="icBtn" class="btn" type="button">Choose icons</button></div></div>
-    <div class="mrow"><b>Stage look</b><div class="mut">Auto-play, animation, colours, background and picture. Reset gives the plain original Stage. Your quotes are not touched, and you can undo.</div><div style="margin-top:8px"><button id="rstBtn" class="btn" type="button">Reset to the plain original look</button></div></div>
-    <div class="mrow" id="stRow" hidden><b>Where your quotes live</b><div class="mut" id="stNote"></div></div>
-    <div class="mrow" id="smRow"><b>Smart search</b><div class="mut" id="smInfo"></div><div id="smBox"></div></div>
-    <div class="mrow"><b>Updates</b><div class="mut" id="upInfo"></div><div class="row" style="margin-top:8px"><button id="upBtn" class="btn" type="button">Check for updates</button><button id="upDo" class="btn go" type="button" hidden>Update now</button></div><label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="upAuto"> Check when I open the app (once a day)</label></div>
-    <div class="mrow"><b>Voice search</b><div class="mut">Press the microphone in the search bar and speak. Your phone's speech service listens, so it needs the internet.</div><label class="mut" style="display:block;margin-top:8px">Second language (English is always there)</label><select id="vl2" aria-label="Second voice language"></select><label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="vauto"> Search as soon as I stop talking</label></div>
-    <div class="mrow"><b>AI search</b><div class="mut">How to ask an AI and bring its answer back.</div><div class="row" style="margin-top:8px"><button id="aiHelpBtn" class="btn" type="button">How AI search works</button></div></div>
-    <div class="mrow"><b>Setup</b><div class="mut">Run the welcome steps again.</div><div class="row" style="margin-top:8px"><button id="wzBtn" class="btn" type="button">Welcome steps</button></div></div>
-    <div class="mrow"><b>Share Subtext</b><div class="mut">A friend scans this with the phone camera to open the app.</div><div id="qrBox" style="width:180px;margin:10px 0;background:#fff;border-radius:8px;overflow:hidden"></div><div class="mut" style="word-break:break-all"></div><div style="margin-top:8px"><button id="qrCopy" class="btn" type="button">Copy link</button></div></div>
-    <div class="mrow"><b>Reflection notes</b><div class="mut" id="notesTxt"></div><div class="row" style="margin-top:8px"><button id="dayBtn" class="btn" type="button">This day</button><button id="notesBtn" class="btn" type="button">All notes</button></div></div>
-    <div class="mrow"><b>Clear all my quotes</b><div class="mut">Removes every quote and list from this phone. You can undo right after.</div><div style="margin-top:8px"><button id="clrBtn" class="btn danger" type="button">Clear everything...</button></div></div>
+        <div class="mrow upc"><b>Updates</b><i id="upDot" hidden></i><div class="mut" id="upInfo"></div><div class="row" style="margin-top:8px"><button id="upBtn" class="btn" type="button">Check for updates</button><button id="upDo" class="btn go" type="button" hidden>Update now</button></div><label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="upAuto"> Check when I open the app (once a day)</label></div>
+    <details class="mg" id="gQuotes"><summary>Your quotes<span>Import, Back up, Duplicates, Notes</span></summary>
+      <div class="mrow"><b>Import quotes</b><div class="mut">From one or several Subtext JSON files. It merges: nothing you have is overwritten.</div><div style="margin-top:8px"><label class="btn" for="impFile" style="margin:0;color:var(--txt)">Choose files</label><input id="impFile" type="file" multiple accept=".json,application/json,text/plain" style="display:none"></div></div>
+      <div class="mrow"><b>Back up my quotes</b><div class="mut" id="bkStatus"></div><div class="row" style="margin-top:8px"><button id="exDl" class="btn go" type="button">Download file</button><button id="exSh" class="btn" type="button">Share file</button></div></div>
+      <div class="mrow"><b>Find duplicates</b><div class="mut">Finds copies and near-copies of a quote. You review each group and choose which to keep.</div><div style="margin-top:8px"><button id="dupBtn" class="btn" type="button">Find duplicates...</button></div></div>
+      <div class="mrow"><b>Reflection notes</b><div class="mut" id="notesTxt"></div><div class="row" style="margin-top:8px"><button id="dayBtn" class="btn" type="button">This day</button><button id="notesBtn" class="btn" type="button">All notes</button></div></div>
+      <div class="mrow" id="stRow" hidden><b>Where your quotes live</b><div class="mut" id="stNote"></div></div>
     </details>
-    <div class="mrow" style="border:0"><b>About</b><div class="mut" id="aboutTxt"></div></div>
+    <details class="mg" id="gLook"><summary>Look and feel<span>Theme, Icons, Stage look</span></summary>
+      <div class="mrow"><b>Theme</b><div class="seg" style="margin-top:8px" id="themeSeg"><button type="button" data-th="auto">Auto</button><button type="button" data-th="dark">Dark</button><button type="button" data-th="light">Light</button></div></div>
+      <div class="mrow"><b>Front screen icons</b><div class="mut">Choose which 5 buttons show under the quote. Translate is on by default; Share is in the quote menu.</div><div style="margin-top:8px"><button id="icBtn" class="btn" type="button">Choose icons</button></div></div>
+      <div class="mrow"><b>Stage look</b><div class="mut">Auto-play, animation, colours, background and picture. Reset gives the plain original Stage. Your quotes are not touched, and you can undo.</div><div style="margin-top:8px"><button id="rstBtn" class="btn" type="button">Reset to the plain original look</button></div></div>
+    </details>
+    <details class="mg" id="gSearch"><summary>Search<span>Smart search, Voice, AI, Translate</span></summary>
+      <div class="mrow" id="smRow"><b>Smart search</b><div class="mut" id="smInfo"></div><div id="smBox"></div></div>
+      <div class="mrow"><b>Voice search</b><div class="mut">Press the microphone in the search bar and speak. Your phone's speech service listens, so it needs the internet.</div><label class="mut" style="display:block;margin-top:8px">Second language (English is always there)</label><select id="vl2" aria-label="Second voice language"></select><label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="vauto"> Search as soon as I stop talking</label></div>
+      <div class="mrow"><b>AI search</b><div class="mut">How to ask an AI and bring its answer back.</div><div class="row" style="margin-top:8px"><button id="aiHelpBtn" class="btn" type="button">How AI search works</button></div></div>
+      <div class="mrow"><b>Translate to</b><div class="mut">Hebrew quotes go to English. Other quotes go to this language.</div><div class="chips" id="toChips" style="flex-wrap:wrap;margin-top:6px"></div></div>
+    </details>
+    <details class="mg" id="gSync"><summary>Sync (advanced)<span>PC app, Google Drive</span></summary>
+      <div class="mrow"><b>Sync with the PC app</b><div class="mut" id="syTxt"></div><div class="mut">Moves quotes, lists, favorites and translations both ways. Nothing is deleted or overwritten silently, and you see a preview first.</div><div class="row" style="margin-top:8px"><button id="sySave" class="btn go" type="button">Save sync file</button><label class="btn" for="syFile" style="margin:0;color:var(--txt)">Open sync file</label><input id="syFile" type="file" accept=".json,application/json,text/plain" style="display:none"></div><div id="syFolderRow" class="row" style="margin-top:8px"><button id="syPick" class="btn" type="button">Choose folder</button><button id="syNow" class="btn" type="button">Sync now</button><button id="syAutoB" class="chip" type="button" aria-pressed="false">Auto-save after changes</button><button id="syOpenB" class="chip" type="button" aria-pressed="false">Check on open</button></div></div>
+      <div class="mrow" id="gRow"><b>Google Drive sync (automatic)</b><div class="mut" id="gTxt"></div><div class="mut" id="gUri" style="word-break:break-all"></div><input id="gClient" placeholder="Google client ID" autocomplete="off" style="width:100%;margin-top:8px"><div class="row" style="margin-top:8px"><button id="gSaveId" class="btn" type="button">Save ID</button><button id="gIn" class="btn go" type="button">Sign in</button><button id="gNow" class="btn" type="button">Sync now</button><button id="gOut" class="btn" type="button">Sign out</button><button id="gAutoB" class="chip" type="button" aria-pressed="false">Auto-sync</button></div><div class="mut" style="margin-top:6px">Uses a hidden app folder in your Drive. A newer version is never merged without showing you a preview first. Deletions sync here and are Undo-able.</div></div>
+    </details>
+    <details class="mg" id="gApp"><summary>App<span>Starter quotes, Install, Welcome, Share, About</span></summary>
+      <div class="mrow"><b>Starter quotes</b><div class="mut" id="pkTxt"></div><div style="margin-top:8px"><button id="pkBtn" class="btn" type="button">Load starter pack</button></div></div>
+      <div class="mrow"><b>Install on the home screen</b><div class="mut" id="instTxt"></div><div style="margin-top:8px"><button id="instBtn" class="btn" type="button" hidden>Install</button></div></div>
+      <div class="mrow"><b>Setup</b><div class="mut">Run the welcome steps again.</div><div class="row" style="margin-top:8px"><button id="wzBtn" class="btn" type="button">Welcome steps</button></div></div>
+      <div class="mrow"><b>Share Subtext</b><div class="mut">A friend scans this with the phone camera to open the app.</div><div id="qrBox" style="width:180px;margin:10px 0;background:#fff;border-radius:8px;overflow:hidden"></div><div class="mut" style="word-break:break-all"></div><div style="margin-top:8px"><button id="qrCopy" class="btn" type="button">Copy link</button></div></div>
+      <div class="mrow" style="border:0"><b>About</b><div class="mut" id="aboutTxt"></div></div>
+    </details>
+    <details class="mg" id="gDanger"><summary>Danger zone<span>Clear my quotes</span></summary>
+      <div class="mrow"><b>Clear all my quotes</b><div class="mut">Removes every quote and list from this phone. You can undo right after.</div><div style="margin-top:8px"><button id="clrBtn" class="btn danger" type="button">Clear everything...</button></div></div>
+    </details>
   </section>
 
   <nav id="tabs" aria-label="Main">
@@ -346,7 +363,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.44.6';
+var VERSION = '0.45.0';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -2310,7 +2327,7 @@ upRemote(manual).then(function (r) {
 S.set.upLast = Date.now(); save();
 if (!r.sw) { if (manual) upShow('Could not read the version from the server.', true); return; }
 if (manual && r.ix && r.ix !== r.sw) { upShow('The uploaded files do not match: index.html is ' + r.ix + ' but sw.js is ' + r.sw + '. Upload both files again.', true); return; }
-var nw = vNum(r.sw) > vNum(VERSION); $('#moreDot').hidden = !nw; if (nw) { UP = r.sw; upShow(r.sw + ' is available (you have ' + VERSION + '). Your quotes are not touched. The app restarts once.', false, true); upBan(true); }
+var nw = vNum(r.sw) > vNum(VERSION); $('#moreDot').hidden = !nw; $('#upDot').hidden = !nw; if (nw) { UP = r.sw; upShow(r.sw + ' is available (you have ' + VERSION + '). Your quotes are not touched. The app restarts once.', false, true); upBan(true); }
 else { upBan(false); upGet('sublite_upfail', null); if (manual) upShow('You have the latest version (' + VERSION + ').'); }
 }, function () { if (manual) upShow('Could not check. Try again when the internet works.', true); });
 }
@@ -2447,7 +2464,7 @@ function smartAuto() { if (SMT.use !== 'best' || !SMT.e.best || SMT.busy) return
 function smLog(m) { var l = S.set.smLog || (S.set.smLog = []); l.push(new Date().toISOString().slice(5, 19).replace('T', ' ') + ' ' + m); while (l.length > 12) l.shift(); save(); }
 function smPersist() { try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().then(function (g) { smLog('storage persist ' + (g ? 'granted' : 'not granted')); }); } catch (_) {} }
 function smDetails() {
-var el = $('#smDet'); if (!el) return; if (el.textContent) { el.textContent = ''; return; } var i = smInst(), L = SMT.last || {}, o = ['Version ' + VERSION, 'Setting: ' + S.set.smart + '  installed: best ' + !!i.best + ', basic ' + !!i.basic, 'Running now: ' + (SMT.use || 'none') + '  (engines in memory: ' + (SMT.e.best ? 'best ' : '') + (SMT.e.basic ? 'basic' : '') + ')', 'Last search: ' + (L.q ? '"' + L.q + '" engine ' + L.eng + ', ' + L.st + ', meaning matches ' + L.n : 'none since start'), 'Scoring: ' + (window.SMDBG ? JSON.stringify(window.SMDBG) : 'none yet') + '  quotes read by Best: ' + (SMT.e.best && SMT.e.best.count ? SMT.e.best.count() : '-') + ' of ' + S.quotes.length, 'Error: ' + (SMT.err || 'none'), 'Log:'].concat(S.set.smLog || ['(empty)']);
+var el = $('#smDet'); if (!el) return; if (el.textContent) { el.textContent = ''; return; } var i = smInst(), L = SMT.last || {}, o = ['Version ' + VERSION, 'Setting: ' + S.set.smart + '  installed: best ' + !!i.best + ', basic ' + !!i.basic, 'Running now: ' + (SMT.use || 'none') + '  (engines in memory: ' + (SMT.e.best ? 'best ' : '') + (SMT.e.basic ? 'basic' : '') + ')', 'Last search: ' + (L.q ? '"' + L.q + '" engine ' + L.eng + ', ' + L.st + ', meaning matches ' + L.n : 'none since start'), 'Scoring: ' + (window.SMDBG ? JSON.stringify(window.SMDBG) : 'none yet') + '  quotes read by Best: ' + (SMT.e.best && SMT.e.best.count ? SMT.e.best.count() : '-') + ' of ' + S.quotes.length, 'Error: ' + (SMT.err || 'none'), 'Most used More rows: ' + (Object.keys(S.set.mu || {}).sort(function (a, b) { return S.set.mu[b] - S.set.mu[a]; }).slice(0, 8).map(function (k) { return k + ' ' + S.set.mu[k]; }).join(', ') || 'none yet'), 'Log:'].concat(S.set.smLog || ['(empty)']);
 el.textContent = o.join('\n'); if (!window.caches) return;
 caches.open('subtext-smart').then(function (c) { return c.keys(); }).then(function (k) { return (navigator.storage && navigator.storage.estimate ? navigator.storage.estimate() : Promise.resolve({})).then(function (e) { return (navigator.storage && navigator.storage.persisted ? navigator.storage.persisted() : Promise.resolve('?')).then(function (pe) { el.textContent += '\nFiles in cache: ' + k.length + ' (' + k.map(function (r) { return r.url.split('/').pop(); }).join(', ') + ')\nStorage kept by phone: ' + pe + (e.usage ? ', used ' + Math.round(e.usage / 1048576) + ' MB' : ''); }); }); }).catch(function (x) { el.textContent += '\nCache error: ' + x; });
 }
@@ -2626,11 +2643,16 @@ sheet('<h3>Clear everything?</h3><p class="mut">This removes all ' + S.quotes.le
 $('#clrNo').onclick = closeSheet; $('#clrYes').onclick = function () { closeSheet(); act('Everything cleared', function () { S.quotes = []; S.lists = []; S.set.src = { t: 'all', id: '' }; stageId = null; hist = []; touch(); }); };
 });
 };
+function mgInit() {
+var mg = S.set.mg || (S.set.mg = {});
+$$('#v-more details.mg').forEach(function (d) { if (mg[d.id]) d.open = true; d.addEventListener('toggle', function () { var m = S.set.mg || (S.set.mg = {}); if (!!m[d.id] !== d.open) { m[d.id] = d.open ? 1 : 0; save(); } }); });
+$('#v-more').addEventListener('click', function (e) { var r = e.target.closest ? e.target.closest('.mrow') : null, t = r && r.querySelector('b'); if (!t || !e.target.closest('button,label,.chip,input,select')) return; var u = S.set.mu || (S.set.mu = {}), k = t.textContent.slice(0, 40); u[k] = (u[k] || 0) + 1; save(); }, true);
+}
 function renderAll() { renderBanner(); if (cur === 'stage') renderStage(); else if (cur === 'lib') renderLib(); else if (cur === 'more') renderMore(); else if (cur === 'add') renderAdd(); }
 $$('[data-ic]').forEach(function (e) { e.innerHTML = ic(e.dataset.ic); });
 $$('#tabs button').forEach(function (b) { b.onclick = function () { if (b.dataset.v !== 'add' && E.id) clearForm(); show(b.dataset.v); }; });
 $('#sheetBg').addEventListener('click', function (e) { if (e.target.id === 'sheetBg') closeSheet(); });
-load(); SYNC.prime(); try { driveBoot(); } catch (_) {} tm.left = (S.set.timer || 0) * 1000; applyTheme(); applyLook(); show('home'); try { renderStage(); } catch (_) {} themesLoad();
+load(); mgInit(); SYNC.prime(); try { driveBoot(); } catch (_) {} tm.left = (S.set.timer || 0) * 1000; applyTheme(); applyLook(); show('home'); try { renderStage(); } catch (_) {} themesLoad();
 document.addEventListener('visibilitychange', timerSync);
 if (!window.__noWiz) setTimeout(function () { var go = function () { if (FRESH && !S.set.wiz && storageOk && !wizSeen() && standalone()) { wizSeen(1); S.set.wiz = 1; save(); wClose(); } else if (FRESH && !S.set.wiz && storageOk && !wizSeen()) { wizSeen(1); wiz(1); } else wClose(); }; if (inApp() && !appTold()) { appTold(1); wApp(go); } else go(); setTimeout(packCheck, 5000); }, 300);
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.body.classList.contains('disp')) setDisp(false); });
