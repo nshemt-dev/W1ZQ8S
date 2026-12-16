@@ -346,7 +346,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.44.0';
+var VERSION = '0.44.1';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -2355,8 +2355,8 @@ m.k = au.length && smByAu(m.q, au) ? 'a' : m.smart ? 'm' : (m.full || ex) ? 'e' 
 });
 r.sort(function (x, y) { return SMR[x.k] - SMR[y.k] || x.i - y.i; });
 var seen = {}, n = 0; r.forEach(function (m) { if (!seen[m.k]) { seen[m.k] = 1; n++; } });
-if (n < 2) r.forEach(function (m) { m.k = m.k + ''; m.nt = 1; });
-if (n > 1) { var qs = mq.join(' '), nm = au.map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1); }).join(' '); seen = {}; r.forEach(function (m) { if (seen[m.k]) return; seen[m.k] = 1; m.sec = m.k === 'a' ? '<b>' + esc(nm) + '</b> (matches your words)' : m.k === 'm' ? '<b>' + (au.length ? 'Others on ' : 'Close in meaning to ') + esc(qs) + '</b>' : m.k === 'e' ? '<b>Contain ' + esc(qs) + '</b> (exact words)' : '<b>Only some of your words</b>'; }); }
+if (!(p.words && p.words.length)) r.forEach(function (m) { m.nt = 1; });
+else if (r.length) { var qs = mq.join(' '), nm = au.map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1); }).join(' '); seen = {}; r.forEach(function (m) { if (seen[m.k]) return; seen[m.k] = 1; m.sec = m.k === 'a' ? '<b>' + esc(nm) + '</b> (matches your words)' : m.k === 'm' ? '<b>' + (au.length ? 'Others on ' : 'Close in meaning to ') + esc(qs) + '</b>' : m.k === 'e' ? '<b>Contain ' + esc(qs) + '</b> (exact words)' : '<b>Only some of your words</b>'; }); }
 if (r.length) r[0].s0 = 1;
 return r;
 }
