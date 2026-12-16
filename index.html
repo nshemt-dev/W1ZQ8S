@@ -344,7 +344,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.43.1';
+var VERSION = '0.43.2';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -2310,7 +2310,7 @@ function upGo() {
 upGet('sublite_upgoal', UP); upShow('Updating...'); var p = [], done = function () { location.replace(location.pathname + '?u=' + Date.now()); };
 try {
 if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) p.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); }));
-if (window.caches) p.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }));
+if (window.caches) p.push(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== 'subtext-smart'; }).map(function (k) { return caches.delete(k); })); }));
 } catch (_) {}
 Promise.all(p).then(done, done);
 }
