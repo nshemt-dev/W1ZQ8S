@@ -245,6 +245,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #pkBox.act #pkDone{display:flex;position:absolute;right:8px;bottom:6px;width:38px;height:38px;border-radius:50%;background:var(--acc);color:var(--accTxt);border:0;align-items:center;justify-content:center;padding:0}
 #pkBox.act #pkClr{position:absolute;right:10px;top:12px;width:22px;height:22px;border-radius:50%;background:var(--line);color:var(--card2);align-items:center;justify-content:center;padding:0}#pkBox.act #pkClr svg{width:12px;height:12px;stroke-width:3}#pkBox.act #pkClr:not([hidden]){display:flex}
 #pkBox.libBar{min-height:56px;box-shadow:none}#pkRecent{margin:2px 0 6px}#pkRecent[hidden]{display:none}
+.smOpt{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:10px 12px;margin:10px 0}.smOpt.use{border:2px solid var(--acc)}.smTag{display:inline-block;font-size:11px;border:1px solid var(--acc);color:var(--acc);border-radius:99px;padding:1px 8px;margin-left:8px}.sm2{font-size:13px;margin-top:2px}
 </style>
 </head>
 <body>
@@ -311,7 +312,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <div class="mrow"><b>Front screen icons</b><div class="mut">Choose which 5 buttons show under the quote. Translate is on by default; Share is in the quote menu.</div><div style="margin-top:8px"><button id="icBtn" class="btn" type="button">Choose icons</button></div></div>
     <div class="mrow"><b>Stage look</b><div class="mut">Auto-play, animation, colours, background and picture. Reset gives the plain original Stage. Your quotes are not touched, and you can undo.</div><div style="margin-top:8px"><button id="rstBtn" class="btn" type="button">Reset to the plain original look</button></div></div>
     <div class="mrow" id="stRow" hidden><b>Where your quotes live</b><div class="mut" id="stNote"></div></div>
-    <div class="mrow" id="smRow"><b>Smart search</b><div class="mut" id="smInfo"></div><div id="smBarW" class="smBarW" hidden><i id="smBar"></i></div><div class="row" style="margin-top:8px"><button id="smGo" class="btn go" type="button">Download smart search</button><button id="smDel" class="btn" type="button" hidden>Remove</button></div></div>
+    <div class="mrow" id="smRow"><b>Smart search</b><div class="mut" id="smInfo"></div><div id="smBox"></div></div>
     <div class="mrow"><b>Updates</b><div class="mut" id="upInfo"></div><div class="row" style="margin-top:8px"><button id="upBtn" class="btn" type="button">Check for updates</button><button id="upDo" class="btn go" type="button" hidden>Update now</button></div><label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="upAuto"> Check when I open the app (once a day)</label></div>
     <div class="mrow"><b>Voice search</b><div class="mut">Press the microphone in the search bar and speak. Your phone's speech service listens, so it needs the internet.</div><label class="mut" style="display:block;margin-top:8px">Second language (English is always there)</label><select id="vl2" aria-label="Second voice language"></select><label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="vauto"> Search as soon as I stop talking</label></div>
     <div class="mrow"><b>AI search</b><div class="mut">How to ask an AI and bring its answer back.</div><div class="row" style="margin-top:8px"><button id="aiHelpBtn" class="btn" type="button">How AI search works</button></div></div>
@@ -336,7 +337,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.40.0';
+var VERSION = '0.41.0';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -416,7 +417,7 @@ var s = sget(K.s, {}); S.set = Object.assign(S.set, s || {}); bgPic = sget(K.bg,
 if (!S.set.src || typeof S.set.src !== 'object') S.set.src = { t: 'all', id: '' };
 FRESH = q == null; if (q == null) save();
 }
-function save() { try { syncStamp(); } catch (_) {} sset(K.q, S.quotes); sset(K.l, S.lists); sset(K.n, S.notes); sset(K.m, S.moods); sset(K.s, S.set); try { syncAuto(); } catch (_) {} try { driveAuto(); } catch (_) {} }
+function save() { try { syncStamp(); } catch (_) {} sset(K.q, S.quotes); sset(K.l, S.lists); sset(K.n, S.notes); sset(K.m, S.moods); sset(K.s, S.set); try { syncAuto(); } catch (_) {} try { driveAuto(); } catch (_) {} try { smartAuto(); } catch (_) {} }
 function touch(n) { S.set.changes = (S.set.changes || 0) + (n || 1); }
 var toastT = 0;
 function toast(msg, undo) {
@@ -2309,32 +2310,82 @@ else { upGet('sublite_upfail', g); setTimeout(function () { toast('The update di
 function upAuto() { if (S.set.upAuto !== false && Date.now() - (S.set.upLast || 0) > 18e5) upCheck(false); }
 setTimeout(upAuto, 3000); document.addEventListener('visibilitychange', function () { if (!document.hidden) upAuto(); });
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) {}
-var SMT = { m: null, busy: false, p: 0, err: '' };
-function smartOn() { return !!SMT.m; }
-function smartBoot() { if (!S.set.smart || SMT.m) return; lazy('smart').then(function (m) { return m.smLoad().then(function (ok) { if (ok) { SMT.m = m; try { renderMore(); } catch (_) {} } else { S.set.smart = false; save(); } }); }, function () {}); }
+var SMT = { use: '', e: { best: null, basic: null }, busy: '', p: 0, step: '', err: '', cnt: 0, tot: 0, eta: 0, pq: '', t: 0, ta: 0 };
+var SMN = { best: 'Best', basic: 'Basic' }, SMM = { best: 'smartnn', basic: 'smart' };
+function smartOn() { return !!SMT.e[SMT.use]; }
+function smInst() { var i = S.set.smI; if (!i) i = S.set.smI = { best: false, basic: false }; if (S.set.smart === true) { S.set.smart = 'basic'; i.basic = true; } return i; }
+function smartRefresh() { try { if (SRAPI) SRAPI.redraw(); } catch (_) {} try { if (!$('#v-lib').hidden) renderLib(); if ($('#pkList')) pkDraw(); } catch (_) {} }
 function smartMerge(q, words, p) {
-if (!SMT.m || !p.words.length || p.auth.length || p.fav || p.tr || p.he || p.short || p.long || (p.themes && p.themes.length)) return words;
-var r = SMT.m.smRank(q); if (!r.length) return words; var out = [], seen = {};
+var E = SMT.e[SMT.use]; if (!E || !p.words.length || p.auth.length || p.fav || p.tr || p.he || p.short || p.long || (p.themes && p.themes.length)) return words;
+var r = E.rank(q);
+if (r === null) { if (E.prep && SMT.pq !== q) { SMT.pq = q; clearTimeout(SMT.t); SMT.t = setTimeout(function () { E.prep(q).then(function () { if (SMT.pq === q) { SMT.pq = ''; smartRefresh(); } }, function () {}); }, 250); } return words; }
+if (!r.length) return words; var out = [], seen = {};
 r.forEach(function (h) { var x = byId(h.id); if (x) { seen[h.id] = 1; out.push({ q: x, sc: 100 + h.s * 10, full: true, smart: true }); } });
 words.forEach(function (m) { if (!seen[m.q.id]) out.push(m); }); return out;
 }
-function smartGo(done) {
-if (SMT.busy) return; SMT.busy = true; SMT.p = 0; SMT.err = ''; smartRender();
-lazy('smart').then(function (m) { return m.smDownload(function (p) { SMT.p = p; smartRender(); }).then(function () { SMT.m = m; S.set.smart = true; save(); }); }).then(function () { SMT.busy = false; smartRender(); toast('Smart search is ready'); if (done) done(); }, function () { SMT.busy = false; SMT.err = 'Could not download. Check the internet and try again.'; smartRender(); if (done) done(); });
+function smartLoad(id) {
+return lazy(SMM[id]).then(function (m) {
+if (id === 'basic') return m.smLoad().then(function (ok) { if (!ok) throw new Error('missing'); SMT.e.basic = { rank: m.smRank, prep: null }; });
+return m.nnLoad().then(function () { SMT.e.best = { rank: m.nnRank, prep: m.nnQuery, sync: m.nnSync, count: m.nnCount, unload: m.nnUnload }; smartSync(); });
+});
+}
+function smartSync() {
+var E = SMT.e.best; if (!E || SMT.use !== 'best' || SMT.busy === 'best') return;
+E.sync(function (d, t, eta) { SMT.cnt = d; SMT.tot = t; SMT.eta = eta; SMT.step = 'sync'; smartRender(); }).then(function () { SMT.step = ''; smartRender(); smartRefresh(); }, function () { SMT.step = ''; });
+}
+function smartUse(id) {
+var i = smInst(); if (!i[id]) return Promise.resolve(); var other = id === 'best' ? 'basic' : 'best';
+return smartLoad(id).then(function () {
+SMT.use = id; S.set.smart = id; save(); if (SMT.e[other]) { if (SMT.e[other].unload) SMT.e[other].unload(); SMT.e[other] = null; } SMT.err = ''; smartRender(); smartRefresh();
+}, function () { i[id] = false; save(); SMT.err = SMN[id] + ' could not start. Download it again.'; smartRender(); });
+}
+function smartGet(id) {
+if (SMT.busy) return; SMT.busy = id; SMT.p = 0; SMT.err = ''; SMT.step = 'dl'; smartRender(); var i = smInst();
+var prog = function (p) { SMT.p = p; smartRender(); };
+lazy(SMM[id]).then(function (m) {
+if (id === 'basic') return m.smDownload(prog);
+return m.nnDownload(prog);
+}).then(function () { i[id] = true; save(); SMT.step = id === 'best' ? 'sync' : ''; SMT.cnt = 0; SMT.tot = 0; smartRender(); return smartLoad(id); })
+.then(function () {
+if (id !== 'best') return; var E = SMT.e.best; SMT.cnt = 0; SMT.tot = 1;
+return E.sync(function (d, t, eta) { SMT.cnt = d; SMT.tot = t; SMT.eta = eta; smartRender(); });
+}).then(function () { SMT.busy = ''; SMT.step = ''; return smartUse(id); }).then(function () { toast(SMN[id] + ' is ready'); })
+.catch(function (e) { SMT.busy = ''; SMT.step = ''; SMT.err = /cancel/.test(e && e.message) ? '' : 'Could not finish. Check the internet and try again.'; smartRender(); });
+}
+function smartCancel() { lazy('smartnn').then(function (m) { m.nnCancel(); }, function () {}); }
+function smartDel(id) {
+var i = smInst(); if (SMT.busy === id) return;
+lazy(SMM[id]).then(function (m) { return id === 'basic' ? m.smRemove() : m.nnRemove(); }).then(function () {
+i[id] = false; if (SMT.e[id]) { if (SMT.e[id].unload) SMT.e[id].unload(); SMT.e[id] = null; }
+var other = id === 'best' ? 'basic' : 'best';
+if (SMT.use === id) { SMT.use = ''; S.set.smart = false; if (i[other]) return smartUse(other); }
+}).then(function () { save(); smartRender(); smartRefresh(); toast(SMN[id] + ' removed'); }, function () {});
 }
 function smartRender() {
-var i = $('#smInfo'); if (!i) return; var on = smartOn();
-$('#smBarW').hidden = !SMT.busy; $('#smBar').style.width = Math.round(SMT.p * 100) + '%'; $('#smGo').hidden = on || SMT.busy; $('#smDel').hidden = !on || SMT.busy;
-i.textContent = SMT.busy ? 'Downloading... ' + Math.round(SMT.p * 100) + '%' : SMT.err ? SMT.err : on ? 'On. Works without internet. Your quotes are searched by meaning (English words).' : 'Find quotes by meaning, for example "something for when I am nervous". English only for now. One time download of about 3 MB, then it works offline. Your quotes never leave the phone.';
-i.style.color = SMT.err ? 'var(--danger)' : ''; var o = $('#smOffer'); if (o && (on || SMT.busy)) o.remove();
+var box = $('#smBox'); if (!box) return; var i = smInst(), h = '';
+$('#smInfo').textContent = SMT.err || (SMT.use ? 'Using ' + SMN[SMT.use] + '.' + (SMT.use === 'best' && SMT.step === 'sync' && SMT.tot ? ' Reading your quotes: ' + SMT.cnt + ' of ' + SMT.tot + '...' : '') : 'Off. Find quotes by meaning, e.g. "something for when I am nervous". English only for now. Works without internet after the download. Your quotes never leave the phone.');
+$('#smInfo').style.color = SMT.err ? 'var(--danger)' : '';
+['best', 'basic'].forEach(function (id) {
+var use = SMT.use === id, busy = SMT.busy === id, big = id === 'best', mb = big ? 38 : 3, d = '';
+if (busy) {
+if (SMT.step === 'sync' && !SMT.tot) d = 'Step 2 of 2: starting the engine...<div class="smBarW"><i style="width:0"></i></div><button class="btn" type="button" data-sm="cancel">Cancel</button>';
+else if (SMT.step === 'sync') d = 'Step 2 of 2: reading your quotes ' + SMT.cnt + ' of ' + SMT.tot + (SMT.eta > 2 ? ' (about ' + Math.round(SMT.eta) + ' s left)' : '') + '.<div class="smBarW"><i style="width:' + Math.round(SMT.tot ? SMT.cnt / SMT.tot * 100 : 0) + '%"></i></div>';
+else d = (big ? 'Step 1 of 2: downloading ' : 'Downloading ') + Math.round(SMT.p * mb) + ' of ' + mb + ' MB.<div class="smBarW"><i style="width:' + Math.round(SMT.p * 100) + '%"></i></div>';
+d += '<button class="btn" type="button" data-sm="cancel">Cancel</button>';
+} else if (i[id]) d = mb + ' MB on this phone.' + (big && use && SMT.step !== 'sync' && SMT.e.best ? ' ' + SMT.e.best.count() + ' quotes read.' : '') + '<div class="row" style="margin-top:6px">' + (use ? '' : '<button class="btn go" type="button" data-sm="use:' + id + '">Use ' + SMN[id] + '</button>') + '<button class="btn" type="button" data-sm="del:' + id + '">Remove' + (use ? ' (frees ' + mb + ' MB)' : '') + '</button></div>';
+else d = (big ? 'Most accurate. Download 38 MB, then it reads your quotes once (about 40 seconds for 3,000).' : 'Lighter and instant. Download 3 MB. Rougher results on big libraries.') + '<div class="row" style="margin-top:6px"><button class="btn' + (big ? ' go' : '') + '" type="button" data-sm="get:' + id + '"' + (SMT.busy ? ' disabled' : '') + '>Download ' + SMN[id] + '</button></div>';
+h += '<div class="smOpt' + (use ? ' use' : '') + '"><b>' + SMN[id] + '</b>' + (use ? '<span class="smTag">in use</span>' : big && !i.best ? '<span class="smTag">recommended</span>' : '') + '<div class="mut sm2">' + d + '</div></div>';
+});
+box.innerHTML = h; var o = $('#smOffer'); if (o && (SMT.use || SMT.busy)) o.remove();
 }
 function smartOffer() {
-if (S.set.smart || S.set.smOffer || S.quotes.length <= 50 || $('#smOffer') || $('#v-home').hidden) return;
-var e = document.createElement('div'); e.id = 'smOffer'; e.className = 'upBan'; e.innerHTML = '<b>Search by meaning?</b> One time download, about 3 MB, then it works offline.<br><button class="btn go sm" id="smOfGo" type="button">Download</button><button class="btn sm" id="smOfNo" type="button">Not now</button>';
-$('#v-home').insertBefore(e, $('#banner')); $('#smOfGo').onclick = function () { smartGo(); }; $('#smOfNo').onclick = function () { S.set.smOffer = 1; save(); e.remove(); };
+var i = smInst(); if (SMT.use || i.best || i.basic || S.set.smOffer || S.quotes.length <= 50 || $('#smOffer') || $('#v-home').hidden) return;
+var e = document.createElement('div'); e.id = 'smOffer'; e.className = 'upBan'; e.innerHTML = '<b>Search by meaning?</b> Works offline after one download.<br><button class="btn go sm" id="smOfGo" type="button">Download Best (38 MB)</button><button class="btn sm" id="smOfSm" type="button">Smaller: Basic (3 MB)</button><button class="btn sm" id="smOfNo" type="button">Not now</button>';
+$('#v-home').insertBefore(e, $('#banner')); $('#smOfGo').onclick = function () { smartGet('best'); }; $('#smOfSm').onclick = function () { smartGet('basic'); }; $('#smOfNo').onclick = function () { S.set.smOffer = 1; save(); e.remove(); };
 }
-$('#smGo').onclick = function () { smartGo(); };
-$('#smDel').onclick = function () { SMT.m && SMT.m.smRemove(); SMT.m = null; S.set.smart = false; save(); smartRender(); toast('Smart search removed'); };
+function smartAuto() { if (SMT.use !== 'best' || !SMT.e.best || SMT.busy) return; clearTimeout(SMT.ta); SMT.ta = setTimeout(smartSync, 5000); }
+function smartBoot() { var i = smInst(), u = S.set.smart; if (u === 'best' || u === 'basic') { if (i[u]) smartLoad(u).then(function () { SMT.use = u; smartRender(); smartRefresh(); }, function () { i[u] = false; S.set.smart = false; save(); smartRender(); }); } smartRender(); }
+$('#smBox').addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('[data-sm]') : null; if (!b) return; var a = b.dataset.sm.split(':'); if (a[0] === 'get') smartGet(a[1]); else if (a[0] === 'use') smartUse(a[1]); else if (a[0] === 'del') smartDel(a[1]); else smartCancel(); });
 var smRM = renderMore; renderMore = function () { smRM(); smartRender(); };
 setTimeout(smartBoot, 1200); setTimeout(smartOffer, 6000);
 function lbBind(box, ta, done, clr, rec) {
@@ -2512,7 +2563,7 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && do
 $('#pasteBtn').onclick = pasteSheet;
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) {}
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
-window.Lite = { renderLib: renderLib, lazy: lazy, lazyAll: function () { return Promise.all(['dup', 'shpic', 'qr', 'smart'].map(function (n) { return lazy(n).then(function (m) { Object.keys(m).forEach(function (k) { window.Lite[k] = m[k]; }); }); })); }, wiz: wiz, wApp: wApp, inApp: inApp, instBan: instBan, themesLoad: themesLoad, themeScan: themeScan, packLoad: packLoad, packCheck: packCheck, renderBanner: renderBanner, deferSet: function (v) { deferred = v; }, goBack: goBack, backPress: backPress, srchRun: srchRun, srchParse: srchParse, srchOnline: srchOnline, onQueue: function () { return ONQ.length; }, onSeen: function () { return ONSEEN.length; }, onReset: function () { ONQ = []; ONSEEN = []; }, aiParse: aiParse, wasSeen: wasSeen, seenReset: function () { SEENC = []; try { localStorage.removeItem(SEENK); } catch (_) {} }, dupOf: function (t) { return dupOf(t); }, aiState: function () { return { i: AIQ.pos, n: AIQ.list.length }; }, onRun: onRun, onAdd: onAdd, wqLines: wqLines, srchFuzzy: srchFuzzy, srchSheet: srchSheet, fiList: fiList, fiSheet: fiSheet, MODES: MODES, modeList: modeList, moodScore: moodScore, moodPick: moodPick, timePick: timePick, surprisePick: surprisePick, startMode: startMode, setMark: setMark, moodSheet: moodSheet, markSheet: markSheet, moodsData: moodsData, mergeMoods: mergeMoods, moodsNew: moodsNew, seenBump: seenBump, notesOf: notesOf, addNote: addNote, editNote: editNote, delNote: delNote, noteTotal: noteTotal, mergeNotes: mergeNotes, notesNew: notesNew, thisDay: thisDay, orphanNotes: orphanNotes, notesSheet: notesSheet, allNotesSheet: allNotesSheet, daySheet: daySheet, related: related, relatedSheet: relatedSheet, quoteSheet: quoteSheet, importFiles: importFiles, pkOpen: pkOpen, pkChosen: pkChosen, SEL: SEL, selToggleMode: selToggleMode, selTap: selTap, selList: selList, selAddTo: selAddTo, selFav: selFav, libNewList: libNewList, scInfo: scInfo, scTo: scTo, scRefresh: scRefresh, wordsOf: wordsOf, inLen: inLen, lenText: lenText, libLenSheet: libLenSheet, playLenSheet: playLenSheet, playLen: playLen, SYD: SYD, driveSync: driveSync, driveCheck: driveCheck, renderGoogle: renderGoogle, SYNC: SYNC, syncPreview: syncPreview, syncOpenText: syncOpenText, syBundle: syBundle, syncSaveFile: syncSaveFile, trSave: trSave, trTarget: trTarget, trTo: trTo, trRemove: trRemove, trIdx: trIdx, trSheet: trSheet, resetLook: resetLook, bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
+window.Lite = { renderLib: renderLib, lazy: lazy, lazyAll: function () { return Promise.all(['dup', 'shpic', 'qr', 'smart', 'smartnn'].map(function (n) { return lazy(n).then(function (m) { Object.keys(m).forEach(function (k) { window.Lite[k] = m[k]; }); }); })); }, wiz: wiz, wApp: wApp, inApp: inApp, instBan: instBan, themesLoad: themesLoad, themeScan: themeScan, packLoad: packLoad, packCheck: packCheck, renderBanner: renderBanner, deferSet: function (v) { deferred = v; }, goBack: goBack, backPress: backPress, srchRun: srchRun, srchParse: srchParse, srchOnline: srchOnline, onQueue: function () { return ONQ.length; }, onSeen: function () { return ONSEEN.length; }, onReset: function () { ONQ = []; ONSEEN = []; }, aiParse: aiParse, wasSeen: wasSeen, seenReset: function () { SEENC = []; try { localStorage.removeItem(SEENK); } catch (_) {} }, dupOf: function (t) { return dupOf(t); }, aiState: function () { return { i: AIQ.pos, n: AIQ.list.length }; }, onRun: onRun, onAdd: onAdd, wqLines: wqLines, srchFuzzy: srchFuzzy, srchSheet: srchSheet, fiList: fiList, fiSheet: fiSheet, MODES: MODES, modeList: modeList, moodScore: moodScore, moodPick: moodPick, timePick: timePick, surprisePick: surprisePick, startMode: startMode, setMark: setMark, moodSheet: moodSheet, markSheet: markSheet, moodsData: moodsData, mergeMoods: mergeMoods, moodsNew: moodsNew, seenBump: seenBump, notesOf: notesOf, addNote: addNote, editNote: editNote, delNote: delNote, noteTotal: noteTotal, mergeNotes: mergeNotes, notesNew: notesNew, thisDay: thisDay, orphanNotes: orphanNotes, notesSheet: notesSheet, allNotesSheet: allNotesSheet, daySheet: daySheet, related: related, relatedSheet: relatedSheet, quoteSheet: quoteSheet, importFiles: importFiles, pkOpen: pkOpen, pkChosen: pkChosen, SEL: SEL, selToggleMode: selToggleMode, selTap: selTap, selList: selList, selAddTo: selAddTo, selFav: selFav, libNewList: libNewList, scInfo: scInfo, scTo: scTo, scRefresh: scRefresh, wordsOf: wordsOf, inLen: inLen, lenText: lenText, libLenSheet: libLenSheet, playLenSheet: playLenSheet, playLen: playLen, SYD: SYD, driveSync: driveSync, driveCheck: driveCheck, renderGoogle: renderGoogle, SYNC: SYNC, syncPreview: syncPreview, syncOpenText: syncOpenText, syBundle: syBundle, syncSaveFile: syncSaveFile, trSave: trSave, trTarget: trTarget, trTo: trTo, trRemove: trRemove, trIdx: trIdx, trSheet: trSheet, resetLook: resetLook, bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
 })();
 </script>
 </body>
