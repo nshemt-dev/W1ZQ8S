@@ -252,6 +252,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @keyframes hmPulse{0%{transform:scale(1);opacity:.8}10%{transform:scale(1.75);opacity:0}100%{transform:scale(1.75);opacity:0}}
 #v-home.typing .hmFab.pulse::after{animation:none}
 @media (prefers-reduced-motion:reduce){.hmFab.pulse::after{animation:none}.hmFab.pulse{opacity:.85}}
+.qtag{float:inline-end;font-size:11px;border:1px solid var(--acc);color:var(--acc);border-radius:10px;padding:1px 8px;margin-inline-start:8px}.qtag.m{border-color:var(--mut);color:var(--mut)}.qcard mark{background:rgba(45,212,191,.28);color:inherit;border-radius:3px}
 </style>
 </head>
 <body>
@@ -343,7 +344,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.42.1';
+var VERSION = '0.43.0';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -1860,7 +1861,7 @@ var B = function (id, ico, lab, cls, dis) { return '<button class="tb' + (cls ? 
 if (!selMode) h += '<button class="btn go grow" id="srPlay" type="button">&#9654; Play these ' + N + '</button><button class="btn" id="srSel" type="button">Select...</button>';
 else h += B('srPlay', '&#9654;', 'Play', off ? '' : 'go', off) + B('srFav', '&#9825;', 'Favorite', '', off) + B('srList', '&#65291;', 'List', '', off) + '</div><div class="row tbr"><button class="tb" id="srAllSel" type="button">Select all</button><button class="tb" id="srNone" type="button">None</button><button class="tb" id="srSel" type="button">Done</button>';
 h += '</div>';
-cur.slice(from, shown).forEach(function (m) { var f = !!m.q.favorite; h += (m.sep ? smartSep(m) : '') + '<div class="srow qcard" data-id="' + esc(m.q.id) + '">' + (selMode ? '<span class="srck">' + (sel[m.q.id] ? '&#9745;' : '&#9744;') + '</span>' : '') + '<span class="grow" dir="auto">' + esc(m.q.text) + '<div class="mut">' + esc(m.q.attribution || '') + '</div>' + (selMode ? '' : '<div class="qa"><button type="button" class="' + (f ? 'on' : '') + '" data-qf="' + esc(m.q.id) + '" aria-label="Favorite">' + ic('heart', f) + '</button><button type="button" data-ql="' + esc(m.q.id) + '" aria-label="Add to a list">' + ic('plus') + '</button></div>') + '</span></div>'; });
+cur.slice(from, shown).forEach(function (m) { var f = !!m.q.favorite; h += smartSec(m) + '<div class="srow qcard" data-id="' + esc(m.q.id) + '">' + (selMode ? '<span class="srck">' + (sel[m.q.id] ? '&#9745;' : '&#9744;') + '</span>' : '') + '<span class="grow" dir="auto">' + smartTag(m) + smartHi(m) + '<div class="mut">' + esc(m.q.attribution || '') + '</div>' + (selMode ? '' : '<div class="qa"><button type="button" class="' + (f ? 'on' : '') + '" data-qf="' + esc(m.q.id) + '" aria-label="Favorite">' + ic('heart', f) + '</button><button type="button" data-ql="' + esc(m.q.id) + '" aria-label="Add to a list">' + ic('plus') + '</button></div>') + '</span></div>'; });
 if (N > PS) h += '<div class="row" style="margin-top:8px;gap:6px"><button class="btn grow" id="srPrev" type="button"' + (pg ? '' : ' disabled') + '>&lsaquo; Prev</button><span class="mut" style="flex:1;text-align:center">' + (from + 1) + '-' + shown + ' of ' + N + '</span><button class="btn grow" id="srNext" type="button"' + (shown < N ? '' : ' disabled') + '>Next &rsaquo;</button></div>';
 h += '<div class="mut" style="margin-top:8px;font-size:12px">' + (selMode ? 'Tick quotes, then press Play, Favorite or List.' : '') + '</div>';
 if (wd > 0) h += '<button class="chip" type="button" id="srWide" style="margin-top:8px">+ ' + wd + ' more that match only some of your words</button>';
@@ -2331,11 +2332,30 @@ function smartOn() { return !!SMT.e[SMT.use]; }
 function smInst() { var i = S.set.smI; if (!i) i = S.set.smI = { best: false, basic: false }; if (S.set.smart === true) { S.set.smart = 'basic'; i.basic = true; } return i; }
 function smartRefresh() { try { if (SRAPI) SRAPI.redraw(); } catch (_) {} try { if (!$('#v-lib').hidden) renderLib(); if ($('#pkList')) pkDraw(); } catch (_) {} }
 function smAuthors() { if (SMT.an !== S.quotes.length) { var m = {}; S.quotes.forEach(function (x) { norm(x.attribution || '').split(' ').forEach(function (t) { if (t.length > 3) m[t] = 1; }); }); SMT.am = m; SMT.an = S.quotes.length; } return SMT.am; }
-function smartSep(m) { return '<div class="mut" style="font-size:12px;border-top:2px solid var(--acc);padding-top:6px;margin:8px 0 2px">Others on ' + esc(m.sep) + '</div>'; }
+function smTokMatch(w, t) { return t === w || (w.length > 3 && t.length > 3 && (t.indexOf(w) === 0 || w.indexOf(t) === 0)); }
+function smIsAu(w) { var am = smAuthors(); if (am[w]) return true; if (w.length < 4) return false; for (var t in am) if (smTokMatch(w, t)) return true; return false; }
+function smByAu(x, au) { var ts = norm(x.attribution || '').split(' '); return au.every(function (w) { return ts.some(function (t) { return smTokMatch(w, t); }); }); }
 function smartWait(E, q) { if (E.prep && SMT.pq !== q) { SMT.pq = q; clearTimeout(SMT.t); SMT.t = setTimeout(function () { E.prep(q).then(function () { if (SMT.pq === q) { SMT.pq = ''; smartRefresh(); } }, function () {}); }, 250); } }
+var SMK = { a: 'Author', m: 'Meaning', e: 'Exact', p: 'Some words' }, SMR = { a: 0, m: 1, e: 2, p: 3 };
 function smartMerge(q, words, p) {
+var r = smMerge(q, words, p), au = [], mq = p.words || [];
+if (p.words && p.words.length && !p.auth.length) { au = p.words.filter(smIsAu); mq = p.words.filter(function (w) { return !smIsAu(w); }); if (!mq.length) mq = []; }
+if (au.length && !mq.length) { var have = {}, add = 0; r.forEach(function (m) { have[m.q.id] = 1; }); S.quotes.forEach(function (x) { if (add < 30 && !have[x.id] && smByAu(x, au)) { add++; r.push({ q: x, sc: 1, full: true }); } }); }
+r.forEach(function (m, i) {
+var t = ' ' + norm(m.q.text) + ' ', ex = mq.length && mq.every(function (w) { return t.indexOf(' ' + w) >= 0; });
+m.k = au.length && smByAu(m.q, au) ? 'a' : m.smart ? 'm' : (m.full || ex) ? 'e' : 'p'; m.i = i; m.hw = m.k === 'e' || m.k === 'a' ? mq : null; m.sec = '';
+});
+r.sort(function (x, y) { return SMR[x.k] - SMR[y.k] || x.i - y.i; });
+var seen = {}, n = 0; r.forEach(function (m) { if (!seen[m.k]) { seen[m.k] = 1; n++; } });
+if (n > 1) { var qs = mq.join(' '), nm = au.map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1); }).join(' '); seen = {}; r.forEach(function (m) { if (seen[m.k]) return; seen[m.k] = 1; m.sec = m.k === 'a' ? '<b>' + esc(nm) + '</b> (matches your words)' : m.k === 'm' ? '<b>' + (au.length ? 'Others on ' : 'Close in meaning to ') + esc(qs) + '</b>' : m.k === 'e' ? '<b>Contain ' + esc(qs) + '</b> (exact words)' : '<b>Only some of your words</b>'; }); }
+return r;
+}
+function smartSec(m) { return m.sec ? '<div class="mut" style="font-size:12px;border-top:2px solid var(--acc);padding-top:6px;margin:8px 0 2px">' + m.sec + '</div>' : ''; }
+function smartTag(m) { return m.k ? '<span class="qtag' + (m.k === 'm' || m.k === 'p' ? ' m' : '') + '">' + SMK[m.k] + '</span>' : ''; }
+function smartHi(m) { var t = m.q.text; if (!m.hw || !m.hw.length) return esc(t); try { var re = new RegExp('(' + m.hw.filter(function (w) { return w.length > 2; }).map(function (w) { return w.replace(/[^a-z0-9]/gi, ''); }).filter(Boolean).join('|') + ')', 'ig'); return t.split(re).map(function (x, i) { return i % 2 ? '<mark>' + esc(x) + '</mark>' : esc(x); }).join(''); } catch (_) { return esc(t); } }
+function smMerge(q, words, p) {
 var E = SMT.e[SMT.use]; if (!E || !p.words.length || p.auth.length || p.fav || p.tr || p.he || p.short || p.long || (p.themes && p.themes.length)) return words;
-var am = smAuthors(), au = p.words.filter(function (w) { return am[w]; }), mq = p.words.filter(function (w) { return !am[w]; }).join(' '), byAu = function (x) { var t = ' ' + norm(x.attribution || '') + ' '; return au.every(function (w) { return t.indexOf(' ' + w + ' ') >= 0; }); };
+var am = smAuthors(), au = p.words.filter(smIsAu), mq = p.words.filter(function (w) { return !smIsAu(w); }).join(' '), byAu = function (x) { return smByAu(x, au); };
 if (!au.length || !mq) { mq = p.words.join(' '); au = []; }
 var r = E.rank(mq, au.length ? true : false);
 if (r === null) { smartWait(E, mq); return words; }
