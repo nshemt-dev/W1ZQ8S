@@ -247,11 +247,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #pkBox.libBar{min-height:56px;box-shadow:none}#pkRecent{margin:2px 0 6px}#pkRecent[hidden]{display:none}
 .smOpt{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:10px 12px;margin:10px 0}.smOpt.use{border:2px solid var(--acc)}.smTag{display:inline-block;font-size:11px;border:1px solid var(--acc);color:var(--acc);border-radius:99px;padding:1px 8px;margin-left:8px}.sm2{font-size:13px;margin-top:2px}
 
-.srHint span{display:inline-block;will-change:transform}.srHint.still{text-overflow:ellipsis}
-.hmFab.pulse::after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid var(--acc);opacity:0;pointer-events:none;animation:hmPulse 7s ease-out infinite}
-@keyframes hmPulse{0%{transform:scale(1);opacity:.8}10%{transform:scale(1.75);opacity:0}100%{transform:scale(1.75);opacity:0}}
-#v-home.typing .hmFab.pulse::after{animation:none}
-@media (prefers-reduced-motion:reduce){.hmFab.pulse::after{animation:none}.hmFab.pulse{opacity:.85}}
+.srHint span{display:inline-block}.srHint.still{text-overflow:ellipsis}
+.hmFab.pulse{animation:hmPulse 7s ease-out infinite}
+@keyframes hmPulse{0%{box-shadow:0 0 0 0 rgba(45,212,191,.75)}10%{box-shadow:0 0 0 14px rgba(45,212,191,0)}100%{box-shadow:0 0 0 14px rgba(45,212,191,0)}}
+#v-home.typing .hmFab.pulse,body.noPulse .hmFab.pulse{animation:none}
+@media (prefers-reduced-motion:reduce){.hmFab.pulse{animation:none;opacity:.85}}
 .qtag{float:inline-end;font-size:11px;border:1px solid var(--acc);color:var(--acc);border-radius:10px;padding:1px 8px;margin-inline-start:8px}.qtag.m{border-color:var(--mut);color:var(--mut)}.qcard mark{background:rgba(45,212,191,.28);color:inherit;border-radius:3px}
 </style>
 </head>
@@ -344,7 +344,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.43.2';
+var VERSION = '0.43.3';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -2169,9 +2169,9 @@ function setHm(m) {
 var v = $('#v-home'); v.dataset.hm = m; $('#hmPlay').hidden = m !== 'play'; v.scrollTop = 0;
 }
 window.setHm = setHm;
-function fabPulse() { var on = (S.set.fabUse || 0) < 3; $('#hmFabPlay').classList.toggle('pulse', on); $('#hmFabSearch').classList.toggle('pulse', on); }
+function fabPulse() { document.body.classList.toggle('noPulse', !!(S.set.xp && S.set.xp.pulse)); var on = (S.set.fabUse || 0) < 3; $('#hmFabPlay').classList.toggle('pulse', on); $('#hmFabSearch').classList.toggle('pulse', on); }
 function fabUsed() { S.set.fabUse = (S.set.fabUse || 0) + 1; save(); fabPulse(); }
-$('#hmFabPlay').onclick = function () { fabUsed(); setHm('play'); }; $('#hmFabSearch').onclick = function () { fabUsed(); setHm('search'); }; fabPulse();
+window.fabPulse = fabPulse; $('#hmFabPlay').onclick = function () { fabUsed(); setHm('play'); }; $('#hmFabSearch').onclick = function () { fabUsed(); setHm('search'); }; fabPulse();
 $('#hmShow').onclick = function () { if ($('#v-home').dataset.hm === 'play') playAll(); else setHm('play'); };
 setHm('search');
 function hmSet(h) { S.set.hmSrc = h; save(); hmDraw(); }
@@ -2196,7 +2196,7 @@ $('#hmChip').onclick = hmMenu; hmDraw();
 var EXPOOL = ["something for when I'm nervous before a talk", 'cheer me up after a bad day', 'quotes about never giving up', 'wisdom about money', 'how to start again after failing', 'funny lines from Seinfeld', 'Friends quotes about friendship', 'a Simpsons quote about life', 'Frasier on being clever', 'Socrates on knowing yourself', 'Stoic quotes for a stressful day', 'Nietzsche on becoming who you are', 'Aristotle on happiness', 'Kahneman on thinking fast and slow', 'Dan Ariely on irrational choices', 'behavioral economics quotes about decisions', 'why we fear losses more than we love gains', 'quotes about hope from songs', 'quotes about starting over from songs', 'Beatles quotes about love', 'Bob Dylan on change', 'a witty quote to open a speech', 'quotes for a Monday morning', 'by Einstein about imagination'];
 var EXQ = EXPOOL.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 10), exI = 0, exT = null;
 function hintShow() { var h = $('#srHint'), t = EXQ[exI % EXQ.length], s = document.createElement('span'); s.textContent = t; h.innerHTML = ''; h.appendChild(s); h.style.direction = hasRtl(t) ? 'rtl' : ''; h.classList.remove('out'); }
-function hintStill() { try { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } }
+function hintStill() { if (S.set.xp && S.set.xp.hint) return true; try { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } }
 function hintCycle() {
 var h = $('#srHint'), s = h.firstChild, over = s ? s.offsetWidth - h.clientWidth : 0, rtl = h.style.direction === 'rtl';
 h.classList.toggle('still', over > 4 && hintStill());
@@ -2421,7 +2421,7 @@ d += '<button class="btn" type="button" data-sm="cancel">Cancel</button>';
 else d = (big ? 'Most accurate. Download 38 MB, then it reads your quotes once (about 40 seconds for 3,000).' : 'Lighter and instant. Download 3 MB. Rougher results on big libraries.') + '<div class="row" style="margin-top:6px"><button class="btn' + (big ? ' go' : '') + '" type="button" data-sm="get:' + id + '"' + (SMT.busy ? ' disabled' : '') + '>Download ' + SMN[id] + '</button></div>';
 h += '<div class="smOpt' + (use ? ' use' : '') + '"><b>' + SMN[id] + '</b>' + (use ? '<span class="smTag">in use</span>' : big && !i.best ? '<span class="smTag">recommended</span>' : '') + '<div class="mut sm2">' + d + '</div></div>';
 });
-var dt = $('#smDet') ? $('#smDet').textContent : ''; box.innerHTML = h + '<button class="btn sm" type="button" data-sm="info" style="margin-top:6px">Details</button><pre id="smDet" class="mut" style="font-size:11px;white-space:pre-wrap;word-break:break-all"></pre>'; $('#smDet').textContent = dt; var o = $('#smOffer'); if (o && (SMT.use || SMT.busy)) o.remove();
+var xp = S.set.xp || {}, dt = $('#smDet') ? $('#smDet').textContent : ''; box.innerHTML = h + '<div class="mut sm2" style="margin-top:8px">Testing: switch off one thing at a time to find what makes typing in the Home bar jump.</div><button class="btn sm" type="button" data-sm="xp:pulse">Corner pulse: ' + (xp.pulse ? 'OFF' : 'on') + '</button> <button class="btn sm" type="button" data-sm="xp:hint">Running hint: ' + (xp.hint ? 'OFF' : 'on') + '</button><br><button class="btn sm" type="button" data-sm="info" style="margin-top:6px">Details</button><pre id="smDet" class="mut" style="font-size:11px;white-space:pre-wrap;word-break:break-all"></pre>'; $('#smDet').textContent = dt; var o = $('#smOffer'); if (o && (SMT.use || SMT.busy)) o.remove();
 }
 function smartOffer() {
 var i = smInst(); if (SMT.use || i.best || i.basic || S.set.smOffer || S.quotes.length <= 50 || $('#smOffer') || $('#v-home').hidden) return;
@@ -2444,7 +2444,7 @@ if (u === 'best' || u === 'basic') { if (i[u]) smartLoad(u).then(function () { S
 else if (!i.best && !i.basic) smartAdopt();
 smartRender();
 }
-$('#smBox').addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('[data-sm]') : null; if (!b) return; var a = b.dataset.sm.split(':'); if (a[0] === 'get') smartGet(a[1]); else if (a[0] === 'use') smartUse(a[1]); else if (a[0] === 'del') smartDel(a[1]); else if (a[0] === 'info') smDetails(); else smartCancel(); });
+$('#smBox').addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('[data-sm]') : null; if (!b) return; var a = b.dataset.sm.split(':'); if (a[0] === 'get') smartGet(a[1]); else if (a[0] === 'use') smartUse(a[1]); else if (a[0] === 'del') smartDel(a[1]); else if (a[0] === 'info') smDetails(); else if (a[0] === 'xp') { var x = S.set.xp || (S.set.xp = {}); x[a[1]] = x[a[1]] ? 0 : 1; save(); if (window.fabPulse) window.fabPulse(); smartRender(); } else smartCancel(); });
 var smRM = renderMore; renderMore = function () { smRM(); smartRender(); };
 setTimeout(smartBoot, 1200); setTimeout(smartOffer, 6000);
 function lbBind(box, ta, done, clr, rec) {
