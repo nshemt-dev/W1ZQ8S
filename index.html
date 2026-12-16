@@ -230,6 +230,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #v-home:not([data-hm=play]):has(#srTop:not(.act)){display:flex;flex-direction:column;overflow:hidden}#v-home:has(#srTop:not(.act)) #srTop{flex:none}#v-home:has(#srTop:not(.act)) #srRes{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #v-home:has(#srTop:not(.act)) #banner,#v-home:has(#srTop:not(.act)) .upBan,#v-home:has(#srTop:not(.act)) #hmPlay{flex:none}#v-home:not([data-hm=play]):has(#srTop:not(.act)){padding-top:calc(env(safe-area-inset-top) + 6px)}#v-home:has(#srTop:not(.act)) #srTop:not(.act){padding-top:6vh}
 .smBarW{height:10px;background:var(--card2);border-radius:99px;overflow:hidden;margin:10px 0 4px}.smBarW[hidden]{display:none}.smBarW i{display:block;height:100%;width:0;background:var(--acc)}
+.fullq{max-height:42vh;overflow-y:auto;white-space:pre-wrap;word-break:break-word;font-size:17px;line-height:1.4}#libClr{color:var(--mut)}#libClr svg{width:22px;height:22px}#libClr[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -257,7 +258,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
       <div id="libMenu" hidden><button id="libAddBtn" type="button">Add quote</button><button id="libPlus" type="button">New list</button></div>
       <h1 class="libH">My quotes</h1><div class="mut" id="libCount"></div></div>
     <div id="libTop">
-      <div class="libBar" id="libBox"><input id="libSearch" type="search" placeholder="Filter your quotes..." autocomplete="off" aria-label="Filter your quotes"><button class="libMic" id="libMic" type="button" aria-label="Speak" data-ic="mic"></button><span class="libDiv"></span><button class="libMic" id="libFilt" type="button" aria-label="Filter" aria-pressed="false" data-ic="filter"></button></div>
+      <div class="libBar" id="libBox"><input id="libSearch" type="search" placeholder="Filter your quotes..." autocomplete="off" aria-label="Filter your quotes"><button class="libMic" id="libClr" type="button" aria-label="Clear the search" data-ic="close" hidden></button><button class="libMic" id="libMic" type="button" aria-label="Speak" data-ic="mic"></button><span class="libDiv"></span><button class="libMic" id="libFilt" type="button" aria-label="Filter" aria-pressed="false" data-ic="filter"></button></div>
       <div class="mut" id="libWideRow" hidden style="margin:4px 2px"><button class="chip" type="button" id="libWide"></button></div>
       <div class="chips" id="libChips"></div>
     </div>
@@ -320,7 +321,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.38.0';
+var VERSION = '0.38.1';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -747,7 +748,7 @@ return a;
 function renderLib() {
 var favN = S.quotes.filter(function (q) { return q.favorite; }).length;
 var fl = L.q ? libItems().length : 0, ex = 0; if (L.q && !L.wide) { L.wide = true; ex = libItems().length - fl; L.wide = false; }
-$('#libCount').textContent = L.q ? fl + ' of ' + S.quotes.length : S.quotes.length + ' quotes'; $('#libSearch').placeholder = 'Filter ' + S.quotes.length + ' quotes...';
+$('#libClr').hidden = !L.q; $('#libCount').textContent = L.q ? fl + ' of ' + S.quotes.length : S.quotes.length + ' quotes'; $('#libSearch').placeholder = 'Filter ' + S.quotes.length + ' quotes...';
 $('#libWideRow').hidden = !(ex > 0); $('#libWide').textContent = '+ ' + ex + ' more that match only some of your words'; $('#libWide').onclick = function () { L.wide = true; renderLib(); };
 $('#libChips').innerHTML = [['all', 'All'], ['fav', 'Favorites ' + favN], ['lists', 'Lists ' + S.lists.length], ['notes', 'Notes ' + S.quotes.filter(function (q) { return notesOf(q.id).length; }).length], ['tr', 'Translated ' + S.quotes.filter(function (q) { return trList(q).length; }).length]].map(function (c) { return '<button class="chip" type="button" data-f="' + c[0] + '" aria-pressed="' + (L.filter === c[0]) + '">' + c[1] + '</button>'; }).join('');
 $$('#libChips .chip').forEach(function (b) { b.onclick = function () { L.filter = b.dataset.f; L.list = ''; L.limit = 60; renderLib(); }; });
@@ -799,10 +800,11 @@ $('#lMore').onclick = function () { listSheet(L.list); };
 $('#lAdd').onclick = function () { pkOpen(L.list); }; var a2 = $('#lAdd2'); if (a2) a2.onclick = function () { pkOpen(L.list); };
 }
 }
+$('#libClr').onclick = function () { var i = $('#libSearch'); i.value = ''; L.q = ''; L.wide = false; L.limit = 60; renderLib(); try { i.focus(); } catch (_) {} };
 $('#libSearch').addEventListener('input', function (e) { L.q = e.target.value; L.wide = false; L.limit = 60; renderLib(); });
 function quoteSheet(id) {
 var q = byId(id); if (!q) return;
-sheet('<h3 dir="auto">' + esc(q.text.length > 120 ? q.text.slice(0, 117) + '...' : q.text) + '</h3><div class="mut" style="margin-bottom:6px">' + esc(q.attribution || 'Unknown') + '</div>' +
+sheet('<h3 dir="auto" class="fullq">' + esc(q.text) + '</h3><div class="mut" style="margin-bottom:6px">' + esc(q.attribution || 'Unknown') + '</div>' +
 '<button class="srow" data-a="stage">' + ic('play') + ' Show on Stage</button>' +
 '<button class="srow" data-a="fav">' + ic('heart', q.favorite) + ' ' + (q.favorite ? 'Remove from favorites' : 'Add to favorites') + '</button>' +
 '<button class="srow" data-a="list">' + ic('list') + ' Add to list...</button>' +
