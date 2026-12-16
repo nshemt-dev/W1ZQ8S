@@ -253,6 +253,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #v-home.typing .hmFab.pulse,body.noPulse .hmFab.pulse{animation:none}
 @media (prefers-reduced-motion:reduce){.hmFab.pulse{animation:none;opacity:.85}}
 .qtag{float:inline-end;font-size:11px;border:1px solid var(--acc);color:var(--acc);border-radius:10px;padding:1px 8px;margin-inline-start:8px}.qtag.m{border-color:var(--mut);color:var(--mut)}.qcard mark{background:rgba(45,212,191,.28);color:inherit;border-radius:3px}
+.a .qtag{float:none;margin-inline-start:6px;vertical-align:middle}
+.tgI{float:right;width:24px;height:24px;border:1px solid var(--mut);border-radius:50%;background:transparent;color:var(--mut);font:italic 14px serif;padding:0;display:flex;align-items:center;justify-content:center}.tgI.on{border-color:var(--acc);color:var(--acc)}.tgH{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0 10px;font-size:13px;color:var(--mut)}.tgH b{color:var(--txt)}.tgH div{margin:6px 0}.tgH .qtag{float:none;margin:0 6px 0 0}.tgH .sel{color:var(--txt)}.tgH .sel .qtag{box-shadow:0 0 0 3px rgba(45,212,191,.35)}
 </style>
 </head>
 <body>
@@ -344,7 +346,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.43.3';
+var VERSION = '0.44.0';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -753,11 +755,12 @@ if (!needsBackup()) { b.innerHTML = instBan(); instBind(); return; }
 b.innerHTML = '<div class="banner"><span class="grow">You changed ' + S.set.changes + ' thing(s) since your last backup.</span><button class="btn sm go" id="bnGo" type="button">Back up</button><button class="btn sm" id="bnLater" type="button">Later</button></div>';
 $('#bnGo').onclick = function () { show('more'); }; $('#bnLater').onclick = function () { S.set.snooze = Date.now() + 7 * 86400000; save(); renderBanner(); };
 }
+var LK = {};
 var L = { filter: 'all', q: '', author: '', tag: '', list: '', limit: 60, min: 0, max: 0, sort: '' };
 function qMatch(a, text, wide, rank) {
-var n = norm(text), hit = {}, rk = {}; srchRun(text, null, wide).forEach(function (m, i) { hit[m.q.id] = 1; rk[m.q.id] = i; });
+var n = norm(text), hit = {}, rk = {}; LK = {}; srchRun(text, null, wide).forEach(function (m, i) { hit[m.q.id] = 1; rk[m.q.id] = i; LK[m.q.id] = m; });
 a = a.filter(function (q) { return hit[q.id] || norm(q.text + ' ' + q.attribution + ' ' + (q.tags || []).join(' ')).indexOf(n) >= 0; });
-if (rank && smartOn()) a = a.map(function (q, i) { return [rk[q.id] === undefined ? 1e9 : rk[q.id], i, q]; }).sort(function (x, y) { return x[0] - y[0] || x[1] - y[1]; }).map(function (z) { return z[2]; });
+if (rank) a = a.map(function (q, i) { return [rk[q.id] === undefined ? 1e9 : rk[q.id], i, q]; }).sort(function (x, y) { return x[0] - y[0] || x[1] - y[1]; }).map(function (z) { return z[2]; });
 return a;
 }
 function libItems() {
@@ -809,9 +812,10 @@ var ls = listById(L.list);
 h2 += '<div class="row" style="margin-bottom:2px"><button class="btn sm" id="lBack" type="button">' + ic('back') + ' Lists</button></div><div class="lhName" dir="auto">' + esc(ls ? ls.name : '') + ' <span class="mut">' + items.length + '</span></div><div class="row" style="margin:8px 0"><button class="btn sm go" id="lPlay" type="button">' + ic('play') + ' Play</button><button class="btn sm" id="lAdd" type="button">' + ic('plus') + ' Add</button><button class="btn sm" id="lMore" type="button">...</button></div>';
 if (ls && !ls.ids.length) h2 += '<div class="card" style="text-align:center;margin:16px 0"><b>This list is empty</b><div class="mut" style="margin:4px 0 10px">Add quotes from your library</div><button class="btn go" id="lAdd2" type="button">' + ic('plus') + ' Add quotes</button></div>';
 }
+if (L.q && items.length && smartI(items.map(function (q) { return LK[q.id] || {}; }))) h2 += '<div class="mut" style="overflow:hidden">' + smartI(items.map(function (q) { return LK[q.id] || {}; })) + '</div>' + smartHelp();
 if (!(L.filter === 'lists' && L.list) && items.length && !SEL.on) h2 += '<div class="row" style="margin:2px 0 6px"><button class="btn sm go" id="lvPlay" type="button">' + ic('play') + ' Play ' + items.length.toLocaleString('en-US') + '</button></div>';
 items.slice(0, L.limit).forEach(function (q) {
-h2 += '<div class="q' + (SEL.on && SEL.ids[q.id] ? ' pk' : '') + '"><button class="tap" type="button" data-id="' + esc(q.id) + '"><div class="t" dir="auto">' + esc(q.text) + '</div><div class="a">' + esc(q.attribution || 'Unknown') + trTags(q) + wcPill(wordsOf(q.text)) + noteTag(q.id) + '</div></button>' + rowSide(q) + '</div>';
+h2 += (L.q && LK[q.id] ? smartSec(LK[q.id]) : '') + '<div class="q' + (SEL.on && SEL.ids[q.id] ? ' pk' : '') + '"><button class="tap" type="button" data-id="' + esc(q.id) + '"><div class="t" dir="auto">' + esc(q.text) + '</div><div class="a">' + esc(q.attribution || 'Unknown') + (L.q && LK[q.id] ? smartTag(LK[q.id]) : '') + trTags(q) + wcPill(wordsOf(q.text)) + noteTag(q.id) + '</div></button>' + rowSide(q) + '</div>';
 });
 if (!items.length && !(L.filter === 'lists' && L.list && !(listById(L.list) || { ids: [1] }).ids.length)) h2 += '<p class="mut" style="padding:16px 0">Nothing matches. Clear the search or the filters.</p>';
 if (items.length > L.limit) h2 += '<div class="row" style="justify-content:center;padding:12px"><button class="btn" id="moreBtn" type="button">Show more (' + (items.length - L.limit) + ' left)</button><button class="btn" id="allBtn" type="button">Show all ' + items.length + '</button></div>';
@@ -1856,7 +1860,7 @@ return;
 var pr = srchParse(q), why = (pr.themes.length ? '<div class="mut" style="font-size:12px;margin-bottom:4px">Looking for: ' + esc(pr.themes.join(', ')) + (cur.length && !cur[0].full ? ' (closest matches)' : '') + '</div>' : '') + (cur.length && cur[0].smart ? '<div class="mut" style="font-size:12px;margin-bottom:4px">Best matches by meaning</div>' : '') + (fz ? '<div style="font-size:13px;margin-bottom:4px">No exact match for <b>' + esc(fz.from.join(', ')) + '</b>. Showing <b>' + esc(fz.to.join(', ')) + '</b>.</div>' : '');
 if (!cur.length) { res.innerHTML = '<p class="mut">Nothing close in your quotes. Try Web or AI below the bar.</p>'; $('#scMine').textContent = 'My quotes 0'; return; }
 var wd = !wide ? srchRun(q, pr, true).length - cur.length : 0, N = cur.length, from = pg * PS, shown = Math.min(from + PS, N), ns = ids(false).length; $('#scMine').textContent = 'My quotes ' + N;
-var h = why + '<div class="mut" style="margin:4px 0"><b>From your quotes</b> - ' + N + (N === 1 ? ' quote' : ' quotes') +  (selMode ? ' - ' + ns + ' selected' : '') + '</div><div class="row tbr">';
+var h = why + '<div class="mut" style="margin:4px 0"><b>From your quotes</b> - ' + N + (N === 1 ? ' quote' : ' quotes') +  (selMode ? ' - ' + ns + ' selected' : '') + smartI(cur) + '</div>' + smartHelp() + '<div class="row tbr">';
 var B = function (id, ico, lab, cls, dis) { return '<button class="tb' + (cls ? ' ' + cls : '') + '" id="' + id + '" type="button"' + (dis ? ' disabled' : '') + '><i>' + ico + '</i>' + lab + '</button>'; }, off = selMode && !ns;
 if (!selMode) h += '<button class="btn go grow" id="srPlay" type="button">&#9654; Play these ' + N + '</button><button class="btn" id="srSel" type="button">Select...</button>';
 else h += B('srPlay', '&#9654;', 'Play', off ? '' : 'go', off) + B('srFav', '&#9825;', 'Favorite', '', off) + B('srList', '&#65291;', 'List', '', off) + '</div><div class="row tbr"><button class="tb" id="srAllSel" type="button">Select all</button><button class="tb" id="srNone" type="button">None</button><button class="tb" id="srSel" type="button">Done</button>';
@@ -2193,9 +2197,12 @@ else hmPick(k);
 });
 }
 $('#hmChip').onclick = hmMenu; hmDraw();
-var EXPOOL = ["something for when I'm nervous before a talk", 'cheer me up after a bad day', 'quotes about never giving up', 'wisdom about money', 'how to start again after failing', 'funny lines from Seinfeld', 'Friends quotes about friendship', 'a Simpsons quote about life', 'Frasier on being clever', 'Socrates on knowing yourself', 'Stoic quotes for a stressful day', 'Nietzsche on becoming who you are', 'Aristotle on happiness', 'Kahneman on thinking fast and slow', 'Dan Ariely on irrational choices', 'behavioral economics quotes about decisions', 'why we fear losses more than we love gains', 'quotes about hope from songs', 'quotes about starting over from songs', 'Beatles quotes about love', 'Bob Dylan on change', 'a witty quote to open a speech', 'quotes for a Monday morning', 'by Einstein about imagination'];
-var EXQ = EXPOOL.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 10), exI = 0, exT = null;
-function hintShow() { var h = $('#srHint'), t = EXQ[exI % EXQ.length], s = document.createElement('span'); s.textContent = t; h.innerHTML = ''; h.appendChild(s); h.style.direction = hasRtl(t) ? 'rtl' : ''; h.classList.remove('out'); }
+var EXPOOL = ["something for when I'm nervous before a talk", 'cheer me up after a bad day', 'quotes about never giving up', 'wisdom about money', 'how to start again after failing', 'funny lines from Seinfeld', 'Friends quotes about friendship', 'a Simpsons quote about life', 'Frasier on being clever', 'Socrates on knowing yourself', 'Stoic quotes for a stressful day', 'Nietzsche on becoming who you are', 'Aristotle on happiness', 'Kahneman on thinking fast and slow', 'Dan Ariely on irrational choices', 'behavioral economics quotes about decisions', 'why we fear losses more than we love gains', 'quotes about hope from songs', 'quotes about starting over from songs', 'Beatles quotes about love', 'Bob Dylan on change', 'a witty quote to open a speech', 'quotes for a Monday morning', 'by Einstein about imagination', 'Marcus Aurelius on keeping calm', 'Seneca on wasting time', 'Plato on courage', 'Confucius on learning', 'Lao Tzu on letting go', 'Oscar Wilde on being yourself', 'Mark Twain on getting old', 'Churchill on never surrendering', 'Maya Angelou on kindness', 'Gandhi on being the change', 'something for a sleepless night', 'quotes about patience', 'what to say to a friend who is stressed', 'a quote to start my workday', 'funny quotes about work', 'quotes about failure and learning', 'quotes about time passing', 'Homer Simpson on trying', 'The Office quotes about teamwork', 'Yoda on doing and trying', 'Leonard Cohen on broken things', 'John Lennon on dreams', 'Steve Jobs on staying hungry', 'Dalai Lama on compassion', 'Rumi on love and loss', 'short quotes about courage'];
+var exT = null;
+function exBag() { var b = S.set.exB, n = EXPOOL.length; if (!b || !b.o || b.o.length !== n || b.p >= n || b.p < 0) { var last = b && b.o && b.o.length ? b.o[b.o.length - 1] : -1, o = EXPOOL.map(function (_, i) { return i; }).sort(function () { return Math.random() - 0.5; }); if (o[0] === last && n > 1) { var t = o[0]; o[0] = o[1]; o[1] = t; } b = S.set.exB = { o: o, p: 0 }; setTimeout(save, 0); } return b; }
+function exCur() { var b = exBag(); return EXPOOL[b.o[b.p]]; }
+function exAdv() { var b = exBag(); b.p++; setTimeout(save, 0); }
+function hintShow() { var h = $('#srHint'), t = exCur(), s = document.createElement('span'); s.textContent = t; h.innerHTML = ''; h.appendChild(s); h.style.direction = hasRtl(t) ? 'rtl' : ''; h.classList.remove('out'); }
 function hintStill() { if (S.set.xp && S.set.xp.hint) return true; try { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } }
 function hintCycle() {
 var h = $('#srHint'), s = h.firstChild, over = s ? s.offsetWidth - h.clientWidth : 0, rtl = h.style.direction === 'rtl';
@@ -2203,11 +2210,11 @@ h.classList.toggle('still', over > 4 && hintStill());
 if (over > 4 && !hintStill()) exT = setTimeout(function () { var d = over / 40; s.style.transition = 'transform ' + d + 's linear'; s.style.transform = 'translateX(' + (rtl ? over : -over) + 'px)'; exT = setTimeout(hintNext, d * 1000 + 3500); }, 3000);
 else exT = setTimeout(hintNext, 8000);
 }
-function hintNext() { var h = $('#srHint'); h.classList.add('out'); exT = setTimeout(function () { exI++; hintShow(); hintCycle(); }, 600); }
+function hintNext() { var h = $('#srHint'); h.classList.add('out'); exT = setTimeout(function () { exAdv(); hintShow(); hintCycle(); }, 600); }
 function hintStop() { if (exT) clearTimeout(exT); exT = null; }
 function hintRun() { hintStop(); hintCycle(); }
-window.hintList = function () { return EXQ.slice(); };
-window.hintNext = function () { exI++; hintShow(); };
+window.hintList = function () { return EXPOOL.slice(); };
+window.hintNext = function () { exAdv(); hintShow(); };
 hintShow(); hintRun();
 $('#libAddBtn').onclick = function () { $('#libMenu').hidden = true; show('add'); };
 $('#srHLogo').innerHTML = $('.srLogo').innerHTML;
@@ -2338,6 +2345,7 @@ function smByAu(x, au) { var ts = norm(x.attribution || '').split(' '); return a
 function smartWait(E, q) { if (E.prep && SMT.pq !== q) { SMT.pq = q; clearTimeout(SMT.t); SMT.t = setTimeout(function () { E.prep(q).then(function () { if (SMT.pq === q) { SMT.pq = ''; smartRefresh(); } }, function () {}); }, 250); } }
 var SMK = { a: 'Author', m: 'Meaning', e: 'Exact', p: 'Some words' }, SMR = { a: 0, m: 1, e: 2, p: 3 };
 function smartMerge(q, words, p) {
+if (TG.q !== q) { TG.q = q; TG.on = false; TG.k = ''; }
 var r = smMerge(q, words, p), au = [], mq = p.words || [];
 if (p.words && p.words.length && !p.auth.length) { au = p.words.filter(smIsAu); mq = p.words.filter(function (w) { return !smIsAu(w); }); if (!mq.length) mq = []; }
 if (au.length && !mq.length) { var have = {}, add = 0; r.forEach(function (m) { have[m.q.id] = 1; }); S.quotes.forEach(function (x) { if (add < 30 && !have[x.id] && smByAu(x, au)) { add++; r.push({ q: x, sc: 1, full: true }); } }); }
@@ -2349,10 +2357,15 @@ r.sort(function (x, y) { return SMR[x.k] - SMR[y.k] || x.i - y.i; });
 var seen = {}, n = 0; r.forEach(function (m) { if (!seen[m.k]) { seen[m.k] = 1; n++; } });
 if (n < 2) r.forEach(function (m) { m.k = m.k + ''; m.nt = 1; });
 if (n > 1) { var qs = mq.join(' '), nm = au.map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1); }).join(' '); seen = {}; r.forEach(function (m) { if (seen[m.k]) return; seen[m.k] = 1; m.sec = m.k === 'a' ? '<b>' + esc(nm) + '</b> (matches your words)' : m.k === 'm' ? '<b>' + (au.length ? 'Others on ' : 'Close in meaning to ') + esc(qs) + '</b>' : m.k === 'e' ? '<b>Contain ' + esc(qs) + '</b> (exact words)' : '<b>Only some of your words</b>'; }); }
+if (r.length) r[0].s0 = 1;
 return r;
 }
-function smartSec(m) { return m.sec ? '<div class="mut" style="font-size:12px;border-top:2px solid var(--acc);padding-top:6px;margin:8px 0 2px">' + m.sec + '</div>' : ''; }
-function smartTag(m) { return m.k && !m.nt ? '<span class="qtag' + (m.k === 'm' || m.k === 'p' ? ' m' : '') + '">' + SMK[m.k] + '</span>' : ''; }
+var TGH = { a: 'by the author you named', m: 'close in meaning to your words (Smart search)', e: 'contains your words exactly, highlighted', p: 'contains only part of your words' }, TG = { on: false, k: '', q: null };
+function smartI(list) { return list.some(function (m) { return m.k && !m.nt; }) ? '<button type="button" class="tgI' + (TG.on ? ' on' : '') + '" data-tgi="1" aria-label="Why a quote is here">i</button>' : ''; }
+function smartHelp() { return TG.on ? '<div class="tgH"><b>Why a quote is here</b>' + ['a', 'm', 'e', 'p'].map(function (k) { return '<div' + (TG.k === k ? ' class="sel"' : '') + '><span class="qtag' + (k === 'm' || k === 'p' ? ' m' : '') + '">' + SMK[k] + '</span> ' + TGH[k] + '</div>'; }).join('') + '</div>' : ''; }
+document.addEventListener('click', function (e) { var t = e.target.closest ? e.target.closest('.tgI,.qtag') : null; if (!t) return; e.stopPropagation(); e.preventDefault(); var k = t.dataset.tk || ''; if (t.classList.contains('tgI')) { TG.on = !TG.on; TG.k = ''; } else { TG.on = true; TG.k = k; } smartRefresh(); }, true);
+function smartSec(m) { return m.sec ? '<div class="mut" style="font-size:12px;' + (m.s0 ? 'margin:4px 0 2px' : 'border-top:2px solid var(--acc);padding-top:6px;margin:8px 0 2px') + '">' + m.sec + '</div>' : ''; }
+function smartTag(m) { return m.k && !m.nt ? '<span class="qtag' + (m.k === 'm' || m.k === 'p' ? ' m' : '') + '" data-tk="' + m.k + '">' + SMK[m.k] + '</span>' : ''; }
 function smartHi(m) { var t = m.q.text; if (!m.hw || !m.hw.length) return esc(t); try { var re = new RegExp('(' + m.hw.filter(function (w) { return w.length > 2; }).map(function (w) { return w.replace(/[^a-z0-9]/gi, ''); }).filter(Boolean).join('|') + ')', 'ig'); return t.split(re).map(function (x, i) { return i % 2 ? '<mark>' + esc(x) + '</mark>' : esc(x); }).join(''); } catch (_) { return esc(t); } }
 function smMerge(q, words, p) {
 var E = SMT.e[SMT.use]; SMT.last = { q: q, eng: SMT.use || 'off', st: E ? 'ok' : 'engine not loaded', n: 0 }; if (!E || !p.words.length || p.auth.length || p.fav || p.tr || p.he || p.short || p.long || (p.themes && p.themes.length)) return words;
