@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Smart search compare</title>
+<style>
+:root{--bg:#0b0f19;--card:#111a2e;--card2:#16213a;--line:rgba(255,255,255,.16);--txt:#e2e8f0;--mut:#94a3b8;--acc:#2dd4bf;--accTxt:#04201c;--danger:#fb7185}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:16px system-ui,-apple-system,sans-serif;padding:calc(env(safe-area-inset-top) + 14px) 14px 40px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:0 0 8px}.mut{color:var(--mut)}.sm{font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:12px 0}
+button,select,input{font:inherit}button{border:1px solid var(--line);background:var(--card2);color:var(--txt);border-radius:999px;padding:10px 16px;margin:4px 6px 4px 0}button.go{background:var(--acc);color:var(--accTxt);border-color:var(--acc);font-weight:700}button:disabled{opacity:.45}
+select,input[type=text]{background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;width:100%}
+.bar{height:10px;background:var(--card2);border-radius:99px;overflow:hidden;margin:8px 0 4px}.bar i{display:block;height:100%;width:0;background:var(--acc)}
+.cols{display:grid;grid-template-columns:1fr;gap:12px}@media(min-width:700px){.cols{grid-template-columns:1fr 1fr}}
+.r{border-top:1px solid var(--line);padding:8px 0;font-size:15px}.r b{color:var(--acc)}.r .a{color:var(--mut);font-size:12px}.both{border-left:3px solid var(--acc);padding-left:8px}
+pre{white-space:pre-wrap;font-size:12px;background:var(--card2);padding:8px;border-radius:8px;max-height:200px;overflow:auto}
+</style></head><body>
+<h1>Smart search compare</h1>
+<p class="mut sm">Runs two ways of searching by meaning on your own quotes, side by side, inside this browser. Nothing leaves your phone. First run downloads about 38 MB (the neural model and its engine), best on Wi-Fi.</p>
+
+<div class="card"><h2>1. Your quotes</h2>
+<div id="q1" class="sm mut">Looking for the quotes saved in this browser...</div>
+<button id="useLS" disabled>Use the quotes of this browser</button><button id="useStarter">Use the starter pack (about 250)</button>
+<div class="sm mut" style="margin-top:6px">Or choose a Subtext backup file (the .json from More &gt; Back up):</div><input id="file" type="file" accept=".json,application/json">
+<div style="margin-top:8px" class="sm mut">How many quotes to test (more = slower for the neural model):</div>
+<select id="nsel"><option value="250">250</option><option value="500" selected>500</option><option value="1000">1000</option><option value="3000">All (up to 3000)</option></select>
+<div id="q2" class="sm" style="margin-top:6px"></div></div>
+
+<div class="card"><h2>2. Prepare both methods</h2>
+<button class="go" id="prep" disabled>Prepare</button>
+<div id="st" class="sm mut"></div><div class="bar"><i id="pb"></i></div><div id="st2" class="sm mut"></div></div>
+
+<div class="card"><h2>3. Search</h2>
+<input type="text" id="q" placeholder="something for when I am nervous" disabled>
+<div id="pre" style="margin-top:6px"></div>
+<div class="cols" id="res"></div></div>
+
+<div class="card"><h2>4. Report</h2><div class="sm mut">After a few searches, press Copy and paste it to Claude.</div><button id="copy" disabled>Copy report</button><pre id="rep"></pre></div>
+
+<script type="module">
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let QS=[], wv=null, nn=null, ort=null, sess=null, vocab=null, EW=null, EN=null; const LOG=[]; const T={};
+function say(a,b){ if(a!=null)$('#st').textContent=a; if(b!=null)$('#st2').textContent=b; }
+function prog(p){ $('#pb').style.width=Math.round(p*100)+'%'; }
+// ---------- 1. quotes ----------
+function setQuotes(arr,from){
+  const heb=t=>(t.match(/[֐-׿]/g)||[]).length;
+  QS=arr.filter(q=>q&&typeof q.text==='string'&&/[A-Za-z]{3}/.test(q.text)&&heb(q.text)<q.text.length*0.2).map(q=>({id:q.id,text:q.text,author:q.attribution||''}));
+  const n=+$('#nsel').value; $('#q2').textContent=QS.length+' English quotes found ('+from+'). Will test '+Math.min(n,QS.length)+'.'; $('#prep').disabled=!QS.length;
+}
+let ls=null; try{ const r=JSON.parse(localStorage.getItem('sublite_quotes_v1')||'null'); if(Array.isArray(r)&&r.length) ls=r; }catch(e){}
+if(ls){ $('#q1').textContent='This browser holds '+ls.length+' quotes.'; $('#useLS').disabled=false; setQuotes(ls,'this browser'); } else $('#q1').textContent='No saved quotes in this browser (a Home Screen icon keeps its own separate copy). Choose a backup file or the starter pack.';
+$('#useLS').onclick=()=>setQuotes(ls,'this browser');
+$('#useStarter').onclick=async()=>{ try{ const j=await (await fetch('../starter.json')).json(); setQuotes(Array.isArray(j)?j:j.quotes,'starter pack'); }catch(e){ $('#q2').textContent='Could not load the starter pack: '+e.message; } };
+$('#file').onchange=async e=>{ const f=e.target.files[0]; if(!f)return; try{ const j=JSON.parse(await f.text()); setQuotes(Array.isArray(j)?j:(j.quotes||[]),f.name); }catch(er){ $('#q2').textContent='Could not read that file: '+er.message; } };
+$('#nsel').onchange=()=>{ if(QS.length) $('#q2').textContent=QS.length+' English quotes. Will test '+Math.min(+$('#nsel').value,QS.length)+'.'; };
+
+// ---------- method A: word vectors (same method as Smart search 0.38) ----------
+async function loadWV(){
+  const buf=await (await fetch('../smart-en-v1.bin')).arrayBuffer(), dv=new DataView(buf), n=dv.getUint32(4,true), d=dv.getUint32(8,true), vb=dv.getUint32(12,true);
+  const words=new TextDecoder().decode(new Uint8Array(buf,16,vb)).split('\n'), q=new Int8Array(buf,16+vb,n*d), v=new Float32Array(n*d), mu=new Float32Array(d), w={};
+  for(let i=0;i<n;i++)for(let j=0;j<d;j++)mu[j]+=q[i*d+j]/127/n;
+  for(let i=0;i<n;i++){let s=0;for(let j=0;j<d;j++){v[i*d+j]=q[i*d+j]/127-mu[j];s+=v[i*d+j]**2;}s=Math.sqrt(s)||1;for(let j=0;j<d;j++)v[i*d+j]/=s;}
+  words.forEach((x,k)=>w[x]=k); wv={n,d,v,w};
+}
+function embWV(t){
+  const ws=String(t).toLowerCase().match(/[a-z]+(?:'[a-z]+)?/g); if(!ws)return null; const D=wv.d, v=new Float32Array(D); let k=0;
+  ws.forEach(x=>{const i=wv.w[x]; if(i===undefined||i<60)return; const w=Math.pow(Math.log(i+30),1.5); k++; for(let j=0;j<D;j++)v[j]+=w*wv.v[i*D+j];});
+  if(!k)return null; let s=0; for(let j=0;j<D;j++)s+=v[j]*v[j]; s=Math.sqrt(s)||1; for(let j=0;j<D;j++)v[j]/=s; return v;
+}
+// ---------- method B: neural MiniLM int8 (all-MiniLM-L6-v2) ----------
+function basic(t){ t=t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(); const o=[]; for(const w of t.split(/\s+/).filter(Boolean)){ let cur=''; for(const ch of w){ if(/[\p{P}\p{S}]/u.test(ch)||/[一-鿿]/.test(ch)){ if(cur)o.push(cur); o.push(ch); cur=''; } else cur+=ch; } if(cur)o.push(cur); } return o; }
+function wp(w){ if(w.length>100)return [100]; const ids=[]; let s=0; while(s<w.length){ let e=w.length,f=null; while(s<e){ let sub=w.slice(s,e); if(s>0)sub='##'+sub; if(vocab.has(sub)){f=vocab.get(sub);break;} e--; } if(f===null)return [100]; ids.push(f); s=e; } return ids; }
+function enc(t){ let ids=[101]; for(const w of basic(t))ids.push(...wp(w)); ids=ids.slice(0,127); ids.push(102); return ids; }
+async function fetchProg(url,label){
+  const r=await fetch(url); if(!r.ok)throw new Error(label+': HTTP '+r.status); const tot=+r.headers.get('content-length')||0, rd=r.body.getReader(), parts=[]; let got=0;
+  for(;;){ const x=await rd.read(); if(x.done)break; parts.push(x.value); got+=x.value.length; if(tot){ prog(got/tot); say(null,label+': '+(got/1048576).toFixed(1)+' of '+(tot/1048576).toFixed(1)+' MB'); } }
+  const out=new Uint8Array(got); let o=0; for(const p of parts){out.set(p,o);o+=p.length;} return out;
+}
+async function loadNN(){
+  const vt=await (await fetch('vocab.txt')).text(); vocab=new Map(vt.split('\n').map((t,i)=>[t,i]));
+  ort=await import('./ort.wasm.min.mjs'); ort.env.wasm.wasmPaths=new URL('./',location.href).href; ort.env.wasm.numThreads=1;
+  const bytes=await fetchProg('model.onnx','Downloading the neural model');
+  say('Starting the neural engine...',''); sess=await ort.InferenceSession.create(bytes,{executionProviders:['wasm']});
+}
+async function nnBatch(texts){
+  const encs=texts.map(enc), L=Math.max(...encs.map(e=>e.length)), B=encs.length, ids=new BigInt64Array(B*L), am=new BigInt64Array(B*L);
+  encs.forEach((e,i)=>e.forEach((x,j)=>{ids[i*L+j]=BigInt(x);am[i*L+j]=1n;}));
+  const feeds={input_ids:new ort.Tensor('int64',ids,[B,L]),attention_mask:new ort.Tensor('int64',am,[B,L])};
+  if(sess.inputNames.includes('token_type_ids'))feeds.token_type_ids=new ort.Tensor('int64',new BigInt64Array(B*L),[B,L]);
+  const out=await sess.run(feeds), o=out[sess.outputNames[0]], dims=o.dims, res=[];
+  for(let i=0;i<B;i++){ let v;
+    if(dims.length===3){ const H=dims[2]; v=new Float32Array(H); const n=encs[i].length; for(let j=0;j<n;j++)for(let k=0;k<H;k++)v[k]+=o.data[(i*L+j)*H+k]/n; }
+    else { const H=dims[1]; v=Float32Array.from(o.data.slice(i*H,(i+1)*H)); }
+    let s=0; for(const x of v)s+=x*x; s=Math.sqrt(s)||1; for(let k=0;k<v.length;k++)v[k]/=s; res.push(v); }
+  return res;
+}
+const nnOne=async t=>(await nnBatch([t]))[0];
+// ---------- prepare ----------
+$('#prep').onclick=async()=>{
+  $('#prep').disabled=true; try{
+    const N=Math.min(+$('#nsel').value,QS.length); QS=QS.slice(0,N); T.n=N; T.ua=navigator.userAgent;
+    say('Loading the word vectors...',''); let t0=performance.now(); await loadWV(); T.wvLoad=performance.now()-t0;
+    t0=performance.now(); EW=QS.map(q=>embWV(q.text)); T.wvEmbed=performance.now()-t0; say('Word vectors ready ('+(T.wvEmbed/1000).toFixed(2)+' s for '+N+' quotes).','');
+    t0=performance.now(); await loadNN(); T.nnLoad=performance.now()-t0;
+    const order=QS.map((q,i)=>i).sort((a,b)=>QS[a].text.length-QS[b].text.length); EN=new Array(N); t0=performance.now(); const B=8;
+    for(let i=0;i<N;i+=B){ const idx=order.slice(i,i+B), vs=await nnBatch(idx.map(k=>QS[k].text)); idx.forEach((k,j)=>EN[k]=vs[j]); const done=Math.min(N,i+B), el=(performance.now()-t0)/1000; prog(done/N); say('Neural model: reading your quotes '+done+' of '+N,'About '+Math.max(0,Math.round(el/done*(N-done)))+' seconds left. Keep this page open.'); await new Promise(r=>setTimeout(r,0)); }
+    T.nnEmbed=performance.now()-t0; say('Both are ready.','Neural model: '+(T.nnEmbed/1000).toFixed(1)+' s for '+N+' quotes ('+(T.nnEmbed/N).toFixed(0)+' ms each). Word vectors: '+(T.wvEmbed/1000).toFixed(2)+' s.');
+    $('#q').disabled=false; $('#copy').disabled=false; buildPresets(); $('#q').focus();
+  }catch(e){ say('Something failed: '+e.message,String(e.stack||'').split('\n').slice(0,3).join(' | ')); $('#prep').disabled=false; }
+};
+// ---------- search ----------
+function top(E,qv,k){ if(!qv)return []; const sc=[]; for(let i=0;i<QS.length;i++){ const e=E[i]; if(!e)continue; let d=0; for(let j=0;j<qv.length;j++)d+=qv[j]*e[j]; sc.push([d,i]); } sc.sort((a,b)=>b[0]-a[0]); return sc.slice(0,k); }
+async function run(q){
+  q=q.trim(); if(!q)return; let t0=performance.now(); const A=top(EW,embWV(q),6), ta=performance.now()-t0; t0=performance.now(); const B=top(EN,await nnOne(q),6), tb=performance.now()-t0;
+  const inB=new Set(B.map(x=>x[1])), inA=new Set(A.map(x=>x[1])), common=A.filter(x=>inB.has(x[1])).length;
+  const col=(title,L,other,ms)=>'<div><h2>'+title+'</h2><div class="sm mut">'+ms.toFixed(0)+' ms for this search</div>'+(L.length?L.map(([s,i])=>'<div class="r '+(other.has(i)?'both':'')+'"><b>'+s.toFixed(2)+'</b> '+esc(QS[i].text.length>220?QS[i].text.slice(0,217)+'...':QS[i].text)+'<div class="a">'+esc(QS[i].author)+'</div></div>').join(''):'<div class="r mut">No words known</div>')+'</div>';
+  $('#res').innerHTML=col('Word vectors (3 MB)',A,inB,ta)+col('Neural model (23 MB)',B,inA,tb); $('#res').insertAdjacentHTML('beforebegin','');
+  LOG.push({q,common,A:A.map(x=>QS[x[1]].text.slice(0,70)+' | '+QS[x[1]].author),B:B.map(x=>QS[x[1]].text.slice(0,70)+' | '+QS[x[1]].author),ta:Math.round(ta),tb:Math.round(tb)}); report();
+}
+function buildPresets(){ $('#pre').innerHTML=['something for when I am nervous','never give up','how to be happy','dealing with failure','friendship','time passing','hope in dark times','making money wisely','be kind to others'].map(s=>'<button class="pq">'+esc(s)+'</button>').join(''); document.querySelectorAll('.pq').forEach(b=>b.onclick=()=>{$('#q').value=b.textContent;run(b.textContent);}); }
+$('#q').onkeydown=e=>{ if(e.key==='Enter')run($('#q').value); };
+function report(){ const o=['Smart search compare','Device: '+T.ua,'Quotes tested: '+T.n,'Word vectors: load '+Math.round(T.wvLoad)+' ms, embed all '+Math.round(T.wvEmbed)+' ms','Neural: load '+Math.round(T.nnLoad)+' ms, embed all '+Math.round(T.nnEmbed)+' ms','']; LOG.forEach(l=>{ o.push('## '+l.q+'  (same in both top 6: '+l.common+'; ms '+l.ta+' vs '+l.tb+')'); o.push('Word vectors:'); l.A.forEach(x=>o.push('  - '+x)); o.push('Neural:'); l.B.forEach(x=>o.push('  - '+x)); o.push(''); }); $('#rep').textContent=o.join('\n'); }
+$('#copy').onclick=async()=>{ try{ await navigator.clipboard.writeText($('#rep').textContent); $('#copy').textContent='Copied'; }catch(e){ $('#copy').textContent='Select the text above and copy it'; } };
+</script></body></html>
