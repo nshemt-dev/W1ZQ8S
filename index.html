@@ -344,7 +344,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.43.0';
+var VERSION = '0.43.1';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -2343,23 +2343,24 @@ if (p.words && p.words.length && !p.auth.length) { au = p.words.filter(smIsAu); 
 if (au.length && !mq.length) { var have = {}, add = 0; r.forEach(function (m) { have[m.q.id] = 1; }); S.quotes.forEach(function (x) { if (add < 30 && !have[x.id] && smByAu(x, au)) { add++; r.push({ q: x, sc: 1, full: true }); } }); }
 r.forEach(function (m, i) {
 var t = ' ' + norm(m.q.text) + ' ', ex = mq.length && mq.every(function (w) { return t.indexOf(' ' + w) >= 0; });
-m.k = au.length && smByAu(m.q, au) ? 'a' : m.smart ? 'm' : (m.full || ex) ? 'e' : 'p'; m.i = i; m.hw = m.k === 'e' || m.k === 'a' ? mq : null; m.sec = '';
+m.k = au.length && smByAu(m.q, au) ? 'a' : m.smart ? 'm' : (m.full || ex) ? 'e' : 'p'; m.i = i; m.hw = m.k === 'e' || m.k === 'a' ? (mq.length ? mq : p.words) : null; m.sec = '';
 });
 r.sort(function (x, y) { return SMR[x.k] - SMR[y.k] || x.i - y.i; });
 var seen = {}, n = 0; r.forEach(function (m) { if (!seen[m.k]) { seen[m.k] = 1; n++; } });
+if (n < 2) r.forEach(function (m) { m.k = m.k + ''; m.nt = 1; });
 if (n > 1) { var qs = mq.join(' '), nm = au.map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1); }).join(' '); seen = {}; r.forEach(function (m) { if (seen[m.k]) return; seen[m.k] = 1; m.sec = m.k === 'a' ? '<b>' + esc(nm) + '</b> (matches your words)' : m.k === 'm' ? '<b>' + (au.length ? 'Others on ' : 'Close in meaning to ') + esc(qs) + '</b>' : m.k === 'e' ? '<b>Contain ' + esc(qs) + '</b> (exact words)' : '<b>Only some of your words</b>'; }); }
 return r;
 }
 function smartSec(m) { return m.sec ? '<div class="mut" style="font-size:12px;border-top:2px solid var(--acc);padding-top:6px;margin:8px 0 2px">' + m.sec + '</div>' : ''; }
-function smartTag(m) { return m.k ? '<span class="qtag' + (m.k === 'm' || m.k === 'p' ? ' m' : '') + '">' + SMK[m.k] + '</span>' : ''; }
+function smartTag(m) { return m.k && !m.nt ? '<span class="qtag' + (m.k === 'm' || m.k === 'p' ? ' m' : '') + '">' + SMK[m.k] + '</span>' : ''; }
 function smartHi(m) { var t = m.q.text; if (!m.hw || !m.hw.length) return esc(t); try { var re = new RegExp('(' + m.hw.filter(function (w) { return w.length > 2; }).map(function (w) { return w.replace(/[^a-z0-9]/gi, ''); }).filter(Boolean).join('|') + ')', 'ig'); return t.split(re).map(function (x, i) { return i % 2 ? '<mark>' + esc(x) + '</mark>' : esc(x); }).join(''); } catch (_) { return esc(t); } }
 function smMerge(q, words, p) {
-var E = SMT.e[SMT.use]; if (!E || !p.words.length || p.auth.length || p.fav || p.tr || p.he || p.short || p.long || (p.themes && p.themes.length)) return words;
+var E = SMT.e[SMT.use]; SMT.last = { q: q, eng: SMT.use || 'off', st: E ? 'ok' : 'engine not loaded', n: 0 }; if (!E || !p.words.length || p.auth.length || p.fav || p.tr || p.he || p.short || p.long || (p.themes && p.themes.length)) return words;
 var am = smAuthors(), au = p.words.filter(smIsAu), mq = p.words.filter(function (w) { return !smIsAu(w); }).join(' '), byAu = function (x) { return smByAu(x, au); };
 if (!au.length || !mq) { mq = p.words.join(' '); au = []; }
 var r = E.rank(mq, au.length ? true : false);
-if (r === null) { smartWait(E, mq); return words; }
-if (!r.length) return words; var out = [], seen = {}, add = function (h, extra) { var x = byId(h.id); if (x && !seen[h.id]) { seen[h.id] = 1; out.push(Object.assign({ q: x, sc: 100 + h.s * 10, full: true, smart: true }, extra || {})); } };
+if (r === null) { SMT.last.st = 'waiting for search vector'; smartWait(E, mq); return words; }
+SMT.last.n = r.length; if (!r.length) return words; var out = [], seen = {}, add = function (h, extra) { var x = byId(h.id); if (x && !seen[h.id]) { seen[h.id] = 1; out.push(Object.assign({ q: x, sc: 100 + h.s * 10, full: true, smart: true }, extra || {})); } };
 if (au.length) {
 var mine = r.filter(function (h) { var x = byId(h.id); return x && byAu(x); }); mine.slice(0, 10).forEach(function (h) { add(h); });
 words.forEach(function (m) { if (!seen[m.q.id] && byAu(m.q)) { seen[m.q.id] = 1; out.push(m); } });
@@ -2384,7 +2385,7 @@ SMT.use = id; S.set.smart = id; save(); if (SMT.e[other]) { if (SMT.e[other].unl
 }, function (e) { if (smGone(e)) { i[id] = false; save(); SMT.err = SMN[id] + ' files are missing. Download it again.'; } else SMT.err = SMN[id] + ' could not start. Try Use again in a moment.'; smartRender(); });
 }
 function smartGet(id) {
-if (SMT.busy) return; SMT.busy = id; SMT.p = 0; SMT.err = ''; SMT.step = 'dl'; smartRender(); var i = smInst();
+if (SMT.busy) return; smPersist(); smLog('download ' + id); SMT.busy = id; SMT.p = 0; SMT.err = ''; SMT.step = 'dl'; smartRender(); var i = smInst();
 var prog = function (p) { SMT.p = p; smartRender(); };
 lazy(SMM[id]).then(function (m) {
 if (id === 'basic') return m.smDownload(prog);
@@ -2420,7 +2421,7 @@ d += '<button class="btn" type="button" data-sm="cancel">Cancel</button>';
 else d = (big ? 'Most accurate. Download 38 MB, then it reads your quotes once (about 40 seconds for 3,000).' : 'Lighter and instant. Download 3 MB. Rougher results on big libraries.') + '<div class="row" style="margin-top:6px"><button class="btn' + (big ? ' go' : '') + '" type="button" data-sm="get:' + id + '"' + (SMT.busy ? ' disabled' : '') + '>Download ' + SMN[id] + '</button></div>';
 h += '<div class="smOpt' + (use ? ' use' : '') + '"><b>' + SMN[id] + '</b>' + (use ? '<span class="smTag">in use</span>' : big && !i.best ? '<span class="smTag">recommended</span>' : '') + '<div class="mut sm2">' + d + '</div></div>';
 });
-box.innerHTML = h; var o = $('#smOffer'); if (o && (SMT.use || SMT.busy)) o.remove();
+var dt = $('#smDet') ? $('#smDet').textContent : ''; box.innerHTML = h + '<button class="btn sm" type="button" data-sm="info" style="margin-top:6px">Details</button><pre id="smDet" class="mut" style="font-size:11px;white-space:pre-wrap;word-break:break-all"></pre>'; $('#smDet').textContent = dt; var o = $('#smOffer'); if (o && (SMT.use || SMT.busy)) o.remove();
 }
 function smartOffer() {
 var i = smInst(); if (SMT.use || i.best || i.basic || S.set.smOffer || S.quotes.length <= 50 || $('#smOffer') || $('#v-home').hidden) return;
@@ -2428,15 +2429,22 @@ var e = document.createElement('div'); e.id = 'smOffer'; e.className = 'upBan'; 
 $('#v-home').insertBefore(e, $('#banner')); $('#smOfGo').onclick = function () { smartGet('best'); }; $('#smOfSm').onclick = function () { smartGet('basic'); }; $('#smOfNo').onclick = function () { S.set.smOffer = 1; save(); e.remove(); };
 }
 function smartAuto() { if (SMT.use !== 'best' || !SMT.e.best || SMT.busy) return; clearTimeout(SMT.ta); SMT.ta = setTimeout(smartSync, 5000); }
+function smLog(m) { var l = S.set.smLog || (S.set.smLog = []); l.push(new Date().toISOString().slice(5, 19).replace('T', ' ') + ' ' + m); while (l.length > 12) l.shift(); save(); }
+function smPersist() { try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().then(function (g) { smLog('storage persist ' + (g ? 'granted' : 'not granted')); }); } catch (_) {} }
+function smDetails() {
+var el = $('#smDet'); if (!el) return; if (el.textContent) { el.textContent = ''; return; } var i = smInst(), L = SMT.last || {}, o = ['Version ' + VERSION, 'Setting: ' + S.set.smart + '  installed: best ' + !!i.best + ', basic ' + !!i.basic, 'Running now: ' + (SMT.use || 'none') + '  (engines in memory: ' + (SMT.e.best ? 'best ' : '') + (SMT.e.basic ? 'basic' : '') + ')', 'Last search: ' + (L.q ? '"' + L.q + '" engine ' + L.eng + ', ' + L.st + ', meaning matches ' + L.n : 'none since start'), 'Error: ' + (SMT.err || 'none'), 'Log:'].concat(S.set.smLog || ['(empty)']);
+el.textContent = o.join('\n'); if (!window.caches) return;
+caches.open('subtext-smart').then(function (c) { return c.keys(); }).then(function (k) { return (navigator.storage && navigator.storage.estimate ? navigator.storage.estimate() : Promise.resolve({})).then(function (e) { return (navigator.storage && navigator.storage.persisted ? navigator.storage.persisted() : Promise.resolve('?')).then(function (pe) { el.textContent += '\nFiles in cache: ' + k.length + ' (' + k.map(function (r) { return r.url.split('/').pop(); }).join(', ') + ')\nStorage kept by phone: ' + pe + (e.usage ? ', used ' + Math.round(e.usage / 1048576) + ' MB' : ''); }); }); }).catch(function (x) { el.textContent += '\nCache error: ' + x; });
+}
 function smGone(e) { return e && /files missing|missing/.test(String(e.message || e)); }
-function smartAdopt() { if (S.set.smAdopt) return; S.set.smAdopt = 1; save(); var i = smInst(); lazy('smartnn').then(function (m) { return m.nnHave(); }).then(function (h) { if (h) { i.best = true; S.set.smart = 'best'; save(); smartBoot(); return; } return lazy('smart').then(function (m) { return m.smHave(); }).then(function (g) { if (g) { i.basic = true; S.set.smart = 'basic'; save(); smartBoot(); } }); }).catch(function () {}); }
+function smartAdopt() { var i = smInst(); lazy('smartnn').then(function (m) { return m.nnHave(); }).then(function (h) { if (h) { smLog('found best files, re-enabled'); i.best = true; S.set.smart = 'best'; save(); smartBoot(); return; } return lazy('smart').then(function (m) { return m.smHave(); }).then(function (g) { if (g) { smLog('found basic file, re-enabled'); i.basic = true; S.set.smart = 'basic'; save(); smartBoot(); } }); }).catch(function () {}); }
 function smartBoot(n) {
-n = n || 0; var i = smInst(), u = S.set.smart;
-if (u === 'best' || u === 'basic') { if (i[u]) smartLoad(u).then(function () { SMT.use = u; SMT.err = ''; smartRender(); smartRefresh(); }, function (e) { if (smGone(e)) { i[u] = false; S.set.smart = false; save(); } else if (n < 3) { setTimeout(function () { smartBoot(n + 1); }, 5000 * (n + 1)); } else { SMT.err = 'Smart search could not start. Tap Use below to try again.'; } smartRender(); }); }
+n = n || 0; var i = smInst(), u = S.set.smart; if (!n) { smPersist(); smLog('start ' + VERSION + ' setting ' + u + ' best ' + !!i.best + ' basic ' + !!i.basic); }
+if (u === 'best' || u === 'basic') { if (i[u]) smartLoad(u).then(function () { SMT.use = u; SMT.err = ''; smLog(u + ' ready'); smartRender(); smartRefresh(); }, function (e) { smLog(u + ' failed ' + (e && e.message || e) + ' try ' + n); if (smGone(e)) { i[u] = false; S.set.smart = false; save(); } else if (n < 3) { setTimeout(function () { smartBoot(n + 1); }, 5000 * (n + 1)); } else { SMT.err = 'Smart search could not start. Tap Use below to try again.'; } smartRender(); }); }
 else if (!i.best && !i.basic) smartAdopt();
 smartRender();
 }
-$('#smBox').addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('[data-sm]') : null; if (!b) return; var a = b.dataset.sm.split(':'); if (a[0] === 'get') smartGet(a[1]); else if (a[0] === 'use') smartUse(a[1]); else if (a[0] === 'del') smartDel(a[1]); else smartCancel(); });
+$('#smBox').addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('[data-sm]') : null; if (!b) return; var a = b.dataset.sm.split(':'); if (a[0] === 'get') smartGet(a[1]); else if (a[0] === 'use') smartUse(a[1]); else if (a[0] === 'del') smartDel(a[1]); else if (a[0] === 'info') smDetails(); else smartCancel(); });
 var smRM = renderMore; renderMore = function () { smRM(); smartRender(); };
 setTimeout(smartBoot, 1200); setTimeout(smartOffer, 6000);
 function lbBind(box, ta, done, clr, rec) {
