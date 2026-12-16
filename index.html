@@ -346,7 +346,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.44.2';
+var VERSION = '0.44.3';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -2346,6 +2346,7 @@ function smartWait(E, q) { if (E.prep && SMT.pq !== q) { SMT.pq = q; clearTimeou
 var SMK = { a: 'Author', m: 'Meaning', e: 'Exact', p: 'Some words' }, SMR = { a: 0, m: 1, e: 2, p: 3 };
 function smartMerge(q, words, p) {
 if (TG.q !== q) { TG.q = q; TG.on = false; TG.k = ''; }
+if (p.themes && p.themes.length) p = Object.assign({}, p, { words: norm(q).split(' ').filter(function (w) { return w.length > 2; }) });
 var r = smMerge(q, words, p), au = [], mq = p.words || [];
 if (p.words && p.words.length && !p.auth.length) { au = p.words.filter(smIsAu); mq = p.words.filter(function (w) { return !smIsAu(w); }); if (!mq.length) mq = []; }
 if (au.length && !mq.length) { var have = {}, add = 0; r.forEach(function (m) { have[m.q.id] = 1; }); S.quotes.forEach(function (x) { if (add < 30 && !have[x.id] && smByAu(x, au)) { add++; r.push({ q: x, sc: 1, full: true }); } }); }
@@ -2368,7 +2369,7 @@ function smartSec(m) { return m.sec ? '<div class="mut" style="font-size:12px;' 
 function smartTag(m) { return m.k && !m.nt ? '<span class="qtag' + (m.k === 'm' || m.k === 'p' ? ' m' : '') + '" data-tk="' + m.k + '">' + SMK[m.k] + '</span>' : ''; }
 function smartHi(m) { var t = m.q.text; if (!m.hw || !m.hw.length) return esc(t); try { var re = new RegExp('(' + m.hw.filter(function (w) { return w.length > 2; }).map(function (w) { return w.replace(/[^a-z0-9]/gi, ''); }).filter(Boolean).join('|') + ')', 'ig'); return t.split(re).map(function (x, i) { return i % 2 ? '<mark>' + esc(x) + '</mark>' : esc(x); }).join(''); } catch (_) { return esc(t); } }
 function smMerge(q, words, p) {
-var E = SMT.e[SMT.use]; SMT.last = { q: q, eng: SMT.use || 'off', st: E ? 'ok' : 'engine not loaded', n: 0 }; if (!E || !p.words.length || p.auth.length || p.fav || p.tr || p.he || p.short || p.long || (p.themes && p.themes.length)) return words;
+var E = SMT.e[SMT.use]; SMT.last = { q: q, eng: SMT.use || 'off', st: E ? 'ok' : 'engine not loaded', n: 0 }; if (!E || !p.words.length || p.auth.length || p.fav || p.tr || p.he || p.short || p.long) return words;
 var am = smAuthors(), au = p.words.filter(smIsAu), mq = p.words.filter(function (w) { return !smIsAu(w); }).join(' '), byAu = function (x) { return smByAu(x, au); };
 if (!au.length || !mq) { mq = p.words.join(' '); au = []; }
 var r = E.rank(mq, au.length ? true : false);
