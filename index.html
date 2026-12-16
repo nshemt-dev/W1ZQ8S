@@ -343,7 +343,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.42.0';
+var VERSION = '0.42.1';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -2199,8 +2199,8 @@ function hintStill() { try { return window.matchMedia && matchMedia('(prefers-re
 function hintCycle() {
 var h = $('#srHint'), s = h.firstChild, over = s ? s.offsetWidth - h.clientWidth : 0, rtl = h.style.direction === 'rtl';
 h.classList.toggle('still', over > 4 && hintStill());
-if (over > 4 && !hintStill()) exT = setTimeout(function () { var d = over / 40; s.style.transition = 'transform ' + d + 's linear'; s.style.transform = 'translateX(' + (rtl ? over : -over) + 'px)'; exT = setTimeout(hintNext, d * 1000 + 1200); }, 1500);
-else exT = setTimeout(hintNext, 4000);
+if (over > 4 && !hintStill()) exT = setTimeout(function () { var d = over / 40; s.style.transition = 'transform ' + d + 's linear'; s.style.transform = 'translateX(' + (rtl ? over : -over) + 'px)'; exT = setTimeout(hintNext, d * 1000 + 3500); }, 3000);
+else exT = setTimeout(hintNext, 8000);
 }
 function hintNext() { var h = $('#srHint'); h.classList.add('out'); exT = setTimeout(function () { exI++; hintShow(); hintCycle(); }, 600); }
 function hintStop() { if (exT) clearTimeout(exT); exT = null; }
@@ -2361,7 +2361,7 @@ function smartUse(id) {
 var i = smInst(); if (!i[id]) return Promise.resolve(); var other = id === 'best' ? 'basic' : 'best';
 return smartLoad(id).then(function () {
 SMT.use = id; S.set.smart = id; save(); if (SMT.e[other]) { if (SMT.e[other].unload) SMT.e[other].unload(); SMT.e[other] = null; } SMT.err = ''; smartRender(); smartRefresh();
-}, function () { i[id] = false; save(); SMT.err = SMN[id] + ' could not start. Download it again.'; smartRender(); });
+}, function (e) { if (smGone(e)) { i[id] = false; save(); SMT.err = SMN[id] + ' files are missing. Download it again.'; } else SMT.err = SMN[id] + ' could not start. Try Use again in a moment.'; smartRender(); });
 }
 function smartGet(id) {
 if (SMT.busy) return; SMT.busy = id; SMT.p = 0; SMT.err = ''; SMT.step = 'dl'; smartRender(); var i = smInst();
@@ -2408,7 +2408,14 @@ var e = document.createElement('div'); e.id = 'smOffer'; e.className = 'upBan'; 
 $('#v-home').insertBefore(e, $('#banner')); $('#smOfGo').onclick = function () { smartGet('best'); }; $('#smOfSm').onclick = function () { smartGet('basic'); }; $('#smOfNo').onclick = function () { S.set.smOffer = 1; save(); e.remove(); };
 }
 function smartAuto() { if (SMT.use !== 'best' || !SMT.e.best || SMT.busy) return; clearTimeout(SMT.ta); SMT.ta = setTimeout(smartSync, 5000); }
-function smartBoot() { var i = smInst(), u = S.set.smart; if (u === 'best' || u === 'basic') { if (i[u]) smartLoad(u).then(function () { SMT.use = u; smartRender(); smartRefresh(); }, function () { i[u] = false; S.set.smart = false; save(); smartRender(); }); } smartRender(); }
+function smGone(e) { return e && /files missing|missing/.test(String(e.message || e)); }
+function smartAdopt() { if (S.set.smAdopt) return; S.set.smAdopt = 1; save(); var i = smInst(); lazy('smartnn').then(function (m) { return m.nnHave(); }).then(function (h) { if (h) { i.best = true; S.set.smart = 'best'; save(); smartBoot(); return; } return lazy('smart').then(function (m) { return m.smHave(); }).then(function (g) { if (g) { i.basic = true; S.set.smart = 'basic'; save(); smartBoot(); } }); }).catch(function () {}); }
+function smartBoot(n) {
+n = n || 0; var i = smInst(), u = S.set.smart;
+if (u === 'best' || u === 'basic') { if (i[u]) smartLoad(u).then(function () { SMT.use = u; SMT.err = ''; smartRender(); smartRefresh(); }, function (e) { if (smGone(e)) { i[u] = false; S.set.smart = false; save(); } else if (n < 3) { setTimeout(function () { smartBoot(n + 1); }, 5000 * (n + 1)); } else { SMT.err = 'Smart search could not start. Tap Use below to try again.'; } smartRender(); }); }
+else if (!i.best && !i.basic) smartAdopt();
+smartRender();
+}
 $('#smBox').addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('[data-sm]') : null; if (!b) return; var a = b.dataset.sm.split(':'); if (a[0] === 'get') smartGet(a[1]); else if (a[0] === 'use') smartUse(a[1]); else if (a[0] === 'del') smartDel(a[1]); else smartCancel(); });
 var smRM = renderMore; renderMore = function () { smRM(); smartRender(); };
 setTimeout(smartBoot, 1200); setTimeout(smartOffer, 6000);
