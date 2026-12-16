@@ -175,7 +175,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .srBox{flex:1;min-width:0;position:relative;background:var(--card2);border:1px solid var(--line);border-radius:30px;padding:10px 14px;display:flex;align-items:center;min-height:46px;box-sizing:border-box}
 .srLogo,.srClr,.srMd2,.srBox .srGo{display:none}
 .srBox svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.srHint{position:absolute;left:16px;right:96px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;transition:opacity .6s,transform .6s}
+.srHint{position:absolute;left:16px;right:96px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:15px;white-space:nowrap;overflow:hidden;pointer-events:none;transition:opacity .6s,transform .6s}
 .srHint.out{opacity:0;transform:translateY(-70%)}.srHint.gone{display:none}
 #srQ{flex:1;min-width:0;border:0;background:transparent;color:var(--txt);font:16px system-ui;padding:4px 0;margin:0 90px 0 0;outline:none;resize:none;overflow:hidden;height:26px;line-height:1.35;border-radius:0}
 .srIdle{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:8px;color:var(--txt)}
@@ -246,6 +246,12 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #pkBox.act #pkClr{position:absolute;right:10px;top:12px;width:22px;height:22px;border-radius:50%;background:var(--line);color:var(--card2);align-items:center;justify-content:center;padding:0}#pkBox.act #pkClr svg{width:12px;height:12px;stroke-width:3}#pkBox.act #pkClr:not([hidden]){display:flex}
 #pkBox.libBar{min-height:56px;box-shadow:none}#pkRecent{margin:2px 0 6px}#pkRecent[hidden]{display:none}
 .smOpt{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:10px 12px;margin:10px 0}.smOpt.use{border:2px solid var(--acc)}.smTag{display:inline-block;font-size:11px;border:1px solid var(--acc);color:var(--acc);border-radius:99px;padding:1px 8px;margin-left:8px}.sm2{font-size:13px;margin-top:2px}
+
+.srHint span{display:inline-block;will-change:transform}.srHint.still{text-overflow:ellipsis}
+.hmFab.pulse::after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid var(--acc);opacity:0;pointer-events:none;animation:hmPulse 7s ease-out infinite}
+@keyframes hmPulse{0%{transform:scale(1);opacity:.8}10%{transform:scale(1.75);opacity:0}100%{transform:scale(1.75);opacity:0}}
+#v-home.typing .hmFab.pulse::after{animation:none}
+@media (prefers-reduced-motion:reduce){.hmFab.pulse::after{animation:none}.hmFab.pulse{opacity:.85}}
 </style>
 </head>
 <body>
@@ -337,7 +343,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.41.0';
+var VERSION = '0.42.0';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -1854,7 +1860,7 @@ var B = function (id, ico, lab, cls, dis) { return '<button class="tb' + (cls ? 
 if (!selMode) h += '<button class="btn go grow" id="srPlay" type="button">&#9654; Play these ' + N + '</button><button class="btn" id="srSel" type="button">Select...</button>';
 else h += B('srPlay', '&#9654;', 'Play', off ? '' : 'go', off) + B('srFav', '&#9825;', 'Favorite', '', off) + B('srList', '&#65291;', 'List', '', off) + '</div><div class="row tbr"><button class="tb" id="srAllSel" type="button">Select all</button><button class="tb" id="srNone" type="button">None</button><button class="tb" id="srSel" type="button">Done</button>';
 h += '</div>';
-cur.slice(from, shown).forEach(function (m) { var f = !!m.q.favorite; h += '<div class="srow qcard" data-id="' + esc(m.q.id) + '">' + (selMode ? '<span class="srck">' + (sel[m.q.id] ? '&#9745;' : '&#9744;') + '</span>' : '') + '<span class="grow" dir="auto">' + esc(m.q.text) + '<div class="mut">' + esc(m.q.attribution || '') + '</div>' + (selMode ? '' : '<div class="qa"><button type="button" class="' + (f ? 'on' : '') + '" data-qf="' + esc(m.q.id) + '" aria-label="Favorite">' + ic('heart', f) + '</button><button type="button" data-ql="' + esc(m.q.id) + '" aria-label="Add to a list">' + ic('plus') + '</button></div>') + '</span></div>'; });
+cur.slice(from, shown).forEach(function (m) { var f = !!m.q.favorite; h += (m.sep ? smartSep(m) : '') + '<div class="srow qcard" data-id="' + esc(m.q.id) + '">' + (selMode ? '<span class="srck">' + (sel[m.q.id] ? '&#9745;' : '&#9744;') + '</span>' : '') + '<span class="grow" dir="auto">' + esc(m.q.text) + '<div class="mut">' + esc(m.q.attribution || '') + '</div>' + (selMode ? '' : '<div class="qa"><button type="button" class="' + (f ? 'on' : '') + '" data-qf="' + esc(m.q.id) + '" aria-label="Favorite">' + ic('heart', f) + '</button><button type="button" data-ql="' + esc(m.q.id) + '" aria-label="Add to a list">' + ic('plus') + '</button></div>') + '</span></div>'; });
 if (N > PS) h += '<div class="row" style="margin-top:8px;gap:6px"><button class="btn grow" id="srPrev" type="button"' + (pg ? '' : ' disabled') + '>&lsaquo; Prev</button><span class="mut" style="flex:1;text-align:center">' + (from + 1) + '-' + shown + ' of ' + N + '</span><button class="btn grow" id="srNext" type="button"' + (shown < N ? '' : ' disabled') + '>Next &rsaquo;</button></div>';
 h += '<div class="mut" style="margin-top:8px;font-size:12px">' + (selMode ? 'Tick quotes, then press Play, Favorite or List.' : '') + '</div>';
 if (wd > 0) h += '<button class="chip" type="button" id="srWide" style="margin-top:8px">+ ' + wd + ' more that match only some of your words</button>';
@@ -2162,7 +2168,9 @@ function setHm(m) {
 var v = $('#v-home'); v.dataset.hm = m; $('#hmPlay').hidden = m !== 'play'; v.scrollTop = 0;
 }
 window.setHm = setHm;
-$('#hmFabPlay').onclick = function () { setHm('play'); }; $('#hmFabSearch').onclick = function () { setHm('search'); };
+function fabPulse() { var on = (S.set.fabUse || 0) < 3; $('#hmFabPlay').classList.toggle('pulse', on); $('#hmFabSearch').classList.toggle('pulse', on); }
+function fabUsed() { S.set.fabUse = (S.set.fabUse || 0) + 1; save(); fabPulse(); }
+$('#hmFabPlay').onclick = function () { fabUsed(); setHm('play'); }; $('#hmFabSearch').onclick = function () { fabUsed(); setHm('search'); }; fabPulse();
 $('#hmShow').onclick = function () { if ($('#v-home').dataset.hm === 'play') playAll(); else setHm('play'); };
 setHm('search');
 function hmSet(h) { S.set.hmSrc = h; save(); hmDraw(); }
@@ -2186,10 +2194,17 @@ else hmPick(k);
 $('#hmChip').onclick = hmMenu; hmDraw();
 var EXPOOL = ["something for when I'm nervous before a talk", 'cheer me up after a bad day', 'quotes about never giving up', 'wisdom about money', 'how to start again after failing', 'funny lines from Seinfeld', 'Friends quotes about friendship', 'a Simpsons quote about life', 'Frasier on being clever', 'Socrates on knowing yourself', 'Stoic quotes for a stressful day', 'Nietzsche on becoming who you are', 'Aristotle on happiness', 'Kahneman on thinking fast and slow', 'Dan Ariely on irrational choices', 'behavioral economics quotes about decisions', 'why we fear losses more than we love gains', 'quotes about hope from songs', 'quotes about starting over from songs', 'Beatles quotes about love', 'Bob Dylan on change', 'a witty quote to open a speech', 'quotes for a Monday morning', 'by Einstein about imagination'];
 var EXQ = EXPOOL.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 10), exI = 0, exT = null;
-function hintShow() { var h = $('#srHint'); h.textContent = EXQ[exI % EXQ.length]; h.classList.remove('out'); }
-function hintNext() { var h = $('#srHint'); h.classList.add('out'); setTimeout(function () { exI++; hintShow(); }, 600); }
-function hintStop() { if (exT) clearInterval(exT); exT = null; }
-function hintRun() { hintStop(); exT = setInterval(hintNext, 4000); }
+function hintShow() { var h = $('#srHint'), t = EXQ[exI % EXQ.length], s = document.createElement('span'); s.textContent = t; h.innerHTML = ''; h.appendChild(s); h.style.direction = hasRtl(t) ? 'rtl' : ''; h.classList.remove('out'); }
+function hintStill() { try { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } }
+function hintCycle() {
+var h = $('#srHint'), s = h.firstChild, over = s ? s.offsetWidth - h.clientWidth : 0, rtl = h.style.direction === 'rtl';
+h.classList.toggle('still', over > 4 && hintStill());
+if (over > 4 && !hintStill()) exT = setTimeout(function () { var d = over / 40; s.style.transition = 'transform ' + d + 's linear'; s.style.transform = 'translateX(' + (rtl ? over : -over) + 'px)'; exT = setTimeout(hintNext, d * 1000 + 1200); }, 1500);
+else exT = setTimeout(hintNext, 4000);
+}
+function hintNext() { var h = $('#srHint'); h.classList.add('out'); exT = setTimeout(function () { exI++; hintShow(); hintCycle(); }, 600); }
+function hintStop() { if (exT) clearTimeout(exT); exT = null; }
+function hintRun() { hintStop(); hintCycle(); }
 window.hintList = function () { return EXQ.slice(); };
 window.hintNext = function () { exI++; hintShow(); };
 hintShow(); hintRun();
@@ -2315,12 +2330,21 @@ var SMN = { best: 'Best', basic: 'Basic' }, SMM = { best: 'smartnn', basic: 'sma
 function smartOn() { return !!SMT.e[SMT.use]; }
 function smInst() { var i = S.set.smI; if (!i) i = S.set.smI = { best: false, basic: false }; if (S.set.smart === true) { S.set.smart = 'basic'; i.basic = true; } return i; }
 function smartRefresh() { try { if (SRAPI) SRAPI.redraw(); } catch (_) {} try { if (!$('#v-lib').hidden) renderLib(); if ($('#pkList')) pkDraw(); } catch (_) {} }
+function smAuthors() { if (SMT.an !== S.quotes.length) { var m = {}; S.quotes.forEach(function (x) { norm(x.attribution || '').split(' ').forEach(function (t) { if (t.length > 3) m[t] = 1; }); }); SMT.am = m; SMT.an = S.quotes.length; } return SMT.am; }
+function smartSep(m) { return '<div class="mut" style="font-size:12px;border-top:2px solid var(--acc);padding-top:6px;margin:8px 0 2px">Others on ' + esc(m.sep) + '</div>'; }
+function smartWait(E, q) { if (E.prep && SMT.pq !== q) { SMT.pq = q; clearTimeout(SMT.t); SMT.t = setTimeout(function () { E.prep(q).then(function () { if (SMT.pq === q) { SMT.pq = ''; smartRefresh(); } }, function () {}); }, 250); } }
 function smartMerge(q, words, p) {
 var E = SMT.e[SMT.use]; if (!E || !p.words.length || p.auth.length || p.fav || p.tr || p.he || p.short || p.long || (p.themes && p.themes.length)) return words;
-var r = E.rank(q);
-if (r === null) { if (E.prep && SMT.pq !== q) { SMT.pq = q; clearTimeout(SMT.t); SMT.t = setTimeout(function () { E.prep(q).then(function () { if (SMT.pq === q) { SMT.pq = ''; smartRefresh(); } }, function () {}); }, 250); } return words; }
-if (!r.length) return words; var out = [], seen = {};
-r.forEach(function (h) { var x = byId(h.id); if (x) { seen[h.id] = 1; out.push({ q: x, sc: 100 + h.s * 10, full: true, smart: true }); } });
+var am = smAuthors(), au = p.words.filter(function (w) { return am[w]; }), mq = p.words.filter(function (w) { return !am[w]; }).join(' '), byAu = function (x) { var t = ' ' + norm(x.attribution || '') + ' '; return au.every(function (w) { return t.indexOf(' ' + w + ' ') >= 0; }); };
+if (!au.length || !mq) { mq = p.words.join(' '); au = []; }
+var r = E.rank(mq, au.length ? true : false);
+if (r === null) { smartWait(E, mq); return words; }
+if (!r.length) return words; var out = [], seen = {}, add = function (h, extra) { var x = byId(h.id); if (x && !seen[h.id]) { seen[h.id] = 1; out.push(Object.assign({ q: x, sc: 100 + h.s * 10, full: true, smart: true }, extra || {})); } };
+if (au.length) {
+var mine = r.filter(function (h) { var x = byId(h.id); return x && byAu(x); }); mine.slice(0, 10).forEach(function (h) { add(h); });
+words.forEach(function (m) { if (!seen[m.q.id] && byAu(m.q)) { seen[m.q.id] = 1; out.push(m); } });
+var cut = E.rank(mq) || [], first = true; cut.forEach(function (h) { var x = byId(h.id); if (x && !byAu(x)) { add(h, first ? { sep: mq } : null); first = false; } });
+} else r.forEach(function (h) { add(h); });
 words.forEach(function (m) { if (!seen[m.q.id]) out.push(m); }); return out;
 }
 function smartLoad(id) {
