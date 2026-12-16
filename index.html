@@ -231,6 +231,14 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #v-home:has(#srTop:not(.act)) #banner,#v-home:has(#srTop:not(.act)) .upBan,#v-home:has(#srTop:not(.act)) #hmPlay{flex:none}#v-home:not([data-hm=play]):has(#srTop:not(.act)){padding-top:calc(env(safe-area-inset-top) + 6px)}#v-home:has(#srTop:not(.act)) #srTop:not(.act){padding-top:6vh}
 .smBarW{height:10px;background:var(--card2);border-radius:99px;overflow:hidden;margin:10px 0 4px}.smBarW[hidden]{display:none}.smBarW i{display:block;height:100%;width:0;background:var(--acc)}
 .fullq{max-height:42vh;overflow-y:auto;white-space:pre-wrap;word-break:break-word;font-size:17px;line-height:1.4}#libClr{color:var(--mut)}#libClr svg{width:22px;height:22px}#libClr[hidden]{display:none}
+
+.libBar #libSearch{resize:none;line-height:1.35;height:26px;font-family:inherit;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#libDone{display:none}
+.libBar.act{align-items:flex-start;border-radius:22px;min-height:0;padding:10px 44px 54px 14px;position:relative}
+.libBar.act #libSearch{white-space:pre-wrap;overflow-y:auto;max-height:30vh;text-overflow:clip}
+.libBar.act .libDiv{display:none}.libBar.act #libFilt{position:absolute;left:10px;bottom:8px}.libBar.act #libMic{position:absolute;right:54px;bottom:10px}
+.libBar.act #libDone{display:flex;position:absolute;right:8px;bottom:6px;width:38px;height:38px;border-radius:50%;background:var(--acc);color:var(--accTxt);border:0;align-items:center;justify-content:center;padding:0}
+.libBar.act #libClr{position:absolute;right:10px;top:12px;width:22px;height:22px;border-radius:50%;background:var(--line);color:var(--card2);align-items:center;justify-content:center;padding:0}.libBar.act #libClr svg{width:12px;height:12px;stroke-width:3}.libBar.act #libClr:not([hidden]){display:flex}
+#libRecent{margin:2px 0 6px}#libRecent[hidden]{display:none}.lhName{font-size:24px;font-weight:700;line-height:1.2;margin:6px 0 0;word-break:break-word}.lhName .mut{font-size:14px;font-weight:400}
 </style>
 </head>
 <body>
@@ -258,7 +266,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
       <div id="libMenu" hidden><button id="libAddBtn" type="button">Add quote</button><button id="libPlus" type="button">New list</button></div>
       <h1 class="libH">My quotes</h1><div class="mut" id="libCount"></div></div>
     <div id="libTop">
-      <div class="libBar" id="libBox"><input id="libSearch" type="search" placeholder="Filter your quotes..." autocomplete="off" aria-label="Filter your quotes"><button class="libMic" id="libClr" type="button" aria-label="Clear the search" data-ic="close" hidden></button><button class="libMic" id="libMic" type="button" aria-label="Speak" data-ic="mic"></button><span class="libDiv"></span><button class="libMic" id="libFilt" type="button" aria-label="Filter" aria-pressed="false" data-ic="filter"></button></div>
+      <div class="libBar" id="libBox"><textarea id="libSearch" rows="1" enterkeyhint="search" dir="auto" placeholder="Filter your quotes..." autocomplete="off" aria-label="Filter your quotes"></textarea><button class="libMic" id="libClr" type="button" aria-label="Clear the search" data-ic="close" hidden></button><button class="libMic" id="libMic" type="button" aria-label="Speak" data-ic="mic"></button><span class="libDiv"></span><button class="libMic" id="libFilt" type="button" aria-label="Filter" aria-pressed="false" data-ic="filter"></button><button class="libMic" id="libDone" type="button" aria-label="Done" data-ic="check"></button></div>
+      <div id="libRecent" hidden></div>
       <div class="mut" id="libWideRow" hidden style="margin:4px 2px"><button class="chip" type="button" id="libWide"></button></div>
       <div class="chips" id="libChips"></div>
     </div>
@@ -321,7 +330,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.38.1';
+var VERSION = '0.39.0';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -766,19 +775,18 @@ $('#selTag').onchange = function (e) { L.tag = e.target.value; L.limit = 60; ren
 }
 var body = $('#libBody');
 if (L.filter === 'lists' && !L.list) {
-var h = '<div class="row" style="margin-bottom:8px"><button class="btn sm go" id="newList" type="button">' + ic('plus') + ' New list</button></div>';
-if (!S.lists.length) h += '<p class="mut">No lists yet. A list is a private set of quotes you can play on the Stage.</p>';
+var h = '';
+if (!S.lists.length) h += '<p class="mut">No lists yet. A list is a private set of quotes you can play on the Stage. Tap + at the top to make one.</p>';
 S.lists.forEach(function (l) { h += '<button class="srow" data-l="' + esc(l.id) + '">' + ic('list') + '<span class="grow">' + esc(l.name) + '</span><span class="mut">' + l.ids.length + '</span></button>'; });
 if (S.lists.length) h += '<p class="mut" style="padding:10px 4px">Open a list, then tap + Add quotes to fill it. Or use Select in the Library.</p>';
 body.innerHTML = h;
-$('#newList').onclick = libNewList;
 $$('[data-l]', body).forEach(function (b) { b.onclick = function () { L.list = b.dataset.l; L.limit = 60; renderLib(); }; });
 libTail(); return;
 }
 var items = libItems(), h2 = '';
 if (L.filter === 'lists' && L.list) {
 var ls = listById(L.list);
-h2 += '<div class="row" style="margin-bottom:6px"><button class="btn sm" id="lBack" type="button">' + ic('back') + ' Lists</button><b class="grow">' + esc(ls ? ls.name : '') + '</b><button class="btn sm go" id="lPlay" type="button">' + ic('play') + ' Play</button><button class="btn sm" id="lAdd" type="button">' + ic('plus') + ' Add</button><button class="btn sm" id="lMore" type="button">...</button></div>';
+h2 += '<div class="row" style="margin-bottom:2px"><button class="btn sm" id="lBack" type="button">' + ic('back') + ' Lists</button></div><div class="lhName" dir="auto">' + esc(ls ? ls.name : '') + ' <span class="mut">' + items.length + '</span></div><div class="row" style="margin:8px 0"><button class="btn sm go" id="lPlay" type="button">' + ic('play') + ' Play</button><button class="btn sm" id="lAdd" type="button">' + ic('plus') + ' Add</button><button class="btn sm" id="lMore" type="button">...</button></div>';
 if (ls && !ls.ids.length) h2 += '<div class="card" style="text-align:center;margin:16px 0"><b>This list is empty</b><div class="mut" style="margin:4px 0 10px">Add quotes from your library</div><button class="btn go" id="lAdd2" type="button">' + ic('plus') + ' Add quotes</button></div>';
 }
 items.slice(0, L.limit).forEach(function (q) {
@@ -2306,6 +2314,27 @@ $('#smGo').onclick = function () { smartGo(); };
 $('#smDel').onclick = function () { SMT.m && SMT.m.smRemove(); SMT.m = null; S.set.smart = false; save(); smartRender(); toast('Smart search removed'); };
 var smRM = renderMore; renderMore = function () { smRM(); smartRender(); };
 setTimeout(smartBoot, 1200); setTimeout(smartOffer, 6000);
+var LB = { keep: 0 };
+function lbGrow() { var i = $('#libSearch'); i.style.height = 'auto'; i.style.height = Math.max(26, i.scrollHeight) + 'px'; }
+function lbSave() { var q = $('#libSearch').value.trim(); if (q.length < 2) return; var h = (S.set.lih || []).filter(function (x) { return x !== q; }); h.unshift(q); S.set.lih = h.slice(0, 8); save(); }
+function lbRecent() {
+var e = $('#libRecent'), hs = S.set.lih || [], on = $('#libBox').classList.contains('act') && !$('#libSearch').value && hs.length;
+e.hidden = !on; if (!on) { e.innerHTML = ''; return; }
+e.innerHTML = '<div class="mut" style="font-size:12px;margin:2px 0 4px">Recent searches</div><div class="chips" style="flex-wrap:wrap">' + hs.map(function (x, i) { return '<button class="chip" type="button" data-lh="' + i + '">' + esc(clip(x, 28)) + '</button>'; }).join('') + '<button class="chip" type="button" id="lbClr">Clear</button></div>';
+$$('[data-lh]', e).forEach(function (b) { b.onclick = function () { var i = $('#libSearch'); i.value = hs[+b.dataset.lh]; i.dispatchEvent(new Event('input')); }; });
+$('#lbClr').onclick = function () { S.set.lih = []; save(); lbRecent(); };
+}
+function lbAct(on) { $('#libBox').classList.toggle('act', !!on); lbGrow(); lbRecent(); }
+(function () {
+var i = $('#libSearch'), b = $('#libBox');
+b.addEventListener('pointerdown', function () { LB.keep = Date.now(); });
+i.addEventListener('focus', function () { lbAct(true); });
+i.addEventListener('input', function () { lbGrow(); lbRecent(); });
+i.addEventListener('blur', function () { setTimeout(function () { if (Date.now() - LB.keep > 600) { lbSave(); lbAct(false); } }, 200); });
+i.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('#libDone').click(); } });
+$('#libDone').onclick = function () { lbSave(); try { i.blur(); } catch (_) {} lbAct(false); };
+$('#libClr').addEventListener('click', function () { lbGrow(); lbRecent(); });
+})();
 function goBack() { show(cur === 'stage' ? 'home' : (prevView && prevView !== cur ? prevView : 'home')); }
 $$('.backBtn').forEach(function (b) { b.onclick = goBack; });
 var exitArmed = 0;
@@ -2461,7 +2490,7 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && do
 $('#pasteBtn').onclick = pasteSheet;
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) {}
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
-window.Lite = { lazy: lazy, lazyAll: function () { return Promise.all(['dup', 'shpic', 'qr', 'smart'].map(function (n) { return lazy(n).then(function (m) { Object.keys(m).forEach(function (k) { window.Lite[k] = m[k]; }); }); })); }, wiz: wiz, wApp: wApp, inApp: inApp, instBan: instBan, themesLoad: themesLoad, themeScan: themeScan, packLoad: packLoad, packCheck: packCheck, renderBanner: renderBanner, deferSet: function (v) { deferred = v; }, goBack: goBack, backPress: backPress, srchRun: srchRun, srchParse: srchParse, srchOnline: srchOnline, onQueue: function () { return ONQ.length; }, onSeen: function () { return ONSEEN.length; }, onReset: function () { ONQ = []; ONSEEN = []; }, aiParse: aiParse, wasSeen: wasSeen, seenReset: function () { SEENC = []; try { localStorage.removeItem(SEENK); } catch (_) {} }, dupOf: function (t) { return dupOf(t); }, aiState: function () { return { i: AIQ.pos, n: AIQ.list.length }; }, onRun: onRun, onAdd: onAdd, wqLines: wqLines, srchFuzzy: srchFuzzy, srchSheet: srchSheet, fiList: fiList, fiSheet: fiSheet, MODES: MODES, modeList: modeList, moodScore: moodScore, moodPick: moodPick, timePick: timePick, surprisePick: surprisePick, startMode: startMode, setMark: setMark, moodSheet: moodSheet, markSheet: markSheet, moodsData: moodsData, mergeMoods: mergeMoods, moodsNew: moodsNew, seenBump: seenBump, notesOf: notesOf, addNote: addNote, editNote: editNote, delNote: delNote, noteTotal: noteTotal, mergeNotes: mergeNotes, notesNew: notesNew, thisDay: thisDay, orphanNotes: orphanNotes, notesSheet: notesSheet, allNotesSheet: allNotesSheet, daySheet: daySheet, related: related, relatedSheet: relatedSheet, quoteSheet: quoteSheet, importFiles: importFiles, pkOpen: pkOpen, pkChosen: pkChosen, SEL: SEL, selToggleMode: selToggleMode, selTap: selTap, selList: selList, selAddTo: selAddTo, selFav: selFav, libNewList: libNewList, scInfo: scInfo, scTo: scTo, scRefresh: scRefresh, wordsOf: wordsOf, inLen: inLen, lenText: lenText, libLenSheet: libLenSheet, playLenSheet: playLenSheet, playLen: playLen, SYD: SYD, driveSync: driveSync, driveCheck: driveCheck, renderGoogle: renderGoogle, SYNC: SYNC, syncPreview: syncPreview, syncOpenText: syncOpenText, syBundle: syBundle, syncSaveFile: syncSaveFile, trSave: trSave, trTarget: trTarget, trTo: trTo, trRemove: trRemove, trIdx: trIdx, trSheet: trSheet, resetLook: resetLook, bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
+window.Lite = { renderLib: renderLib, lazy: lazy, lazyAll: function () { return Promise.all(['dup', 'shpic', 'qr', 'smart'].map(function (n) { return lazy(n).then(function (m) { Object.keys(m).forEach(function (k) { window.Lite[k] = m[k]; }); }); })); }, wiz: wiz, wApp: wApp, inApp: inApp, instBan: instBan, themesLoad: themesLoad, themeScan: themeScan, packLoad: packLoad, packCheck: packCheck, renderBanner: renderBanner, deferSet: function (v) { deferred = v; }, goBack: goBack, backPress: backPress, srchRun: srchRun, srchParse: srchParse, srchOnline: srchOnline, onQueue: function () { return ONQ.length; }, onSeen: function () { return ONSEEN.length; }, onReset: function () { ONQ = []; ONSEEN = []; }, aiParse: aiParse, wasSeen: wasSeen, seenReset: function () { SEENC = []; try { localStorage.removeItem(SEENK); } catch (_) {} }, dupOf: function (t) { return dupOf(t); }, aiState: function () { return { i: AIQ.pos, n: AIQ.list.length }; }, onRun: onRun, onAdd: onAdd, wqLines: wqLines, srchFuzzy: srchFuzzy, srchSheet: srchSheet, fiList: fiList, fiSheet: fiSheet, MODES: MODES, modeList: modeList, moodScore: moodScore, moodPick: moodPick, timePick: timePick, surprisePick: surprisePick, startMode: startMode, setMark: setMark, moodSheet: moodSheet, markSheet: markSheet, moodsData: moodsData, mergeMoods: mergeMoods, moodsNew: moodsNew, seenBump: seenBump, notesOf: notesOf, addNote: addNote, editNote: editNote, delNote: delNote, noteTotal: noteTotal, mergeNotes: mergeNotes, notesNew: notesNew, thisDay: thisDay, orphanNotes: orphanNotes, notesSheet: notesSheet, allNotesSheet: allNotesSheet, daySheet: daySheet, related: related, relatedSheet: relatedSheet, quoteSheet: quoteSheet, importFiles: importFiles, pkOpen: pkOpen, pkChosen: pkChosen, SEL: SEL, selToggleMode: selToggleMode, selTap: selTap, selList: selList, selAddTo: selAddTo, selFav: selFav, libNewList: libNewList, scInfo: scInfo, scTo: scTo, scRefresh: scRefresh, wordsOf: wordsOf, inLen: inLen, lenText: lenText, libLenSheet: libLenSheet, playLenSheet: playLenSheet, playLen: playLen, SYD: SYD, driveSync: driveSync, driveCheck: driveCheck, renderGoogle: renderGoogle, SYNC: SYNC, syncPreview: syncPreview, syncOpenText: syncOpenText, syBundle: syBundle, syncSaveFile: syncSaveFile, trSave: trSave, trTarget: trTarget, trTo: trTo, trRemove: trRemove, trIdx: trIdx, trSheet: trSheet, resetLook: resetLook, bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
 })();
 </script>
 </body>
