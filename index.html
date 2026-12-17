@@ -255,10 +255,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .qtag{float:inline-end;font-size:11px;border:1px solid var(--acc);color:var(--acc);border-radius:10px;padding:1px 8px;margin-inline-start:8px}.qtag.m{border-color:var(--mut);color:var(--mut)}.qcard mark{background:rgba(45,212,191,.28);color:inherit;border-radius:3px}
 .a .qtag{float:none;margin-inline-start:6px;vertical-align:middle}
 .tgI{float:right;width:24px;height:24px;border:1px solid var(--mut);border-radius:50%;background:transparent;color:var(--mut);font:italic 14px serif;padding:0;display:flex;align-items:center;justify-content:center}.tgI.on{border-color:var(--acc);color:var(--acc)}.tgH{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0 10px;font-size:13px;color:var(--mut)}.tgH b{color:var(--txt)}.tgH div{margin:6px 0}.tgH .qtag{float:none;margin:0 6px 0 0}.tgH .sel{color:var(--txt)}.tgH .sel .qtag{box-shadow:0 0 0 3px rgba(45,212,191,.35)}
-#v-more details.mg{border:1px solid var(--line);background:var(--card);border-radius:14px;margin:8px 0;overflow:hidden}
+#v-more details.mg{border:1px solid var(--line);background:var(--card);border-radius:14px;margin:8px 0}
 #v-more details.mg>summary{display:flex;align-items:center;padding:14px;font-weight:600;list-style:none;cursor:pointer}#v-more details.mg>summary::-webkit-details-marker{display:none}
 #v-more details.mg>summary span{margin-left:auto;margin-right:10px;color:var(--mut);font-size:12px;font-weight:400;text-align:right}
-#v-more details.mg>summary::after{content:'\25B8';color:var(--acc)}#v-more details.mg[open]>summary::after{content:'\25BE'}
+#v-more details.mg>summary{border-radius:14px}#v-more details.mg>summary::after{content:'\25B8';color:var(--acc)}#v-more details.mg[open]>summary::after{content:'Close \25B4';font-size:13px;border:1px solid var(--acc);border-radius:99px;padding:2px 10px}#v-more details.mg[open]>summary{position:sticky;top:0;z-index:4;background:var(--card2);border-bottom:1px solid var(--line);border-radius:14px 14px 0 0}.mgc{display:block;width:100%;border:0;border-top:1px solid var(--line);background:transparent;color:var(--acc);font:600 14px system-ui;padding:13px}
 #v-more details.mg>.mrow{border-radius:0;margin:0;border-left:0;border-right:0;border-bottom:0}
 #gDanger>summary{color:#fda4af}#gSync>summary{color:var(--mut)}
 #v-more .upc{border:2px solid var(--acc);position:relative}#upDot{position:absolute;right:12px;top:12px;width:12px;height:12px;border-radius:50%;background:var(--danger)}#upDot[hidden]{display:none}
@@ -363,7 +363,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.45.0';
+var VERSION = '0.45.1';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -1935,6 +1935,7 @@ function onReal(t) {
 if (!t) return false; var w = t.split(/\s+/).filter(Boolean).length; if (t.length < 25 || t.length > 400 || w > 50 || w < 5) return false;
 if (/\b(Season|Episode)\s*\d|\(\s*(season|episode|s\d|ep\.?)\b|^"[^"]{2,70}"\s*\(/i.test(t)) return false;
 if (/^[A-Z][\w.'\u2019]*(?:\s+[A-Z][\w.,'\u2019]*){1,7}\s+[-\u2013]\s+[A-Z][\w.,'\u2019 ]{2,40}$/.test(t)) return false;
+if (/^Who:/.test(t) || /^(?:Who:\s*)?(?:[A-Z][\w.'\u2019-]*\s+){1,4}[A-Z][\w.'\u2019-]*,\s+(?:an?|the|former|late|american|british|english|french|german|italian|russian|australian|canadian|irish|scottish|indian|israeli|jewish|greek|roman)\b/i.test(t)) return false;
 if (/\bISBN\b|\bpp?\.\s?\d|\bquoted in\b|\binterview\b|\bas quoted\b|\(\s*(19|20)\d\d\s*\)\s*$/i.test(t) || /^(Category:|קטגוריה:)/i.test(t)) return false;
 return /[.!?…”"»)']$/.test(t);
 }
@@ -1953,10 +1954,18 @@ else Array.prototype.forEach.call(li.children, function (ul) { if (ul.tagName ==
 });
 return out;
 }
+var ONQ = { term: '', maxW: 0 }, WQLIST = /^(last words|famous last words|list of |lists of |category:|index)/i;
+function onClean(q) {
+var t = norm(q), m = t.match(/\b(?:up to|under|below|at most|max|maximum|less than|no more than|within|not more than)\s+(\d+)\s+words?\b/) || t.match(/\b(\d+)\s+words?\s+or\s+(?:less|fewer|under)\b/) || t.match(/\b(?:of|with)\s+(\d+)\s+words?\b/), mw = m ? +m[1] : 0;
+if (m) t = t.replace(m[0], ' ');
+var r = t.replace(/\b(quotes?|quotations?|sayings?|lines?|with|about|on|of|the|an?|some|for|me|find|show|give|please|that|are|is|in|words?)\b/g, ' ').replace(/\s+/g, ' ').trim();
+return { q: r || norm(q), maxW: mw };
+}
 function onSearchWq(key, term, toks) {
 var base = ONH[key];
 return onJson(base + '/w/api.php?action=query&list=search&srsearch=' + encodeURIComponent(term) + '&srlimit=8&format=json&origin=*', 7000).then(function (j) {
 var hits = ((j.query && j.query.search) || []).map(function (h) { return h.title; });
+hits = hits.filter(function (t) { return !WQLIST.test(t); });
 var ts = hits.filter(function (t) { var n = ' ' + norm(t); return toks.every(function (w) { return wMatch(n, w); }); }).slice(0, 2); if (!ts.length && hits[0]) ts = [hits[0]]; if (!ts.length) return [];
 return Promise.all(ts.map(function (title) { return onWqPage(base, key, title); })).then(function (r) { return [].concat.apply([], r); });
 });
@@ -1970,7 +1979,7 @@ return lines.slice(0, 120).map(function (l) { return { text: l, attribution: tit
 function onData(key, map) { if (ONC[key]) return Promise.resolve(ONC[key]); return onJson(ONH[key], 14000).then(function (j) { ONC[key] = map(j); return ONC[key]; }); }
 function onFilter(all, toks) { return all.filter(function (x) { var h = ' ' + norm(x.attribution + ' ' + x.text); return toks.every(function (w) { return wMatch(h, w); }); }).slice(0, 80); }
 function onSources(q) {
-var p = srchParse(q), toks = p.auth.concat(p.words), term = toks.join(' ') || norm(q), he = hasRtl(q), L = [];
+var he = hasRtl(q), c = he ? { q: q, maxW: 0 } : onClean(q), p = srchParse(c.q), toks = p.auth.concat(p.words), term = toks.join(' ') || norm(c.q), L = []; ONQ = { term: term, maxW: c.maxW };
 if (!toks.length && !he) toks = norm(q).split(' ').filter(Boolean);
 if (!he) L.push(['wq', onSearchWq('wq', term, toks)]); else L.push(['he', onSearchWq('he', q.trim(), norm(q).split(' ').filter(Boolean))]);
 L.push(['dj', onData('dj', function (j) { return (j.quotes || []).map(function (x) { return { text: onDash(x.quote), attribution: x.author || 'Unknown', tags: [], src: 'dj', url: 'https://dummyjson.com' }; }); }).then(function (a) { return onFilter(a, toks); })]);
@@ -2010,7 +2019,7 @@ ONS.ai = 'Gemini AI';
 function onRun(q, prog) {
 var items = [], seen = {}, status = [], jobs = (q === null ? [['wq', onSurprise()]] : onSources(q));
 return Promise.all(jobs.map(function (j) {
-return j[1].then(function (a) { var n = 0, hid = 0; a.forEach(function (x) { var k = norm(x.text); if (!seen[k]) { seen[k] = 1; if (q !== null && isDup(x.text)) hid++; else { items.push(x); n++; } } }); status.push({ k: j[0], n: n, hid: q === null ? ONHID : hid }); }, function (e) { status.push({ k: j[0], err: (e && e.message) || 'error' }); }).then(function () { if (prog) prog(items, status, jobs.length); });
+return j[1].then(function (a) { var n = 0, hid = 0; if (q !== null && ONQ.maxW) a = a.filter(function (x) { return wordsOf(x.text) <= ONQ.maxW; }); a.forEach(function (x) { var k = norm(x.text); if (!seen[k]) { seen[k] = 1; if (q !== null && isDup(x.text)) hid++; else { items.push(x); n++; } } }); status.push({ k: j[0], n: n, hid: q === null ? ONHID : hid }); }, function (e) { status.push({ k: j[0], err: (e && e.message) || 'error' }); }).then(function () { if (prog) prog(items, status, jobs.length); });
 })).then(function () { return { items: items, status: status }; });
 }
 function onAdd(x) {
@@ -2021,7 +2030,7 @@ return true;
 var ONSHOW = 3;
 function onDraw(res, q, st, items, left, surprise, lim) {
 var q0 = q, cap = typeof lim === 'number' ? lim : ONSHOW, all = items; items = all.slice(0, cap);
-var h = '<div class="mut" style="font-size:12px;margin:2px 0 6px">' + (left ? 'Searching... ' : '') + st.map(function (s) { return esc(ONS[s.k]) + ': ' + (s.err ? 'failed (' + esc(s.err) + ')' : (s.txt || s.n)); }).join(' &middot; ') + '</div>';
+var h = '<div class="mut" style="font-size:12px;margin:2px 0 6px">' + (!surprise && ONQ.term ? 'Searched for: ' + esc(ONQ.term) + (ONQ.maxW ? ', up to ' + ONQ.maxW + ' words' : '') + '. ' : '') + (left ? 'Searching... ' : '') + st.map(function (s) { return esc(ONS[s.k]) + ': ' + (s.err ? 'failed (' + esc(s.err) + ')' : (s.txt || s.n)); }).join(' &middot; ') + '</div>';
 var hid = st.reduce(function (a, s) { return a + (s.hid || 0); }, 0); if (hid) h += '<div class="mut" style="font-size:12px;margin:0 0 6px">' + hid + ' already in your library (hidden)</div>';
 var fresh = items.filter(function (x) { return !findText(x.text) && !dupOf(x.text); });
 if (!items.length) h += left ? '' : '<p class="mut">Nothing found online' + (st.length && st.every(function (s) { return s.err; }) ? '. Every source failed: check the internet or try another network.' : '.') + '</p>';
@@ -2645,7 +2654,7 @@ $('#clrNo').onclick = closeSheet; $('#clrYes').onclick = function () { closeShee
 };
 function mgInit() {
 var mg = S.set.mg || (S.set.mg = {});
-$$('#v-more details.mg').forEach(function (d) { if (mg[d.id]) d.open = true; d.addEventListener('toggle', function () { var m = S.set.mg || (S.set.mg = {}); if (!!m[d.id] !== d.open) { m[d.id] = d.open ? 1 : 0; save(); } }); });
+$$('#v-more details.mg').forEach(function (d) { var cb = document.createElement('button'); cb.type = 'button'; cb.className = 'mgc'; cb.textContent = 'Close \u25B4'; cb.onclick = function () { d.open = false; try { d.scrollIntoView({ block: 'nearest' }); } catch (_) {} }; d.appendChild(cb); if (mg[d.id]) d.open = true; d.addEventListener('toggle', function () { var m = S.set.mg || (S.set.mg = {}); if (d.open) { try { d.querySelector('summary').scrollIntoView({ block: 'nearest' }); } catch (_) {} } if (!!m[d.id] !== d.open) { m[d.id] = d.open ? 1 : 0; save(); } }); });
 $('#v-more').addEventListener('click', function (e) { var r = e.target.closest ? e.target.closest('.mrow') : null, t = r && r.querySelector('b'); if (!t || !e.target.closest('button,label,.chip,input,select')) return; var u = S.set.mu || (S.set.mu = {}), k = t.textContent.slice(0, 40); u[k] = (u[k] || 0) + 1; save(); }, true);
 }
 function renderAll() { renderBanner(); if (cur === 'stage') renderStage(); else if (cur === 'lib') renderLib(); else if (cur === 'more') renderMore(); else if (cur === 'add') renderAdd(); }
@@ -2659,7 +2668,7 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && do
 $('#pasteBtn').onclick = pasteSheet;
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) {}
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
-window.Lite = { renderLib: renderLib, lazy: lazy, lazyAll: function () { return Promise.all(['dup', 'shpic', 'qr', 'smart', 'smartnn'].map(function (n) { return lazy(n).then(function (m) { Object.keys(m).forEach(function (k) { window.Lite[k] = m[k]; }); }); })); }, wiz: wiz, wApp: wApp, inApp: inApp, instBan: instBan, themesLoad: themesLoad, themeScan: themeScan, packLoad: packLoad, packCheck: packCheck, renderBanner: renderBanner, deferSet: function (v) { deferred = v; }, goBack: goBack, backPress: backPress, srchRun: srchRun, srchParse: srchParse, srchOnline: srchOnline, onQueue: function () { return ONQ.length; }, onSeen: function () { return ONSEEN.length; }, onReset: function () { ONQ = []; ONSEEN = []; }, aiParse: aiParse, wasSeen: wasSeen, seenReset: function () { SEENC = []; try { localStorage.removeItem(SEENK); } catch (_) {} }, dupOf: function (t) { return dupOf(t); }, aiState: function () { return { i: AIQ.pos, n: AIQ.list.length }; }, onRun: onRun, onAdd: onAdd, wqLines: wqLines, srchFuzzy: srchFuzzy, srchSheet: srchSheet, fiList: fiList, fiSheet: fiSheet, MODES: MODES, modeList: modeList, moodScore: moodScore, moodPick: moodPick, timePick: timePick, surprisePick: surprisePick, startMode: startMode, setMark: setMark, moodSheet: moodSheet, markSheet: markSheet, moodsData: moodsData, mergeMoods: mergeMoods, moodsNew: moodsNew, seenBump: seenBump, notesOf: notesOf, addNote: addNote, editNote: editNote, delNote: delNote, noteTotal: noteTotal, mergeNotes: mergeNotes, notesNew: notesNew, thisDay: thisDay, orphanNotes: orphanNotes, notesSheet: notesSheet, allNotesSheet: allNotesSheet, daySheet: daySheet, related: related, relatedSheet: relatedSheet, quoteSheet: quoteSheet, importFiles: importFiles, pkOpen: pkOpen, pkChosen: pkChosen, SEL: SEL, selToggleMode: selToggleMode, selTap: selTap, selList: selList, selAddTo: selAddTo, selFav: selFav, libNewList: libNewList, scInfo: scInfo, scTo: scTo, scRefresh: scRefresh, wordsOf: wordsOf, inLen: inLen, lenText: lenText, libLenSheet: libLenSheet, playLenSheet: playLenSheet, playLen: playLen, SYD: SYD, driveSync: driveSync, driveCheck: driveCheck, renderGoogle: renderGoogle, SYNC: SYNC, syncPreview: syncPreview, syncOpenText: syncOpenText, syBundle: syBundle, syncSaveFile: syncSaveFile, trSave: trSave, trTarget: trTarget, trTo: trTo, trRemove: trRemove, trIdx: trIdx, trSheet: trSheet, resetLook: resetLook, bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
+window.Lite = { renderLib: renderLib, lazy: lazy, lazyAll: function () { return Promise.all(['dup', 'shpic', 'qr', 'smart', 'smartnn'].map(function (n) { return lazy(n).then(function (m) { Object.keys(m).forEach(function (k) { window.Lite[k] = m[k]; }); }); })); }, wiz: wiz, wApp: wApp, inApp: inApp, instBan: instBan, themesLoad: themesLoad, themeScan: themeScan, packLoad: packLoad, packCheck: packCheck, renderBanner: renderBanner, deferSet: function (v) { deferred = v; }, goBack: goBack, backPress: backPress, srchRun: srchRun, srchParse: srchParse, srchOnline: srchOnline, onQueue: function () { return ONQ.length; }, onSeen: function () { return ONSEEN.length; }, onReset: function () { ONQ = []; ONSEEN = []; }, aiParse: aiParse, wasSeen: wasSeen, seenReset: function () { SEENC = []; try { localStorage.removeItem(SEENK); } catch (_) {} }, dupOf: function (t) { return dupOf(t); }, aiState: function () { return { i: AIQ.pos, n: AIQ.list.length }; }, onRun: onRun, onClean: onClean, onQ: function () { return ONQ; }, onAdd: onAdd, wqLines: wqLines, srchFuzzy: srchFuzzy, srchSheet: srchSheet, fiList: fiList, fiSheet: fiSheet, MODES: MODES, modeList: modeList, moodScore: moodScore, moodPick: moodPick, timePick: timePick, surprisePick: surprisePick, startMode: startMode, setMark: setMark, moodSheet: moodSheet, markSheet: markSheet, moodsData: moodsData, mergeMoods: mergeMoods, moodsNew: moodsNew, seenBump: seenBump, notesOf: notesOf, addNote: addNote, editNote: editNote, delNote: delNote, noteTotal: noteTotal, mergeNotes: mergeNotes, notesNew: notesNew, thisDay: thisDay, orphanNotes: orphanNotes, notesSheet: notesSheet, allNotesSheet: allNotesSheet, daySheet: daySheet, related: related, relatedSheet: relatedSheet, quoteSheet: quoteSheet, importFiles: importFiles, pkOpen: pkOpen, pkChosen: pkChosen, SEL: SEL, selToggleMode: selToggleMode, selTap: selTap, selList: selList, selAddTo: selAddTo, selFav: selFav, libNewList: libNewList, scInfo: scInfo, scTo: scTo, scRefresh: scRefresh, wordsOf: wordsOf, inLen: inLen, lenText: lenText, libLenSheet: libLenSheet, playLenSheet: playLenSheet, playLen: playLen, SYD: SYD, driveSync: driveSync, driveCheck: driveCheck, renderGoogle: renderGoogle, SYNC: SYNC, syncPreview: syncPreview, syncOpenText: syncOpenText, syBundle: syBundle, syncSaveFile: syncSaveFile, trSave: trSave, trTarget: trTarget, trTo: trTo, trRemove: trRemove, trIdx: trIdx, trSheet: trSheet, resetLook: resetLook, bgState: function () { return lastBg; }, setPicture: setPicture, removePicture: removePicture, fitImage: fitImage, effShift: effShift, playSheet: playSheet, setTimer: setTimer, timerStep: timerStep, tm: tm, effAnim: effAnim, setDisp: setDisp, applyLook: applyLook, parseMany: parseMany, pasteMany: pasteMany, setQuoteText: setQuoteText, togglePlay: togglePlay, setSrc: setSrc, srcName: srcName, wakeSync: wakeSync, version: VERSION, S: S, load: load, show: show, next: next, prev: prev, importText: importText, importData: importData, buildExport: buildExport, saveForm: saveForm, openEdit: openEdit, delQuote: delQuote, createList: createList, addToList: addToList, toggleFav: toggleFav, wrapLines: wrapLines, needsBackup: needsBackup, norm: norm, pool: pool, byId: byId, libItems: libItems, L: L, renderAll: renderAll, exportName: exportName, markExported: markExported, stageId: function () { return stageId; } };
 })();
 </script>
 </body>
