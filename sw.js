@@ -1,7 +1,7 @@
 // Subtext Lite offline worker: cache the app files, answer from cache, refresh in the background.
-const CACHE = 'subtext-lite-v0.45.1';
+const CACHE = 'subtext-lite-v0.46.0';
 const V = CACHE.replace('subtext-lite-v', '');
-const FILES = ['./', './index.html', './m-dup.js?v=' + V, './m-shpic.js?v=' + V, './m-qr.js?v=' + V, './m-smart.js?v=' + V, './m-smartnn.js?v=' + V, './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
+const FILES = ['./', './index.html', './m-dup.js?v=' + V, './m-shpic.js?v=' + V, './m-qr.js?v=' + V, './m-smart.js?v=' + V, './m-smartnn.js?v=' + V, './m-howto.js?v=' + V, './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => /^subtext-lite-/.test(k) && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {
