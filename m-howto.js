@@ -50,7 +50,7 @@ if (!$('#hwCss')) { var st = document.createElement('style'); st.id = 'hwCss'; s
 S.set.hwSeen = 1; save(); var still = false; try { still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) {}
 var h = '<h3>Where quotes come from</h3>';
 if (still) h += hwStatic() + '<p class="mut">Gemini with a saved key does the AI steps in one tap (More > AI search).</p>';
-else h += '<div id="hwBox"><div class="hr" id="hwR">In Subtext</div><div class="hn" id="hwN">1</div>' + hwScreens().map(function (x, i) { return '<div class="hs' + (i === 4 || i === 5 ? ' ai1' : '') + '" id="hwS' + i + '">' + x + '</div>'; }).join('') + '<div class="hp2" id="hwH"></div><div class="hx" id="hwX"></div></div><div id="hwDots">' + HWF.map(function () { return '<span></span>'; }).join('') + '</div><p class="mut" style="font-size:12px">Gemini with a saved key does the AI steps in one tap (More > AI search).</p><div class="row" style="justify-content:center"><button class="btn" id="hwPP" type="button">Pause</button><button class="btn" id="hwRP" type="button">Replay</button></div>';
+else h += '<div id="hwBox"><div class="hr" id="hwR">In Subtext</div><div class="hn" id="hwN">1</div>' + hwScreens().map(function (x, i) { return '<div class="hs' + (i === 4 || i === 5 ? ' ai1' : '') + '" id="hwS' + i + '">' + x + '</div>'; }).join('') + '<div class="hp2" id="hwH"></div><div class="hx" id="hwX"></div></div><div id="hwDots">' + HWF.map(function () { return '<span></span>'; }).join('') + '</div><p class="mut" style="font-size:12px">Gemini with a saved key does the AI steps in one tap (More > AI search).</p><div class="row" style="justify-content:center"><button class="btn" id="hwBk" type="button" aria-label="Back">&#8249;</button><button class="btn" id="hwPP" type="button">Pause</button><button class="btn" id="hwNx" type="button" aria-label="Next">&#8250;</button><button class="btn" id="hwRP" type="button">Replay</button></div>';
 sheet(h, function (sh) {
 if (still) return; var i = 0, t = null, paused = false, dots = $$('#hwDots span');
 function show(k) {
@@ -64,6 +64,8 @@ if (f.sw) [0, 1, 2].forEach(function (b) { setTimeout(function () { var sw = $('
 clearTimeout(t); if (!paused) t = setTimeout(function () { show((k + 1) % HWF.length); }, f.d);
 }
 $('#hwPP').onclick = function () { paused = !paused; this.textContent = paused ? 'Play' : 'Pause'; if (paused) clearTimeout(t); else show((i + 1) % HWF.length); };
+function nav(d) { var k = Math.max(0, Math.min(HWF.length - 1, i + d)); paused = true; $('#hwPP').textContent = 'Play'; show(k); }
+$('#hwBk').onclick = function () { nav(-1); }; $('#hwNx').onclick = function () { nav(1); };
 $('#hwRP').onclick = function () { paused = false; $('#hwPP').textContent = 'Pause'; show(go0); };
 show(go0);
 });

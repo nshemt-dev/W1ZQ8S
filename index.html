@@ -278,6 +278,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @keyframes msP{0%{transform:scale(1)}30%{transform:scale(1.35)}55%{transform:scale(.9)}100%{transform:scale(1)}}
 .msP{animation:msP .7s ease 2}
 @media (prefers-reduced-motion:reduce){.msP{animation:none}}
+#hwBk,#hwNx{font-size:22px;line-height:1;padding:6px 14px}
 </style>
 </head>
 <body>
@@ -380,7 +381,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.47.2';
+var VERSION = '0.47.3';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -2691,10 +2692,10 @@ $('#v-home').insertBefore(e, $('#banner')); $('#hwGo').onclick = function () { e
 (function () {
 var cur = 'mine';
 function reduced() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
-function barIcon() { var a = document.getElementById('srMode'), b = document.getElementById('srMode2'); return a && a.offsetParent !== null ? a : (b && b.offsetParent !== null ? b : a); }
+function barIcon() { var l = [document.getElementById('srMode'), document.getElementById('srMode2')]; for (var i = 0; i < 2; i++) if (l[i] && l[i].getBoundingClientRect().width > 0) return l[i]; return l[0]; }
 function ghost(src, r, col) {
 var g = document.createElement('div');
-g.className = 'msG'; g.innerHTML = src.innerHTML; g.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;color:' + col;
+g.className = 'msG'; g.innerHTML = src; g.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;color:' + col;
 document.body.appendChild(g); return g;
 }
 function fly(g, a, b, done) {
@@ -2703,24 +2704,24 @@ if (!g.animate) { g.remove(); done(); return; }
 var an = g.animate([{ transform: 'translate(0,0) scale(1)' }, { transform: 'translate(' + dx / 2 + 'px,' + (dy / 2 - 14) + 'px) scale(1.15)' }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(1)' }], { duration: 520, easing: 'cubic-bezier(.3,.8,.3,1)', fill: 'forwards' });
 an.onfinish = function () { g.remove(); done(); };
 }
-function swap(from, to, chip) {
-if (reduced()) return;
-var bi = barIcon(), ci = chip.querySelector('svg'), oc = document.querySelector('[data-sc="' + from + '"] svg');
-if (!bi || !ci || !oc) return;
-var rb = bi.getBoundingClientRect(), rc = ci.getBoundingClientRect(), ro = oc.getBoundingClientRect();
-if (!rb.width || !rc.width) return;
+function vis(sel) { var l = document.querySelectorAll(sel); for (var i = 0; i < l.length; i++) { var r = l[i].getBoundingClientRect(); if (r.width > 0 && r.height > 0) return l[i]; } return null; }
+function swap(from, to, snap) {
+var bi = barIcon(), oc = vis('[data-sc="' + from + '"] svg');
+if (!bi || !oc || !snap) return;
+var rb = bi.getBoundingClientRect(), ro = oc.getBoundingClientRect();
 var cs = getComputedStyle(document.documentElement), pick = function (m) { return cs.getPropertyValue('--mc-' + m).trim() || 'currentColor'; };
-var g1 = ghost(ci.parentNode, rc, pick(to)), g2 = ghost(bi, rb, pick(from)), n = 2;
-ci.style.opacity = '0'; bi.style.opacity = '0'; oc.style.opacity = '0';
-function end() { if (--n) return; ci.style.opacity = ''; bi.style.opacity = ''; oc.style.opacity = ''; var v = bi.querySelector('svg') || bi; if (v.animate) v.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.5)', opacity: .2 }, { transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.5)', opacity: .2 }, { transform: 'scale(1)', opacity: 1 }], { duration: 700 }); }
-fly(g1, rc, rb, end); fly(g2, rb, ro, end);
+var g1 = ghost(snap.ih, snap.rc, pick(to)), g2 = ghost(snap.bh, snap.rb, pick(from)), n = 2;
+bi.style.opacity = '0'; oc.style.opacity = '0';
+function end() { if (--n) return; bi.style.opacity = ''; oc.style.opacity = ''; var v = bi.querySelector('svg') || bi; if (v.animate) v.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.5)', opacity: .2 }, { transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.5)', opacity: .2 }, { transform: 'scale(1)', opacity: 1 }], { duration: 700 }); }
+fly(g1, snap.rc, rb, end); fly(g2, snap.rb, ro, end);
 }
 function setM(m) { cur = m; document.documentElement.setAttribute('data-m', m); }
 document.addEventListener('click', function (e) {
 var c = e.target.closest && e.target.closest('[data-sc]');
 if (!c || c.dataset.sc === cur) return;
-var from = cur, to = c.dataset.sc; setM(to);
-setTimeout(function () { swap(from, to, c); }, 0);
+var from = cur, to = c.dataset.sc, snap = null; setM(to);
+if (!reduced()) { var ci = c.querySelector('svg'), b0 = barIcon(), bs = b0 && (b0.querySelector('svg') || b0); if (ci && bs) { var rc = ci.getBoundingClientRect(), rb = bs.getBoundingClientRect(); if (rc.width && rb.width) snap = { ih: ci.parentNode.innerHTML, bh: b0.innerHTML, rc: rc, rb: rb }; } }
+if (snap) setTimeout(function () { swap(from, to, snap); }, 0);
 }, true);
 window.msInit = function () {
 var p = document.querySelector('[data-sc][aria-pressed="true"]'); setM(p ? p.dataset.sc : 'mine');
