@@ -45,7 +45,7 @@ function hwStatic() {
 var t = [['1. My quotes', 'Your own library. Instant, private, works offline.'], ['2. Web', 'Quotes from the internet. Needs a connection. Not checked: tap + only on the ones you like.'], ['3. AI', 'Pick AI, type what you want, press the arrow. The question is copied for you. Open your AI app, paste it, send it. Tap Copy under the answer. Back in Subtext press Paste the answer, then tap + to keep a quote.'], ['4. Switch', 'Use the three buttons under the search bar any time. Each keeps its own results.']];
 return t.map(function (x) { return '<div class="hwl"><b>' + x[0] + '</b>' + x[1] + '</div>'; }).join('');
 }
-function hwOpen() {
+function hwOpen(h0) { var go0 = typeof h0 === 'number' ? h0 : 0;
 if (!$('#hwCss')) { var st = document.createElement('style'); st.id = 'hwCss'; st.textContent = HWC; document.head.appendChild(st); }
 S.set.hwSeen = 1; save(); var still = false; try { still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) {}
 var h = '<h3>Where quotes come from</h3>';
@@ -64,8 +64,8 @@ if (f.sw) [0, 1, 2].forEach(function (b) { setTimeout(function () { var sw = $('
 clearTimeout(t); if (!paused) t = setTimeout(function () { show((k + 1) % HWF.length); }, f.d);
 }
 $('#hwPP').onclick = function () { paused = !paused; this.textContent = paused ? 'Play' : 'Pause'; if (paused) clearTimeout(t); else show((i + 1) % HWF.length); };
-$('#hwRP').onclick = function () { paused = false; $('#hwPP').textContent = 'Pause'; show(0); };
-show(0);
+$('#hwRP').onclick = function () { paused = false; $('#hwPP').textContent = 'Pause'; show(go0); };
+show(go0);
 });
 }
 return { hwOpen: hwOpen };

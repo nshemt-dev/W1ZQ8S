@@ -380,7 +380,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.47.1';
+var VERSION = '0.47.2';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -2675,9 +2675,10 @@ $$('#v-more details.mg').forEach(function (d) { var cb = document.createElement(
 $('#v-more').addEventListener('click', function (e) { var r = e.target.closest ? e.target.closest('.mrow') : null, t = r && r.querySelector('b'); if (!t || !e.target.closest('button,label,.chip,input,select')) return; var u = S.set.mu || (S.set.mu = {}), k = t.textContent.slice(0, 40); u[k] = (u[k] || 0) + 1; save(); }, true);
 }
 var hwOpen = lz('howto', 'hwOpen');
+function hwStart() { var h = $('#v-home'), m = document.documentElement.getAttribute('data-m'); return h && !h.hidden ? (m === 'ai' ? 2 : m === 'online' ? 1 : 0) : 0; }
 document.addEventListener('click', function (e) {
 var t = e.target.closest ? e.target.closest('[data-hw],[data-sc],#srI') : null; if (!t) return;
-if (t.hasAttribute('data-hw')) { hwOpen(); return; }
+if (t.hasAttribute('data-hw')) { hwOpen(hwStart()); return; }
 if (t.id === 'srI') { setTimeout(function () { var x = $('#inHome'); if (x && !x.hidden && !$('[data-hw]', x)) { var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.setAttribute('data-hw', '1'); b.style.marginTop = '8px'; b.innerHTML = '&#9654; Watch how it works'; x.appendChild(document.createElement('br')); x.appendChild(b); } }, 0); return; }
 var sc = t.dataset.sc; if ((sc === 'online' || sc === 'ai') && !S.set.hwSeen && !$('#hwCard')) setTimeout(hwCard, 400);
 });
@@ -2685,7 +2686,7 @@ document.addEventListener('submit', function (e) { if (!e.target || e.target.id 
 function hwCard() {
 if (S.set.hwSeen || $('#hwCard') || !$('#v-home') || $('#v-home').hidden) return;
 var e = document.createElement('div'); e.id = 'hwCard'; e.className = 'upBan'; e.innerHTML = '<b>New here?</b> See where quotes come from: your library, the web, an AI. About 30 seconds.<br><button class="btn go sm" id="hwGo" type="button">Show me</button><button class="btn sm" id="hwNo" type="button">Not now</button>';
-$('#v-home').insertBefore(e, $('#banner')); $('#hwGo').onclick = function () { e.remove(); hwOpen(); }; $('#hwNo').onclick = function () { S.set.hwSeen = 1; save(); e.remove(); };
+$('#v-home').insertBefore(e, $('#banner')); $('#hwGo').onclick = function () { e.remove(); hwOpen(hwStart()); }; $('#hwNo').onclick = function () { S.set.hwSeen = 1; save(); e.remove(); };
 }
 (function () {
 var cur = 'mine';
