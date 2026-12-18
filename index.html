@@ -258,10 +258,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #v-more details.mg{border:1px solid var(--line);background:var(--card);border-radius:14px;margin:8px 0}
 #v-more details.mg>summary{display:flex;align-items:center;padding:14px;font-weight:600;list-style:none;cursor:pointer}#v-more details.mg>summary::-webkit-details-marker{display:none}
 #v-more details.mg>summary span{margin-left:auto;margin-right:10px;color:var(--mut);font-size:12px;font-weight:400;text-align:right}
-#v-more details.mg>summary{border-radius:14px}#v-more details.mg>summary::after{content:'\25B8';color:var(--acc)}#v-more details.mg[open]>summary::after{content:'Close \25B4';font-size:13px;border:1px solid var(--acc);border-radius:99px;padding:2px 10px}#v-more details.mg[open]>summary{position:sticky;top:0;z-index:4;background:var(--card2);border-bottom:1px solid var(--line);border-radius:14px 14px 0 0}.mgc{display:block;width:100%;border:0;border-top:1px solid var(--line);background:transparent;color:var(--acc);font:600 14px system-ui;padding:13px}
+#v-more details.mg>summary{border-radius:14px}#v-more details.mg>summary::after{content:'\25B8';color:var(--acc)}#v-more details.mg[open]>summary::after{content:'\2715';font-size:15px;line-height:1;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:1px solid var(--acc);border-radius:50%}#v-more details.mg[open]>summary{position:sticky;top:0;z-index:4;background:var(--card2);border-bottom:1px solid var(--line);border-radius:14px 14px 0 0}.mgc{display:block;width:100%;border:0;border-top:1px solid var(--line);background:transparent;color:var(--acc);font:600 14px system-ui;padding:13px}
 #v-more details.mg>.mrow{border-radius:0;margin:0;border-left:0;border-right:0;border-bottom:0}
 #gDanger>summary{color:#fda4af}#gSync>summary{color:var(--mut)}
 #v-more .upc{border:2px solid var(--acc);position:relative}#upDot{position:absolute;right:12px;top:12px;width:12px;height:12px;border-radius:50%;background:var(--danger)}#upDot[hidden]{display:none}
+#v-more input[type=checkbox]{width:22px;height:22px;min-height:0;flex:none;margin:0}
 </style>
 </head>
 <body>
@@ -364,7 +365,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.46.0';
+var VERSION = '0.46.1';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -2172,7 +2173,7 @@ else body = '<p>In Chrome open the menu (three dots) and choose <b>Install app</
 wDraw('2 / 3', 'Install the app', body, bt, 'Skip');
 wBind({ wNext: function () { wiz(3); }, wSkip: function () { wiz(3); }, wInst: function () { if (deferred) { deferred.prompt(); deferred = null; } wiz(3); } });
 } else {
-wDraw('3 / 3', 'All set', '<div class="wopt">Home: search your quotes or the web, or press Play my quotes.<br>My quotes: your library, add quotes with + Add quote.<br>More: backup and settings.</div>', WB('wGo', 'Start reading', 1));
+wDraw('3 / 3', 'All set', '<div class="wopt">Home: search your quotes or the web, or press Play my quotes.<br>My quotes: your library, add quotes with + Add quote.<br>More: backup and settings.</div><p style="margin:10px 0"><button class="chip" type="button" data-hw="1">&#9654; Watch how search works</button></p>', WB('wGo', 'Start reading', 1));
 wBind({ wGo: wDone });
 }
 }
@@ -2665,6 +2666,7 @@ if (t.hasAttribute('data-hw')) { hwOpen(); return; }
 if (t.id === 'srI') { setTimeout(function () { var x = $('#inHome'); if (x && !x.hidden && !$('[data-hw]', x)) { var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.setAttribute('data-hw', '1'); b.style.marginTop = '8px'; b.innerHTML = '&#9654; Watch how it works'; x.appendChild(document.createElement('br')); x.appendChild(b); } }, 0); return; }
 var sc = t.dataset.sc; if ((sc === 'online' || sc === 'ai') && !S.set.hwSeen && !$('#hwCard')) setTimeout(hwCard, 400);
 });
+document.addEventListener('submit', function (e) { if (!e.target || e.target.id !== 'srForm' || S.set.hwSeen) return; S.set.srn = (S.set.srn || 0) + 1; save(); if (S.set.srn >= 5) setTimeout(hwCard, 700); }, true);
 function hwCard() {
 if (S.set.hwSeen || $('#hwCard') || !$('#v-home') || $('#v-home').hidden) return;
 var e = document.createElement('div'); e.id = 'hwCard'; e.className = 'upBan'; e.innerHTML = '<b>New here?</b> See where quotes come from: your library, the web, an AI. About 30 seconds.<br><button class="btn go sm" id="hwGo" type="button">Show me</button><button class="btn sm" id="hwNo" type="button">Not now</button>';
