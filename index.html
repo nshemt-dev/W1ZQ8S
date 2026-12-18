@@ -380,7 +380,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.47.0';
+var VERSION = '0.47.1';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -2699,7 +2699,7 @@ document.body.appendChild(g); return g;
 function fly(g, a, b, done) {
 var dx = b.left - a.left, dy = b.top - a.top;
 if (!g.animate) { g.remove(); done(); return; }
-var an = g.animate([{ transform: 'translate(0,0) scale(1)' }, { transform: 'translate(' + dx / 2 + 'px,' + (dy / 2 - 14) + 'px) scale(1.25)' }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(1)' }], { duration: 520, easing: 'ease-in-out', fill: 'forwards' });
+var an = g.animate([{ transform: 'translate(0,0) scale(1)' }, { transform: 'translate(' + dx / 2 + 'px,' + (dy / 2 - 14) + 'px) scale(1.15)' }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(1)' }], { duration: 520, easing: 'cubic-bezier(.3,.8,.3,1)', fill: 'forwards' });
 an.onfinish = function () { g.remove(); done(); };
 }
 function swap(from, to, chip) {
@@ -2711,7 +2711,7 @@ if (!rb.width || !rc.width) return;
 var cs = getComputedStyle(document.documentElement), pick = function (m) { return cs.getPropertyValue('--mc-' + m).trim() || 'currentColor'; };
 var g1 = ghost(ci.parentNode, rc, pick(to)), g2 = ghost(bi, rb, pick(from)), n = 2;
 ci.style.opacity = '0'; bi.style.opacity = '0'; oc.style.opacity = '0';
-function end() { if (--n) return; ci.style.opacity = ''; bi.style.opacity = ''; oc.style.opacity = ''; bi.classList.remove('msP'); void bi.offsetWidth; bi.classList.add('msP'); }
+function end() { if (--n) return; ci.style.opacity = ''; bi.style.opacity = ''; oc.style.opacity = ''; var v = bi.querySelector('svg') || bi; if (v.animate) v.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.5)', opacity: .2 }, { transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.5)', opacity: .2 }, { transform: 'scale(1)', opacity: 1 }], { duration: 700 }); }
 fly(g1, rc, rb, end); fly(g2, rb, ro, end);
 }
 function setM(m) { cur = m; document.documentElement.setAttribute('data-m', m); }
