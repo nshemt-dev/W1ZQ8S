@@ -279,13 +279,24 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .msP{animation:msP .7s ease 2}
 @media (prefers-reduced-motion:reduce){.msP{animation:none}}
 #hwBk,#hwNx{font-size:22px;line-height:1;padding:6px 14px}
+#v-home[data-hm=play] #hmPlay{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:0;min-height:0}
+#hmLogo{width:40px;height:40px;margin:calc(env(safe-area-inset-top) + 18px) 0 4px;flex:none}#hmLogo svg{width:100%;height:100%}
+#hmCard{position:relative;width:min(86vw,340px);padding:22px 18px 84px;border:1px solid var(--line);border-radius:22px;background:var(--card);text-align:center;margin:auto 0 0;cursor:pointer;-webkit-user-select:none;user-select:none}
+#hmQ{font-size:19px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
+#hmA{color:var(--mut);font-size:14px;margin-top:10px}
+#hmCard .hmRound{position:absolute;left:50%;bottom:-52px;margin:0 0 0 -64px;width:128px;height:128px;border:4px solid var(--bg);font-size:52px;padding:0 0 0 8px;animation:hmBr 2.6s ease-in-out infinite}
+@keyframes hmBr{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(45,212,191,.45)}50%{transform:scale(1.06);box-shadow:0 0 0 22px rgba(45,212,191,0)}}
+#hmTap{margin-top:66px;color:var(--mut);font-size:13px;flex:none}#hmTap[hidden]{display:none}
+#hmPlay .hmChipRow{margin-top:14px;margin-bottom:auto;flex:none}
+#hmPlay:has(#hmTap[hidden]) .hmChipRow{margin-top:70px}
+@media (prefers-reduced-motion:reduce){#hmCard .hmRound{animation:none}}
 </style>
 </head>
 <body>
 <div id="app">
   <section id="v-home" class="view">
     <div id="banner"></div>
-    <div id="hmPlay" hidden><button id="hmShow" class="hmRound" type="button" aria-label="Play">&#9654;</button><div class="hmChipRow"><button id="hmChip" class="chip" type="button" aria-label="Choose what plays">All quotes &#9662;</button><button id="hmSet" class="btn sm" type="button" aria-label="Auto-play and look settings" data-ic="sliders"></button><button class="ii" type="button" data-inf="inPlay" aria-label="Explain">i</button></div><div class="info" id="inPlay" hidden>Tap the big play icon to play. Tap the chip to choose what plays: all, favorites, an author, a topic or a list.</div></div>
+    <div id="hmPlay" hidden><div id="hmLogo" aria-hidden="true"></div><div id="hmCard"><div id="hmQ" dir="auto"></div><div id="hmA" dir="auto"></div><button id="hmShow" class="hmRound" type="button" aria-label="Play">&#9654;</button></div><div id="hmTap">Tap to play</div><div class="hmChipRow"><button id="hmChip" class="chip" type="button" aria-label="Choose what plays">All quotes &#9662;</button><button id="hmSet" class="btn sm" type="button" aria-label="Auto-play and look settings" data-ic="sliders"></button><button class="ii" type="button" data-inf="inPlay" aria-label="Explain">i</button></div><div class="info" id="inPlay" hidden>Tap the big play icon to play. Tap the chip to choose what plays: all, favorites, an author, a topic or a list.</div></div>
     <div id="srTop"><div id="srHero"><span id="srHLogo"></span><div class="srHBrand">SUBTEXT</div><div class="srHTitle">Find a quote</div><div class="srHSub" id="srHSub"></div></div><div class="srXp"><form id="srForm" action="#" class="srBox"><span class="srLogo"><svg viewBox="0 0 192 192" width="30" height="30" aria-hidden="true"><circle cx="96" cy="96" r="92" fill="#0d1526" stroke="#2dd4bf" stroke-width="6"/><g fill="#2dd4bf"><circle cx="78" cy="88" r="19"/><path d="M62 98l6 40 14-34z"/><circle cx="125" cy="88" r="19"/><path d="M109 98l6 40 14-34z"/></g></svg></span><span class="srHint" id="srHint"></span><textarea id="srQ" rows="1" enterkeyhint="search" dir="auto" autocomplete="off" aria-label="Search a quote"></textarea><button class="srClr" id="srClr" type="button" aria-label="Clear the text" data-ic="close"></button><span class="srIdle"><button class="srMic" id="srMic" type="button" aria-label="Speak" data-ic="mic"></button><span class="srDiv"></span><span class="srMd" id="srMode"></span></span><span class="srMd2" id="srMode2"></span><button class="srMic2" id="srMic2" type="button" aria-label="Speak" data-ic="mic"></button><button class="srGo" id="srGo" type="submit" aria-label="Search" data-ic="arrow"></button></form><button id="srBig" type="button" aria-label="Back to the search bar" data-ic="close"></button></div><button id="srTry" class="srTry" type="button" hidden></button><div id="srLng" class="srLng" hidden></div><div id="srVs" class="mut srVs" hidden></div><div class="tabsr"><div id="srScope" class="srBd"><button class="chip" type="button" data-sc="mine" aria-pressed="true"><span data-ic="openbook"></span><span id="scMine">My quotes</span></button><button class="chip" type="button" data-sc="online" aria-pressed="false"><span data-ic="globe"></span><span>Web</span></button><button class="chip" type="button" data-sc="ai" aria-pressed="false"><span data-ic="spark"></span><span>AI</span></button></div><button class="ii" type="button" id="srI" aria-label="Explain">i</button></div><div class="info" id="inHome" hidden></div><div class="row" id="srBack" hidden style="margin-top:8px"><button class="chip" type="button" id="onSur" hidden>&#127922; Surprise me</button></div></div>
     <div id="srRes"></div>
     <button id="hmFabPlay" class="hmFab" type="button" aria-label="Play" data-ic="play"></button><button id="hmFabSearch" class="hmFab ghost" type="button" aria-label="Search" data-ic="search"></button>
@@ -381,7 +392,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.47.5';
+var VERSION = '0.48.0';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -2218,16 +2229,30 @@ function hmSrc() { var h = S.set.hmSrc; if (!h || !h.t) return { t: 'all', id: '
 function hmLabel(h) { return h.t === 'fav' ? 'Favorites' : h.t === 'list' ? (listById(h.id) || { name: 'A list' }).name : (h.t === 'author' || h.t === 'topic') ? h.id : 'All quotes'; }
 function hmDraw() { $('#hmChip').innerHTML = esc(clip(hmLabel(hmSrc()), 26)) + ' &#9662;'; }
 function playAll() { var h = hmSrc(); playSrc({ t: h.t, id: h.id || '' }); }
+function hmPool(h) {
+var a = S.quotes; if (h.t === 'fav') a = a.filter(function (q) { return q.favorite; });
+else if (h.t === 'topic') a = a.filter(function (q) { return (q.tags || []).indexOf(h.id) >= 0; });
+else if (h.t === 'author') a = a.filter(function (q) { return (q.attribution || 'Unknown') === h.id; });
+else if (h.t === 'list') { var l = listById(h.id), ids = {}; (l ? l.ids : []).forEach(function (i) { ids[i] = 1; }); a = a.filter(function (q) { return ids[q.id]; }); }
+return a;
+}
+var hmLast = '';
+function hmQuote() {
+var a = hmPool(hmSrc()), q = a.length ? a[Math.floor(Math.random() * a.length)] : null; if (a.length > 1) { for (var i = 0; i < 5 && q.id === hmLast; i++) q = a[Math.floor(Math.random() * a.length)]; }
+hmLast = q ? q.id : ''; $('#hmQ').textContent = q ? q.text : 'No quotes here yet'; $('#hmA').textContent = q ? q.attribution || '' : '';
+}
 function setHm(m) {
 var v = $('#v-home'); v.dataset.hm = m; $('#hmPlay').hidden = m !== 'play'; v.scrollTop = 0;
+if (m === 'play') { if (!$('#hmLogo').firstChild) $('#hmLogo').innerHTML = $('.srLogo').innerHTML; hmQuote(); S.set.tpn = (S.set.tpn || 0) + 1; $('#hmTap').hidden = S.set.tpn > 5; if (S.set.tpn <= 6) save(); }
 }
 window.setHm = setHm;
 function fabPulse() { document.body.classList.toggle('noPulse', !!(S.set.xp && S.set.xp.pulse)); var on = (S.set.fabUse || 0) < 3; $('#hmFabPlay').classList.toggle('pulse', on); $('#hmFabSearch').classList.toggle('pulse', on); }
 function fabUsed() { S.set.fabUse = (S.set.fabUse || 0) + 1; save(); fabPulse(); }
 window.fabPulse = fabPulse; $('#hmFabPlay').onclick = function () { fabUsed(); setHm('play'); }; $('#hmFabSearch').onclick = function () { fabUsed(); setHm('search'); }; fabPulse();
 $('#hmShow').onclick = function () { if ($('#v-home').dataset.hm === 'play') playAll(); else setHm('play'); };
+$('#hmCard').onclick = function (e) { if (!e.target.closest('#hmShow') && $('#v-home').dataset.hm === 'play') playAll(); };
 setHm('search');
-function hmSet(h) { S.set.hmSrc = h; save(); hmDraw(); }
+function hmSet(h) { S.set.hmSrc = h; save(); hmDraw(); if ($('#v-home').dataset.hm === 'play') hmQuote(); }
 function hmPick(kind) {
 var rows = kind === 'topic' ? topics() : kind === 'author' ? authors() : S.lists.filter(function (l) { return l.ids.length; }).map(function (l) { return [l.name, l.ids.length, l.id]; });
 var h = '<h3>' + (kind === 'topic' ? 'Play a topic' : kind === 'author' ? 'Play an author' : 'Play a list') + '</h3>' + rows.map(function (r) { return '<button class="srow" data-v="' + esc(r[2] || r[0]) + '"><span class="grow">' + esc(r[0]) + '</span><span class="mut">' + r[1] + '</span></button>'; }).join('');
