@@ -381,7 +381,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.47.4';
+var VERSION = '0.47.5';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -428,7 +428,9 @@ filter: 'M22 3H2l8 9.46V19l4 2v-8.54L22 3z',
 function ic(n, fill) { return '<svg class="i' + (fill ? ' fill' : '') + '" viewBox="0 0 24 24" aria-hidden="true"><path d="' + P[n] + '"/></svg>'; }
 var mem = {}, storageOk = true, FRESH = false;
 function sget(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (_) { return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : d; } }
-function sset(k, v) { mem[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (_) { storageOk = false; return false; } }
+var lastFullWarn = 0;
+function sset(k, v) { mem[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); storageOk = true; return true; } catch (_) { storageOk = false; if (Date.now() - lastFullWarn > 60000) { lastFullWarn = Date.now(); try { setTimeout(function () { toast('Not saved: storage is full or blocked. Export a backup now (More > Backup).'); }, 0); } catch (_) {} } return false; } }
+function storPct() { var n = 0; try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); n += k.length + (localStorage.getItem(k) || '').length; } } catch (_) {} return Math.round(n / 50000); }
 var SEED = [
 ['Price is what you pay. Value is what you get.', 'Warren Buffett', 'money,wisdom'],
 ['Stay hungry. Stay foolish.', 'Steve Jobs', 'life,courage'],
@@ -457,7 +459,8 @@ var l = sget(K.l, []); S.lists = Array.isArray(l) ? l : [];
 var nt = sget(K.n, {}); S.notes = nt && typeof nt === 'object' && !Array.isArray(nt) ? nt : {};
 var mo = sget(K.m, null), md = { custom: [], edit: {}, marks: {}, inclU: true }; if (mo && typeof mo === 'object') { if (Array.isArray(mo.custom)) md.custom = mo.custom; if (mo.edit && typeof mo.edit === 'object') md.edit = mo.edit; if (mo.marks && typeof mo.marks === 'object') md.marks = mo.marks; if (mo.inclU === false) md.inclU = false; } S.moods = md;
 var sn = sget(K.sn, {}); S.seen = sn && typeof sn === 'object' && !Array.isArray(sn) ? sn : {};
-var s = sget(K.s, {}); S.set = Object.assign(S.set, s || {}); bgPic = sget(K.bg, ''); if (typeof bgPic !== 'string') bgPic = '';
+var s = sget(K.s, {}), dflt = { icons: S.set.icons }; S.set = Object.assign(S.set, s && typeof s === 'object' && !Array.isArray(s) ? s : {});
+['srh', 'lih', 'notDup', 'smLog', 'icons'].forEach(function (k) { if (S.set[k] != null && !Array.isArray(S.set[k])) { if (k === 'icons' && dflt.icons) S.set.icons = dflt.icons; else delete S.set[k]; } }); bgPic = sget(K.bg, ''); if (typeof bgPic !== 'string') bgPic = '';
 if (!S.set.src || typeof S.set.src !== 'object') S.set.src = { t: 'all', id: '' };
 FRESH = q == null; if (q == null) save();
 }
@@ -785,7 +788,8 @@ var d = daysSince(S.set.lastExport); return ch >= 20 || (d !== null && d >= 14);
 }
 function renderBanner() {
 var b = $('#banner');
-if (!storageOk) { b.innerHTML = '<div class="banner">This browser is not keeping your data (private mode?). Export a file to keep it.</div>'; return; }
+if (!storageOk) { b.innerHTML = '<div class="banner">Your latest changes are not being saved (private mode or full storage). Export a file to keep them.</div>'; return; }
+var sp = storPct(); if (sp >= 80) { b.innerHTML = '<div class="banner"><span class="grow">Storage is ' + sp + '% full. Export a backup, then remove quotes you do not need.</span><button class="btn sm go" id="bnGo" type="button">Back up</button></div>'; $('#bnGo').onclick = function () { show('more'); }; return; }
 if (!needsBackup()) { b.innerHTML = instBan(); instBind(); return; }
 b.innerHTML = '<div class="banner"><span class="grow">You changed ' + S.set.changes + ' thing(s) since your last backup.</span><button class="btn sm go" id="bnGo" type="button">Back up</button><button class="btn sm" id="bnLater" type="button">Later</button></div>';
 $('#bnGo').onclick = function () { show('more'); }; $('#bnLater').onclick = function () { S.set.snooze = Date.now() + 7 * 86400000; save(); renderBanner(); };
@@ -1958,7 +1962,7 @@ if (/\bISBN\b|\bpp?\.\s?\d|\bquoted in\b|\binterview\b|\bas quoted\b|\(\s*(19|20
 return /[.!?…”"»)']$/.test(t);
 }
 function wqLines(html) {
-var d = document.createElement('div'); d.innerHTML = html || ''; var root = d.querySelector('.mw-parser-output') || d, h2 = '', h3 = '', out = [];
+var d = new DOMParser().parseFromString(html || '', 'text/html').body; var root = d.querySelector('.mw-parser-output') || d, h2 = '', h3 = '', out = [];
 Array.prototype.forEach.call(root.children, function (el) {
 var isH = /^H[2-4]$/.test(el.tagName) || (el.className && String(el.className).indexOf('mw-heading') >= 0);
 if (isH) { var h = /^H[2-4]$/.test(el.tagName) ? el : el.querySelector('h2,h3,h4'), tx = ((h && h.textContent) || '').replace(/\[[^\]]*\]/g, '').trim(); if (!h || h.tagName === 'H2') { h2 = tx; h3 = ''; } else h3 = tx; return; }
