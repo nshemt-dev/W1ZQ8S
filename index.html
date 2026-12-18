@@ -263,13 +263,14 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #gDanger>summary{color:#fda4af}#gSync>summary{color:var(--mut)}
 #v-more .upc{border:2px solid var(--acc);position:relative}#upDot{position:absolute;right:12px;top:12px;width:12px;height:12px;border-radius:50%;background:var(--danger)}#upDot[hidden]{display:none}
 #v-more input[type=checkbox]{width:22px;height:22px;min-height:0;flex:none;margin:0}
+#hmSet{padding:8px 10px;min-height:0}#hmSet svg{width:20px;height:20px}
 </style>
 </head>
 <body>
 <div id="app">
   <section id="v-home" class="view">
     <div id="banner"></div>
-    <div id="hmPlay" hidden><button id="hmShow" class="hmRound" type="button" aria-label="Play">&#9654;</button><div class="hmChipRow"><button id="hmChip" class="chip" type="button" aria-label="Choose what plays">All quotes &#9662;</button><button class="ii" type="button" data-inf="inPlay" aria-label="Explain">i</button></div><div class="info" id="inPlay" hidden>Tap the big play icon to play. Tap the chip to choose what plays: all, favorites, an author, a topic or a list.</div></div>
+    <div id="hmPlay" hidden><button id="hmShow" class="hmRound" type="button" aria-label="Play">&#9654;</button><div class="hmChipRow"><button id="hmChip" class="chip" type="button" aria-label="Choose what plays">All quotes &#9662;</button><button id="hmSet" class="btn sm" type="button" aria-label="Auto-play and look settings" data-ic="sliders"></button><button class="ii" type="button" data-inf="inPlay" aria-label="Explain">i</button></div><div class="info" id="inPlay" hidden>Tap the big play icon to play. Tap the chip to choose what plays: all, favorites, an author, a topic or a list.</div></div>
     <div id="srTop"><div id="srHero"><span id="srHLogo"></span><div class="srHBrand">SUBTEXT</div><div class="srHTitle">Find a quote</div><div class="srHSub" id="srHSub"></div></div><div class="srXp"><form id="srForm" action="#" class="srBox"><span class="srLogo"><svg viewBox="0 0 192 192" width="30" height="30" aria-hidden="true"><circle cx="96" cy="96" r="92" fill="#0d1526" stroke="#2dd4bf" stroke-width="6"/><g fill="#2dd4bf"><circle cx="78" cy="88" r="19"/><path d="M62 98l6 40 14-34z"/><circle cx="125" cy="88" r="19"/><path d="M109 98l6 40 14-34z"/></g></svg></span><span class="srHint" id="srHint"></span><textarea id="srQ" rows="1" enterkeyhint="search" dir="auto" autocomplete="off" aria-label="Search a quote"></textarea><button class="srClr" id="srClr" type="button" aria-label="Clear the text" data-ic="close"></button><span class="srIdle"><button class="srMic" id="srMic" type="button" aria-label="Speak" data-ic="mic"></button><span class="srDiv"></span><span class="srMd" id="srMode"></span></span><span class="srMd2" id="srMode2"></span><button class="srMic2" id="srMic2" type="button" aria-label="Speak" data-ic="mic"></button><button class="srGo" id="srGo" type="submit" aria-label="Search" data-ic="arrow"></button></form><button id="srBig" type="button" aria-label="Back to the search bar" data-ic="close"></button></div><button id="srTry" class="srTry" type="button" hidden></button><div id="srLng" class="srLng" hidden></div><div id="srVs" class="mut srVs" hidden></div><div class="tabsr"><div id="srScope" class="srBd"><button class="chip" type="button" data-sc="mine" aria-pressed="true"><span data-ic="openbook"></span><span id="scMine">My quotes</span></button><button class="chip" type="button" data-sc="online" aria-pressed="false"><span data-ic="globe"></span><span>Web</span></button><button class="chip" type="button" data-sc="ai" aria-pressed="false"><span data-ic="spark"></span><span>AI</span></button></div><button class="ii" type="button" id="srI" aria-label="Explain">i</button></div><div class="info" id="inHome" hidden></div><div class="row" id="srBack" hidden style="margin-top:8px"><button class="chip" type="button" id="onSur" hidden>&#127922; Surprise me</button></div></div>
     <div id="srRes"></div>
     <button id="hmFabPlay" class="hmFab" type="button" aria-label="Play" data-ic="play"></button><button id="hmFabSearch" class="hmFab ghost" type="button" aria-label="Search" data-ic="search"></button>
@@ -327,7 +328,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <details class="mg" id="gLook"><summary>Look and feel<span>Theme, Icons, Stage look</span></summary>
       <div class="mrow"><b>Theme</b><div class="seg" style="margin-top:8px" id="themeSeg"><button type="button" data-th="auto">Auto</button><button type="button" data-th="dark">Dark</button><button type="button" data-th="light">Light</button></div></div>
       <div class="mrow"><b>Front screen icons</b><div class="mut">Choose which 5 buttons show under the quote. Translate is on by default; Share is in the quote menu.</div><div style="margin-top:8px"><button id="icBtn" class="btn" type="button">Choose icons</button></div></div>
-      <div class="mrow"><b>Stage look</b><div class="mut">Auto-play, animation, colours, background and picture. Reset gives the plain original Stage. Your quotes are not touched, and you can undo.</div><div style="margin-top:8px"><button id="rstBtn" class="btn" type="button">Reset to the plain original look</button></div></div>
+      <div class="mrow"><b>Stage look</b><div class="mut">Auto-play, animation, colours, background and picture. Reset gives the plain original Stage. Your quotes are not touched, and you can undo.</div><div style="margin-top:8px"><button id="stSet" class="btn go" type="button">Stage settings</button> <button id="rstBtn" class="btn" type="button">Reset to the plain original look</button></div></div>
     </details>
     <details class="mg" id="gSearch"><summary>Search<span>Smart search, Voice, AI, Translate</span></summary>
       <div class="mrow" id="smRow"><b>Smart search</b><div class="mut" id="smInfo"></div><div id="smBox"></div></div>
@@ -365,7 +366,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.46.1';
+var VERSION = '0.46.2';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -2225,7 +2226,7 @@ else hmPick(k);
 }; });
 });
 }
-$('#hmChip').onclick = hmMenu; hmDraw();
+$('#hmChip').onclick = hmMenu; hmDraw(); $('#hmSet').onclick = playSheet; $('#stSet').onclick = playSheet;
 var EXPOOL = ["something for when I'm nervous before a talk", 'cheer me up after a bad day', 'quotes about never giving up', 'wisdom about money', 'how to start again after failing', 'funny lines from Seinfeld', 'Friends quotes about friendship', 'a Simpsons quote about life', 'Frasier on being clever', 'Socrates on knowing yourself', 'Stoic quotes for a stressful day', 'Nietzsche on becoming who you are', 'Aristotle on happiness', 'Kahneman on thinking fast and slow', 'Dan Ariely on irrational choices', 'behavioral economics quotes about decisions', 'why we fear losses more than we love gains', 'quotes about hope from songs', 'quotes about starting over from songs', 'Beatles quotes about love', 'Bob Dylan on change', 'a witty quote to open a speech', 'quotes for a Monday morning', 'by Einstein about imagination', 'Marcus Aurelius on keeping calm', 'Seneca on wasting time', 'Plato on courage', 'Confucius on learning', 'Lao Tzu on letting go', 'Oscar Wilde on being yourself', 'Mark Twain on getting old', 'Churchill on never surrendering', 'Maya Angelou on kindness', 'Gandhi on being the change', 'something for a sleepless night', 'quotes about patience', 'what to say to a friend who is stressed', 'a quote to start my workday', 'funny quotes about work', 'quotes about failure and learning', 'quotes about time passing', 'Homer Simpson on trying', 'The Office quotes about teamwork', 'Yoda on doing and trying', 'Leonard Cohen on broken things', 'John Lennon on dreams', 'Steve Jobs on staying hungry', 'Dalai Lama on compassion', 'Rumi on love and loss', 'short quotes about courage'];
 var exT = null;
 function exBag() { var b = S.set.exB, n = EXPOOL.length; if (!b || !b.o || b.o.length !== n || b.p >= n || b.p < 0) { var last = b && b.o && b.o.length ? b.o[b.o.length - 1] : -1, o = EXPOOL.map(function (_, i) { return i; }).sort(function () { return Math.random() - 0.5; }); if (o[0] === last && n > 1) { var t = o[0]; o[0] = o[1]; o[1] = t; } b = S.set.exB = { o: o, p: 0 }; setTimeout(save, 0); } return b; }
