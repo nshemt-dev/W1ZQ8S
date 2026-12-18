@@ -264,6 +264,20 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #v-more .upc{border:2px solid var(--acc);position:relative}#upDot{position:absolute;right:12px;top:12px;width:12px;height:12px;border-radius:50%;background:var(--danger)}#upDot[hidden]{display:none}
 #v-more input[type=checkbox]{width:22px;height:22px;min-height:0;flex:none;margin:0}
 #hmSet{padding:8px 10px;min-height:0}#hmSet svg{width:20px;height:20px}
+:root{--mc-mine:#2dd4bf;--mc-web:#60a5fa;--mc-ai:#a78bfa;--mc:var(--mc-mine);--mg:rgba(45,212,191,.28)}
+:root[data-m=online]{--mc:var(--mc-web);--mg:rgba(96,165,250,.3)}
+:root[data-m=ai]{--mc:var(--mc-ai);--mg:rgba(167,139,250,.3)}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){--mc-mine:#0d9488;--mc-web:#2563eb;--mc-ai:#7c3aed}}
+:root[data-theme=light]{--mc-mine:#0d9488;--mc-web:#2563eb;--mc-ai:#7c3aed}
+:root[data-m=mine]{--mc:var(--mc-mine)}
+#srTop:not(.act) .srBox{border-color:var(--mc);box-shadow:0 4px 14px var(--mg)}
+#srTop.act .srBox{border-color:var(--mc)}
+#srMode,#srMode2{color:var(--mc)}
+[data-sc=mine] svg{color:var(--mc-mine)}[data-sc=online] svg{color:var(--mc-web)}[data-sc=ai] svg{color:var(--mc-ai)}
+.msG{position:fixed;z-index:9999;pointer-events:none;display:flex;align-items:center;justify-content:center}.msG svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@keyframes msP{0%{transform:scale(1)}30%{transform:scale(1.35)}55%{transform:scale(.9)}100%{transform:scale(1)}}
+.msP{animation:msP .7s ease 2}
+@media (prefers-reduced-motion:reduce){.msP{animation:none}}
 </style>
 </head>
 <body>
@@ -366,7 +380,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.46.2';
+var VERSION = '0.47.0';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -2673,11 +2687,50 @@ if (S.set.hwSeen || $('#hwCard') || !$('#v-home') || $('#v-home').hidden) return
 var e = document.createElement('div'); e.id = 'hwCard'; e.className = 'upBan'; e.innerHTML = '<b>New here?</b> See where quotes come from: your library, the web, an AI. About 30 seconds.<br><button class="btn go sm" id="hwGo" type="button">Show me</button><button class="btn sm" id="hwNo" type="button">Not now</button>';
 $('#v-home').insertBefore(e, $('#banner')); $('#hwGo').onclick = function () { e.remove(); hwOpen(); }; $('#hwNo').onclick = function () { S.set.hwSeen = 1; save(); e.remove(); };
 }
+(function () {
+var cur = 'mine';
+function reduced() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
+function barIcon() { var a = document.getElementById('srMode'), b = document.getElementById('srMode2'); return a && a.offsetParent !== null ? a : (b && b.offsetParent !== null ? b : a); }
+function ghost(src, r, col) {
+var g = document.createElement('div');
+g.className = 'msG'; g.innerHTML = src.innerHTML; g.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;color:' + col;
+document.body.appendChild(g); return g;
+}
+function fly(g, a, b, done) {
+var dx = b.left - a.left, dy = b.top - a.top;
+if (!g.animate) { g.remove(); done(); return; }
+var an = g.animate([{ transform: 'translate(0,0) scale(1)' }, { transform: 'translate(' + dx / 2 + 'px,' + (dy / 2 - 14) + 'px) scale(1.25)' }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(1)' }], { duration: 520, easing: 'ease-in-out', fill: 'forwards' });
+an.onfinish = function () { g.remove(); done(); };
+}
+function swap(from, to, chip) {
+if (reduced()) return;
+var bi = barIcon(), ci = chip.querySelector('svg'), oc = document.querySelector('[data-sc="' + from + '"] svg');
+if (!bi || !ci || !oc) return;
+var rb = bi.getBoundingClientRect(), rc = ci.getBoundingClientRect(), ro = oc.getBoundingClientRect();
+if (!rb.width || !rc.width) return;
+var cs = getComputedStyle(document.documentElement), pick = function (m) { return cs.getPropertyValue('--mc-' + m).trim() || 'currentColor'; };
+var g1 = ghost(ci.parentNode, rc, pick(to)), g2 = ghost(bi, rb, pick(from)), n = 2;
+ci.style.opacity = '0'; bi.style.opacity = '0'; oc.style.opacity = '0';
+function end() { if (--n) return; ci.style.opacity = ''; bi.style.opacity = ''; oc.style.opacity = ''; bi.classList.remove('msP'); void bi.offsetWidth; bi.classList.add('msP'); }
+fly(g1, rc, rb, end); fly(g2, rb, ro, end);
+}
+function setM(m) { cur = m; document.documentElement.setAttribute('data-m', m); }
+document.addEventListener('click', function (e) {
+var c = e.target.closest && e.target.closest('[data-sc]');
+if (!c || c.dataset.sc === cur) return;
+var from = cur, to = c.dataset.sc; setM(to);
+setTimeout(function () { swap(from, to, c); }, 0);
+}, true);
+window.msInit = function () {
+var p = document.querySelector('[data-sc][aria-pressed="true"]'); setM(p ? p.dataset.sc : 'mine');
+document.querySelectorAll('[data-sc]').forEach(function (b) { new MutationObserver(function () { if (b.getAttribute('aria-pressed') === 'true') setM(b.dataset.sc); }).observe(b, { attributes: true, attributeFilter: ['aria-pressed'] }); });
+};
+})();
 function renderAll() { renderBanner(); if (cur === 'stage') renderStage(); else if (cur === 'lib') renderLib(); else if (cur === 'more') renderMore(); else if (cur === 'add') renderAdd(); }
 $$('[data-ic]').forEach(function (e) { e.innerHTML = ic(e.dataset.ic); });
 $$('#tabs button').forEach(function (b) { b.onclick = function () { if (b.dataset.v !== 'add' && E.id) clearForm(); show(b.dataset.v); }; });
 $('#sheetBg').addEventListener('click', function (e) { if (e.target.id === 'sheetBg') closeSheet(); });
-load(); mgInit(); SYNC.prime(); try { driveBoot(); } catch (_) {} tm.left = (S.set.timer || 0) * 1000; applyTheme(); applyLook(); show('home'); try { renderStage(); } catch (_) {} themesLoad();
+load(); mgInit(); try { msInit(); } catch (_) {} SYNC.prime(); try { driveBoot(); } catch (_) {} tm.left = (S.set.timer || 0) * 1000; applyTheme(); applyLook(); show('home'); try { renderStage(); } catch (_) {} themesLoad();
 document.addEventListener('visibilitychange', timerSync);
 if (!window.__noWiz) setTimeout(function () { var go = function () { if (FRESH && !S.set.wiz && storageOk && !wizSeen() && standalone()) { wizSeen(1); S.set.wiz = 1; save(); wClose(); } else if (FRESH && !S.set.wiz && storageOk && !wizSeen()) { wizSeen(1); wiz(1); } else wClose(); }; if (inApp() && !appTold()) { appTold(1); wApp(go); } else go(); setTimeout(packCheck, 5000); }, 300);
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.body.classList.contains('disp')) setDisp(false); });
