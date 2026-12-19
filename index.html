@@ -292,6 +292,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media (prefers-reduced-motion:reduce){#hmCard .hmRound{animation:none}}
 #libFilt{position:relative}#libFilt[data-n]::after{content:attr(data-n);position:absolute;right:-4px;top:-6px;min-width:18px;height:18px;border-radius:9px;background:#f59e0b;color:#111;font:700 11px/18px system-ui,sans-serif;text-align:center;border:2px solid var(--bg);box-sizing:content-box}
 #libAct{margin:2px 0 8px}#libAct .fon{background:rgba(45,212,191,.14);border-color:var(--acc);color:var(--acc)}#libAct .fclr{border:0;background:none;color:var(--mut);text-decoration:underline;font-size:13px;padding:6px 4px}
+.clk{flex-wrap:wrap;margin:8px 0}.clm{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 8px}.clm input{width:84px;min-height:0;padding:8px 10px;text-align:center}
+#clList{max-height:44vh;overflow:auto}.clr{display:flex;align-items:flex-start;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line)}.clr input[type=checkbox]{width:24px;height:24px;min-height:0;flex:none;margin:2px 0 0;padding:0}.clt{flex:1;min-width:0;line-height:1.35;overflow-wrap:anywhere}.cls{display:block;font-size:12px;margin-top:3px}
 </style>
 </head>
 <body>
@@ -396,7 +398,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.49.0';
+var VERSION = '0.49.1';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
