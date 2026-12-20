@@ -294,7 +294,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #libAct{margin:2px 0 8px}#libAct .fon{background:rgba(45,212,191,.14);border-color:var(--acc);color:var(--acc)}#libAct .fclr{border:0;background:none;color:var(--mut);text-decoration:underline;font-size:13px;padding:6px 4px}
 .clk{flex-wrap:wrap;margin:8px 0}.clm{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 8px}.clm input{width:84px;min-height:0;padding:8px 10px;text-align:center}
 #clList{max-height:44vh;overflow:auto}.clr{display:flex;align-items:flex-start;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line)}.clr input[type=checkbox]{width:24px;height:24px;min-height:0;flex:none;margin:2px 0 0;padding:0}.clt{flex:1;min-width:0;line-height:1.35;overflow-wrap:anywhere}.cls{display:block;font-size:12px;margin-top:3px}
-/* ---- Laptop layout (0.50.2, mockup 75): Search left, the real Stage right ---- */
+/* ---- Laptop layout (0.50.2, mockup 75): Search left, the mobile-style Play screen right ---- */
 #hmSeg,.xpb{display:none}
 body.wide #app{max-width:none;flex-direction:row}
 body.wide #tabs{order:-1;flex-direction:column;width:92px;flex:none;border-top:0;border-right:1px solid var(--line);padding:16px 0;gap:6px;align-items:center;justify-content:flex-start}
@@ -305,21 +305,25 @@ body.wide .hmFab{display:none!important}
 body.wide #hmSeg:not([hidden]){display:flex;position:fixed;top:12px;left:calc(50% + 46px);transform:translateX(-50%);z-index:30;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:4px}
 body.wide #hmSeg button{border:0;background:none;color:var(--mut);padding:8px 16px;border-radius:18px;font-size:14px;min-height:0}body.wide #hmSeg button[aria-pressed=true]{background:var(--acc);color:var(--accTxt);font-weight:700}
 body.wide #v-home,body.wide #v-stage{padding-top:64px;position:relative}
-body.wide.wboth #v-stage{border-left:1px solid var(--line)}
+body.wide #v-stage .xpb{display:none}
 body.wide.wboth #v-home{padding-left:5vw;padding-right:5vw}
-body.wide #v-home[data-hm=both] #hmPlay,body.wide #v-home[data-hm=both] #hmLogo{display:none!important}
+body.wide #v-home[data-hm=both]{padding-right:calc(50% + 12px)}
+body.wide #v-home[data-hm=both] #hmPlay{position:absolute;top:0;right:0;bottom:0;width:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:0;min-height:0;border-left:1px solid var(--line)}
+body.wide #v-home[data-hm=both] #hmCard{margin-top:auto}
+body.wide #hmShow.on{font-size:40px;padding:0}
 body.wide.wboth .xpb{display:block}
 body.wide .xpb{position:absolute;top:72px;right:14px;width:38px;height:38px;border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:10px;font-size:18px;padding:0;z-index:9}
 body.wide #v-home[data-hm=search]{padding-top:64px}
 body.wide #v-home[data-hm=search] #srTop,body.wide #v-home[data-hm=search] #srRes,body.wide #v-home[data-hm=search] #banner{max-width:860px;width:100%;margin-left:auto;margin-right:auto}
 body.wide #v-home[data-hm=search] #srTop{padding-top:5vh}
+@keyframes wIn{from{opacity:0}to{opacity:1}}
 </style>
 </head>
 <body>
 <div id="app">
   <section id="v-home" class="view">
     <div id="banner"></div>
-    <div id="hmPlay" hidden><div id="hmLogo" aria-hidden="true"></div><div id="hmCard"><div id="hmQ" dir="auto"></div><div id="hmA" dir="auto"></div><button id="hmShow" class="hmRound" type="button" aria-label="Play">&#9654;</button></div><div id="hmTap">Tap to play</div><div class="hmChipRow"><button id="hmChip" class="chip" type="button" aria-label="Choose what plays">All quotes &#9662;</button><button id="hmSet" class="btn sm" type="button" aria-label="Auto-play and look settings" data-ic="sliders"></button><button class="ii" type="button" data-inf="inPlay" aria-label="Explain">i</button></div><div class="info" id="inPlay" hidden>Tap the big play icon to play. Tap the chip to choose what plays: all, favorites, an author, a topic or a list.</div></div>
+    <div id="hmPlay" hidden><button id="xpP" class="xpb" type="button" aria-label="Expand Play" title="Expand Play">&#10530;</button><div id="hmLogo" aria-hidden="true"></div><div id="hmCard"><div id="hmQ" dir="auto"></div><div id="hmA" dir="auto"></div><button id="hmShow" class="hmRound" type="button" aria-label="Play">&#9654;</button></div><div id="hmTap">Tap to play</div><div class="hmChipRow"><button id="hmChip" class="chip" type="button" aria-label="Choose what plays">All quotes &#9662;</button><button id="hmSet" class="btn sm" type="button" aria-label="Auto-play and look settings" data-ic="sliders"></button><button class="ii" type="button" data-inf="inPlay" aria-label="Explain">i</button></div><div class="info" id="inPlay" hidden>Tap the big play icon to play. Tap the chip to choose what plays: all, favorites, an author, a topic or a list.</div></div>
     <div id="srTop"><div id="srHero"><span id="srHLogo"></span><div class="srHBrand">SUBTEXT</div><div class="srHTitle">Find a quote</div><div class="srHSub" id="srHSub"></div></div><div class="srXp"><form id="srForm" action="#" class="srBox"><span class="srLogo"><svg viewBox="0 0 192 192" width="30" height="30" aria-hidden="true"><circle cx="96" cy="96" r="92" fill="#0d1526" stroke="#2dd4bf" stroke-width="6"/><g fill="#2dd4bf"><circle cx="78" cy="88" r="19"/><path d="M62 98l6 40 14-34z"/><circle cx="125" cy="88" r="19"/><path d="M109 98l6 40 14-34z"/></g></svg></span><span class="srHint" id="srHint"></span><textarea id="srQ" rows="1" enterkeyhint="search" dir="auto" autocomplete="off" aria-label="Search a quote"></textarea><button class="srClr" id="srClr" type="button" aria-label="Clear the text" data-ic="close"></button><span class="srIdle"><button class="srMic" id="srMic" type="button" aria-label="Speak" data-ic="mic"></button><span class="srDiv"></span><span class="srMd" id="srMode"></span></span><span class="srMd2" id="srMode2"></span><button class="srMic2" id="srMic2" type="button" aria-label="Speak" data-ic="mic"></button><button class="srGo" id="srGo" type="submit" aria-label="Search" data-ic="arrow"></button></form><button id="srBig" type="button" aria-label="Back to the search bar" data-ic="close"></button></div><button id="srTry" class="srTry" type="button" hidden></button><div id="srLng" class="srLng" hidden></div><div id="srVs" class="mut srVs" hidden></div><div class="tabsr"><div id="srScope" class="srBd"><button class="chip" type="button" data-sc="mine" aria-pressed="true"><span data-ic="openbook"></span><span id="scMine">My quotes</span></button><button class="chip" type="button" data-sc="online" aria-pressed="false"><span data-ic="globe"></span><span>Web</span></button><button class="chip" type="button" data-sc="ai" aria-pressed="false"><span data-ic="spark"></span><span>AI</span></button></div><button class="ii" type="button" id="srI" aria-label="Explain">i</button></div><div class="info" id="inHome" hidden></div><div class="row" id="srBack" hidden style="margin-top:8px"><button class="chip" type="button" id="onSur" hidden>&#127922; Surprise me</button></div></div>
     <div id="srRes"></div>
     <button id="xpS" class="xpb" type="button" aria-label="Expand Search" title="Expand Search">&#10530;</button>
@@ -327,7 +331,7 @@ body.wide #v-home[data-hm=search] #srTop{padding-top:5vh}
   </section>
 
   <section id="v-stage" class="view" hidden>
-    <div id="bgLayer"></div><button id="xpP" class="xpb" type="button" aria-label="Expand Play" title="Expand Play">&#10530;</button>
+    <div id="bgLayer"></div>
     <div id="tbar"><i></i></div>
     <div class="top" style="padding-left:0;padding-right:0;padding-bottom:0"></div>
     <div class="row src" id="srcRow"><button id="srcBtn" class="btn sm aa" hidden type="button" aria-label="Text size" title="Text size">Aa</button><button id="setBtn" class="btn sm" hidden type="button" aria-label="Auto-play and look settings" data-ic="sliders"></button><button id="dispBtn" class="btn sm go playGo" type="button" aria-label="Play: hide the controls">&#9654;</button></div><div style="text-align:center"><button id="srcCap" class="btn sm" type="button" aria-label="What plays on the Stage" style="margin-top:6px;font-size:12px"></button></div>
@@ -530,7 +534,6 @@ function authors() { var m = {}; S.quotes.forEach(function (q) { var a = q.attri
 function topics() { var m = {}; S.quotes.forEach(function (q) { (q.tags || []).forEach(function (t) { m[t] = (m[t] || 0) + 1; }); }); return Object.keys(m).sort().map(function (t) { return [t, m[t]]; }); }
 function plain(q) { return '"' + q.text + '" - ' + (q.attribution || 'Unknown'); }
 var cur = 'stage';
-function onStage() { return cur === 'stage' || (typeof wBoth === 'function' && wBoth()); }
 var prevView = 'stage'; var HINTC = 0; var LFO = false;
 function show(v) {
 if (v !== cur) prevView = cur; cur = v;
@@ -638,7 +641,7 @@ var snap = { set: JSON.parse(JSON.stringify(S.set)), pic: bgPic };
 var keep = { src: S.set.src, tr: S.set.tr, theme: S.set.theme, changes: S.set.changes, lastExport: S.set.lastExport, snooze: S.set.snooze, trTo: S.set.trTo, fab: S.set.fab, fabOff: S.set.fabOff, srh: S.set.srh, icons: S.set.icons };
 Object.assign(S.set, { timer: 0, timerLast: 10, anim: 'none', speak: false, awake: true, size: 1, bg: 'default', tcol: 'plain', shift: 0, pat: true, dim: 45, blur: 0 }, keep);
 bgPic = ''; try { localStorage.removeItem(K.bg); } catch (_) {}
-tm.paused = false; tm.left = 0; shownKey = ''; save(); setDisp(false); applyLook(); timerSync(); if (onStage()) renderStage();
+tm.paused = false; tm.left = 0; shownKey = ''; save(); setDisp(false); applyLook(); timerSync(); if (cur === 'stage') renderStage();
 toast('Stage reset to the plain original look', function () {
 S.set = snap.set; bgPic = snap.pic; try { if (bgPic) localStorage.setItem(K.bg, JSON.stringify(bgPic)); } catch (_) {}
 tm.left = (S.set.timer || 0) * 1000; shownKey = ''; save(); applyLook(); timerSync(); renderAll();
@@ -708,7 +711,7 @@ $('#aMore').onclick = function () { stageMenu(q); };
 moodBar(q); renderBanner(); updateBar();
 }
 function toggleFav(id) { var q = byId(id); if (!q) return; q.favorite = !q.favorite; touch(); save(); renderAll(); }
-function timerActive() { return S.set.timer > 0 && !tm.paused && onStage() && !document.hidden && !$('#sheetBg').classList.contains('on') && !!stageId; }
+function timerActive() { return S.set.timer > 0 && !tm.paused && cur === 'stage' && !document.hidden && !$('#sheetBg').classList.contains('on') && !!stageId; }
 function updateBar() {
 var b = $('#tbar'), i = b && b.firstElementChild; if (!b) return;
 b.style.visibility = S.set.timer > 0 ? 'visible' : 'hidden';
@@ -716,7 +719,7 @@ if (S.set.timer > 0) i.style.width = Math.max(0, Math.min(100, (1 - tm.left / (S
 }
 function timerStep(ms) { if (!timerActive()) return false; tm.left -= ms; if (tm.left <= 0) { next(); return true; } updateBar(); return false; }
 function wakeSync() {
-var want = S.set.awake !== false && S.set.timer > 0 && !tm.paused && onStage() && !document.hidden;
+var want = S.set.awake !== false && S.set.timer > 0 && !tm.paused && cur === 'stage' && !document.hidden;
 try {
 if (want && !wl && !wlBusy && navigator.wakeLock && navigator.wakeLock.request) { wlBusy = true; navigator.wakeLock.request('screen').then(function (s) { wlBusy = false; wl = s; if (s.addEventListener) s.addEventListener('release', function () { if (wl === s) wl = null; }); }, function () { wlBusy = false; }); }
 else if (!want && wl) { var s = wl; wl = null; if (s.release) s.release().catch(function () {}); }
@@ -725,7 +728,7 @@ else if (!want && wl) { var s = wl; wl = null; if (s.release) s.release().catch(
 function timerSync() { clearInterval(tm.iv); tm.iv = 0; if (S.set.timer > 0) tm.iv = setInterval(function () { timerStep(200); }, 200); wakeSync(); updateBar(); }
 function setTimer(sec) {
 sec = +sec; S.set.timer = TIMERS.indexOf(sec) >= 0 ? sec : 0; if (S.set.timer) S.set.timerLast = S.set.timer;
-tm.paused = false; tm.left = S.set.timer * 1000; save(); timerSync(); if (onStage()) renderStage();
+tm.paused = false; tm.left = S.set.timer * 1000; save(); timerSync(); if (cur === 'stage') renderStage();
 }
 function togglePlay() {
 if (!S.set.timer) { setTimer(S.set.timerLast || 10); toast('Auto-play: next quote every ' + (S.set.timer >= 60 ? '1 min' : S.set.timer + ' s')); return; }
@@ -818,7 +821,7 @@ var t = e.changedTouches ? e.changedTouches[0] : e; var dx = t.clientX - x0, dy 
 if (Date.now() - t0 < 700 && Math.abs(dx) > 55 && Math.abs(dy) < 70) { if (dx < 0) next(); else prev(); }
 }
 el = $('#v-stage'); el.addEventListener('touchstart', start, { passive: true }); el.addEventListener('touchend', end, { passive: true });
-document.addEventListener('keydown', function (e) { if (!onStage() || /INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || '')) return; if (e.key === 'ArrowRight') next(); else if (e.key === 'ArrowLeft') prev(); });
+document.addEventListener('keydown', function (e) { if (!cur === 'stage' || /INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || '')) return; if (e.key === 'ArrowRight') next(); else if (e.key === 'ArrowLeft') prev(); });
 })();
 function daysSince(ts) { return ts ? Math.floor((Date.now() - ts) / 86400000) : null; }
 function needsBackup() {
@@ -2276,8 +2279,8 @@ hmLast = q ? q.id : ''; $('#hmQ').textContent = q ? q.text : 'No quotes here yet
 }
 function hmRestart() { var b = $('#hmShow'); b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; requestAnimationFrame(function () { b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; }); window.__hmRs = (window.__hmRs || 0) + 1; }
 function setHm(m) {
-var v = $('#v-home'); v.dataset.hm = m; $('#hmPlay').hidden = m !== 'play'; v.scrollTop = 0;
-if (m === 'play') { if (!$('#hmLogo').firstChild) $('#hmLogo').innerHTML = $('.srLogo').innerHTML; hmRestart(); hmQuote(); }
+var v = $('#v-home'); v.dataset.hm = m; $('#hmPlay').hidden = m !== 'play' && m !== 'both'; v.scrollTop = 0;
+if (m === 'play' || m === 'both') { if (!$('#hmLogo').firstChild) $('#hmLogo').innerHTML = $('.srLogo').innerHTML; hmRestart(); hmQuote(); }
 if (m === 'play') { S.set.tpn = (S.set.tpn || 0) + 1; $('#hmTap').hidden = S.set.tpn > 5; if (S.set.tpn <= 6) save(); }
 }
 window.setHm = setHm;
@@ -2792,39 +2795,51 @@ var p = document.querySelector('[data-sc][aria-pressed="true"]'); setM(p ? p.dat
 document.querySelectorAll('[data-sc]').forEach(function (b) { new MutationObserver(function () { if (b.getAttribute('aria-pressed') === 'true') setM(b.dataset.sc); }).observe(b, { attributes: true, attributeFilter: ['aria-pressed'] }); });
 };
 })();
-var WMQ = null, WIDE = false;
-function wBoth() { return WIDE && cur === 'home' && $('#v-home') && $('#v-home').dataset.hm === 'both' && !$('#v-home').hidden; }
-function wLayout() {
-var both = wBoth(); document.body.classList.toggle('wboth', both); var st = $('#v-stage');
-if (WIDE && both && st.hidden) { st.hidden = false; renderStage(); }
-else if (!both && cur !== 'stage') st.hidden = true;
-timerSync();
+var LPMQ = null, LPW = false, lpp = { on: false, q: '', list: null, left: 0, iv: 0, hist: [] };
+function lpBoth() { return LPW && cur === 'home' && $('#v-home').dataset.hm === 'both'; }
+function lpVis() { return LPW && cur === 'home' && ($('#v-home').dataset.hm === 'both' || $('#v-home').dataset.hm === 'play'); }
+function lpPool() { if (lpp.list) return lpp.list.map(function (id) { return byId(id); }).filter(Boolean); return hmPool(hmSrc()); }
+function lpDraw() {
+var q = lpp.q ? byId(lpp.q) : null; if (!q) return; $('#hmQ').textContent = q.text; $('#hmA').textContent = q.attribution || ''; hmLast = q.id;
+var b = $('#hmShow'); b.classList.toggle('on', lpp.on); b.innerHTML = lpp.on ? '&#10074;&#10074;' : '&#9654;'; b.setAttribute('aria-label', lpp.on ? 'Pause' : 'Play'); $('#hmTap').hidden = lpp.on || S.set.tpn > 5;
 }
-function wSync() {
-var m = !WIDE || (cur !== 'home' && cur !== 'stage') ? '' : cur === 'stage' ? 'play' : $('#v-home').dataset.hm === 'search' ? 'search' : 'home';
-$('#hmSeg').hidden = !m; $$('#hmSeg [data-m]').forEach(function (s) { s.classList.toggle('on', s.dataset.m === m); s.setAttribute('aria-pressed', String(s.dataset.m === m)); });
+function lpShow(q) { lpp.q = q ? q.id : ''; var a = $('#hmQ'), c = $('#hmA'); if (!q) { a.textContent = 'No quotes here yet'; c.textContent = ''; return; } lpDraw(); a.style.animation = c.style.animation = 'none'; void a.offsetWidth; a.style.animation = c.style.animation = 'wIn .5s ease'; }
+function lpNext(back) {
+var a = lpPool(), q = null; if (back && lpp.hist.length) { q = byId(lpp.hist.pop()); }
+else { if (lpp.q) lpp.hist.push(lpp.q); if (lpp.hist.length > 50) lpp.hist.shift(); q = a.length ? a[Math.floor(Math.random() * a.length)] : null; for (var i = 0; q && a.length > 1 && i < 5 && q.id === lpp.q; i++) q = a[Math.floor(Math.random() * a.length)]; }
+lpShow(q); lpp.left = (S.set.timerLast || 10);
 }
-function wSet(w) { WIDE = w; document.body.classList.toggle('wide', w); var v = $('#v-home'); if (w && v.dataset.hm === 'search') setHm('both'); else if (!w && v.dataset.hm === 'both') setHm('search'); wLayout(); wSync(); }
-function wMode(m) {
-if (m === 'play') { show('stage'); return; }
-show('home'); setHm(m === 'search' ? 'search' : 'both'); wLayout(); wSync(); if (m === 'search') { try { $('#srQ').focus(); } catch (_) {} }
+function lpTick() { if (!lpp.on || document.hidden || !lpVis()) return; lpp.left--; if (lpp.left <= 0) lpNext(); }
+function lpPlay(on) { lpp.on = on; clearInterval(lpp.iv); lpp.iv = on ? setInterval(lpTick, 1000) : 0; lpp.left = S.set.timerLast || 10; lpDraw(); }
+function lpSync() {
+var hm = $('#v-home').dataset.hm, m = !LPW || cur !== 'home' ? '' : hm === 'search' ? 'search' : hm === 'play' ? 'play' : 'home';
+document.body.classList.toggle('wboth', lpBoth()); $('#hmSeg').hidden = !m; $$('#hmSeg [data-m]').forEach(function (s) { s.classList.toggle('on', s.dataset.m === m); s.setAttribute('aria-pressed', String(s.dataset.m === m)); });
 }
-var _show = show; show = function (v) { _show(v); if (WIDE) { if (v === 'home' && $('#v-home').dataset.hm === 'play') setHm('both'); wLayout(); } wSync(); };
+function lpSet(w) { LPW = w; document.body.classList.toggle('wide', w); var v = $('#v-home'); if (w && v.dataset.hm === 'search') setHm('both'); else if (!w && v.dataset.hm === 'both') setHm('search'); if (!w) lpPlay(false); lpSync(); }
+function lpMode(m) { show('home'); setHm(m === 'search' ? 'search' : m === 'play' ? 'play' : 'both'); if (m === 'search') { try { $('#srQ').focus(); } catch (_) {} } lpSync(); }
+var _setHm = setHm; setHm = function (m) { var keep = LPW && lpp.q && (m === 'both' || m === 'play'); _setHm(m); if (keep) { if (m === 'play') { S.set.tpn = Math.max(0, (S.set.tpn || 1) - 1); } lpDraw(); } else if (LPW && (m === 'both' || m === 'play')) { lpp.q = hmLast; lpDraw(); } if (LPW) lpSync(); };
+var _show = show; show = function (v) { _show(v); if (LPW) { if (v === 'home' && $('#v-home').dataset.hm === 'play' && !lpp.on && cur === 'home' && false) setHm('both'); lpSync(); } };
+var _hmSet = hmSet; hmSet = function (h) { lpp.list = null; _hmSet(h); if (LPW && lpVis()) lpNext(); };
 document.addEventListener('click', function (e) {
-var t = e.target.closest ? e.target.closest('#hmSeg [data-m],#srPlay,#xpS,#xpP') : null; if (!t || !WIDE) return;
-if (t.dataset && t.dataset.m) { wMode(t.dataset.m); return; }
-if (t.id === 'xpS') { wMode('search'); return; } if (t.id === 'xpP') { wMode('play'); return; }
-if (t.id === 'srPlay') { var l = $$('#srRes .qcard').map(function (x) { return x.dataset.id; }); if (!l.length || !wBoth()) return; e.stopPropagation(); e.preventDefault(); S.set.src = { t: 'ids', ids: l, name: 'Search results' }; save(); stageId = null; hist = []; shownKey = ''; if (!S.set.timer) setTimer(S.set.timerLast || 10); else { tm.paused = false; tm.left = S.set.timer * 1000; } renderStage(); timerSync(); return; }
+var t = e.target.closest ? e.target.closest('#hmSeg [data-m],#srPlay,#xpS,#xpP,#hmShow,#hmCard') : null; if (!t || !LPW) return;
+if (t.dataset && t.dataset.m) { lpMode(t.dataset.m); return; }
+if (t.id === 'xpS') { lpMode('search'); return; } if (t.id === 'xpP') { lpMode('play'); return; }
+if (t.id === 'srPlay') { var l = $$('#srRes .qcard').map(function (x) { return x.dataset.id; }); if (!l.length) return; e.stopPropagation(); e.preventDefault(); lpp.list = l; if ($('#v-home').dataset.hm !== 'both') lpMode('home'); lpNext(); lpPlay(true); return; }
+if (!lpVis()) return; e.stopPropagation(); e.preventDefault();
+if (t.id === 'hmShow') { if (!lpp.q) lpNext(); lpPlay(!lpp.on); return; }
+lpNext();
 }, true);
-window.wInit = function () {
-try { WMQ = window.matchMedia('(min-width: 900px)'); } catch (_) { return; }
-var go = function () { wSet(!!WMQ.matches); }; go(); try { WMQ.addEventListener('change', go); } catch (_) { try { WMQ.addListener(go); } catch (e2) {} }
+document.addEventListener('keydown', function (e) { if (!lpVis() || /INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || '') || $('#sheetBg').classList.contains('on')) return; if (e.key === 'ArrowRight') lpNext(); else if (e.key === 'ArrowLeft') lpNext(true); else if (e.key === ' ') { e.preventDefault(); lpPlay(!lpp.on); } });
+window.lpInit = function () {
+try { LPMQ = window.matchMedia('(min-width: 900px)'); } catch (_) { return; }
+var go = function () { lpSet(!!LPMQ.matches); }; go(); try { LPMQ.addEventListener('change', go); } catch (_) { try { LPMQ.addListener(go); } catch (e2) {} }
 };
-function renderAll() { renderBanner(); if (onStage()) renderStage(); if (cur === 'lib') renderLib(); else if (cur === 'more') renderMore(); else if (cur === 'add') renderAdd(); }
+window.lpState = function () { return { on: lpp.on, q: lpp.q, list: lpp.list }; };
+function renderAll() { renderBanner(); if (cur === 'stage') renderStage(); if (cur === 'lib') renderLib(); else if (cur === 'more') renderMore(); else if (cur === 'add') renderAdd(); }
 $$('[data-ic]').forEach(function (e) { e.innerHTML = ic(e.dataset.ic); });
 $$('#tabs button').forEach(function (b) { b.onclick = function () { if (b.dataset.v !== 'add' && E.id) clearForm(); show(b.dataset.v); }; });
 $('#sheetBg').addEventListener('click', function (e) { if (e.target.id === 'sheetBg') closeSheet(); });
-load(); mgInit(); try { msInit(); } catch (_) {} try { wInit(); } catch (_) {} SYNC.prime(); try { driveBoot(); } catch (_) {} tm.left = (S.set.timer || 0) * 1000; applyTheme(); applyLook(); show('home'); try { renderStage(); } catch (_) {} themesLoad();
+load(); mgInit(); try { msInit(); } catch (_) {} try { lpInit(); } catch (_) {} SYNC.prime(); try { driveBoot(); } catch (_) {} tm.left = (S.set.timer || 0) * 1000; applyTheme(); applyLook(); show('home'); try { renderStage(); } catch (_) {} themesLoad();
 document.addEventListener('visibilitychange', timerSync);
 if (!window.__noWiz) setTimeout(function () { var go = function () { if (FRESH && !S.set.wiz && storageOk && !wizSeen() && standalone()) { wizSeen(1); S.set.wiz = 1; save(); wClose(); } else if (FRESH && !S.set.wiz && storageOk && !wizSeen()) { wizSeen(1); wiz(1); } else wClose(); }; if (inApp() && !appTold()) { appTold(1); wApp(go); } else go(); setTimeout(packCheck, 5000); }, 300);
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.body.classList.contains('disp')) setDisp(false); });
