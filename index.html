@@ -295,7 +295,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .clk{flex-wrap:wrap;margin:8px 0}.clm{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 8px}.clm input{width:84px;min-height:0;padding:8px 10px;text-align:center}
 #clList{max-height:44vh;overflow:auto}.clr{display:flex;align-items:flex-start;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line)}.clr input[type=checkbox]{width:24px;height:24px;min-height:0;flex:none;margin:2px 0 0;padding:0}.clt{flex:1;min-width:0;line-height:1.35;overflow-wrap:anywhere}.cls{display:block;font-size:12px;margin-top:3px}
 /* ---- Laptop layout (0.50.3, mockup 76): Search and the mobile-style Play screen side by side; laptop only ---- */
-#hmSeg,.xpb,#lpClean,#lpTools,#lpDiv{display:none}
+#hmSeg,.xpb,#lpClean,#lpTools,#lpDiv,#lpCtl{display:none}
 body.wide{--lpL:50;--lpD:50}
 body.wide #app{max-width:none;flex-direction:row}
 body.wide #tabs{order:-1;flex-direction:column;width:92px;flex:none;border-top:0;border-right:1px solid var(--line);padding:16px 0;gap:6px;align-items:center;justify-content:flex-start}
@@ -311,6 +311,8 @@ body.wide #lpTools button{width:40px;height:40px;display:flex;align-items:center
 body.wide #v-home,body.wide #v-stage{padding-top:64px;position:relative}
 body.wide #v-stage .xpb{display:none}
 body.wide #v-stage:not([hidden]){display:flex;flex-direction:column;height:100%}
+body.wide #v-home[data-hm=play]:not([hidden]){display:flex;flex-direction:column}
+body.wide #v-home[data-hm=play] #hmPlay{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:0;min-height:0}
 body.wide #v-stage .stageBody{flex:1 1 0;min-height:0;justify-content:center}
 body.wide #v-home[data-hm=both]{padding-left:5vw;padding-right:calc((100 - var(--lpL)) * 1% + 12px)}
 body.wide.lpsw #v-home[data-hm=both]{padding-right:5vw;padding-left:calc((100 - var(--lpL)) * 1% + 12px)}
@@ -324,7 +326,11 @@ body.wide .xpb{position:absolute;top:72px;width:38px;height:38px;border:1px soli
 body.wide #xpP{right:14px}
 body.wide #xpS{left:calc(var(--lpD) * 1% - 52px)}body.wide.lpsw #xpS{left:calc(var(--lpD) * 1% + 14px)}
 body.wide #hmPlay.lpOn .xpb{opacity:.35}body.wide #hmPlay.lpOn .xpb:hover{opacity:1}
-body.wide #hmPlay.lpOn>:not(#lpClean):not(.xpb){display:none!important}
+body.wide #hmPlay.lpOn>:not(#lpClean):not(.xpb):not(#lpCtl){display:none!important}
+body.wide #hmPlay.lpOn #lpCtl{display:flex;position:absolute;left:50%;bottom:7%;transform:translateX(-50%);gap:10px;opacity:0;transition:opacity .3s;z-index:14}
+body.wide #hmPlay.lpOn.lpSc #lpCtl,body.wide #hmPlay.lpOn.lpPz #lpCtl{opacity:1}
+#lpCtl button{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--txt);display:flex;align-items:center;justify-content:center;padding:0;min-height:0;cursor:pointer}#lpCtl button:hover{border-color:var(--acc);color:var(--acc)}
+#lpCtl .lpIPl,.lpPz #lpCtl .lpIPz{display:none}.lpPz #lpCtl .lpIPl{display:block}
 body.wide #hmPlay.lpOn #lpClean{display:flex;flex:1;align-self:stretch;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8%;cursor:pointer}
 #lpQ{font-size:clamp(22px,2.8vw,46px);font-weight:700;line-height:1.3;animation:wIn .5s ease}#lpA{margin-top:16px;color:var(--mut);font-size:clamp(14px,1.3vw,20px)}
 body.wide #v-home[data-hm=search]{padding-top:64px}
@@ -337,7 +343,7 @@ body.wide #v-home[data-hm=search] #srTop{padding-top:5vh}
 <div id="app">
   <section id="v-home" class="view">
     <div id="banner"></div>
-    <div id="hmPlay" hidden><button id="xpP" class="xpb" type="button" aria-label="Expand Play" title="Expand Play">&#10530;</button><div id="hmLogo" aria-hidden="true"></div><div id="hmCard"><div id="hmQ" dir="auto"></div><div id="hmA" dir="auto"></div><button id="hmShow" class="hmRound" type="button" aria-label="Play">&#9654;</button></div><div id="lpClean" dir="auto"><div id="lpQ" dir="auto"></div><div id="lpA" dir="auto"></div></div><div id="hmTap">Tap to play</div><div class="hmChipRow"><button id="hmChip" class="chip" type="button" aria-label="Choose what plays">All quotes &#9662;</button><button id="hmSet" class="btn sm" type="button" aria-label="Auto-play and look settings" data-ic="sliders"></button><button class="ii" type="button" data-inf="inPlay" aria-label="Explain">i</button></div><div class="info" id="inPlay" hidden>Tap the big play icon to play. Tap the chip to choose what plays: all, favorites, an author, a topic or a list.</div></div>
+    <div id="hmPlay" hidden><button id="xpP" class="xpb" type="button" aria-label="Expand Play" title="Expand Play">&#10530;</button><div id="hmLogo" aria-hidden="true"></div><div id="hmCard"><div id="hmQ" dir="auto"></div><div id="hmA" dir="auto"></div><button id="hmShow" class="hmRound" type="button" aria-label="Play">&#9654;</button></div><div id="lpClean" dir="auto"><div id="lpQ" dir="auto"></div><div id="lpA" dir="auto"></div></div><div id="lpCtl"><button type="button" data-c="prev" aria-label="Previous quote" title="Previous"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" data-c="pp" aria-label="Pause or resume" title="Pause / resume (Space)"><span class="lpIPz"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg></span><span class="lpIPl"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg></span></button><button type="button" data-c="next" aria-label="Next quote" title="Next"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" data-c="stop" aria-label="Stop and go back" title="Stop (Esc)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="hmTap">Tap to play</div><div class="hmChipRow"><button id="hmChip" class="chip" type="button" aria-label="Choose what plays">All quotes &#9662;</button><button id="hmSet" class="btn sm" type="button" aria-label="Auto-play and look settings" data-ic="sliders"></button><button class="ii" type="button" data-inf="inPlay" aria-label="Explain">i</button></div><div class="info" id="inPlay" hidden>Tap the big play icon to play. Tap the chip to choose what plays: all, favorites, an author, a topic or a list.</div></div>
     <div id="srTop"><div id="srHero"><span id="srHLogo"></span><div class="srHBrand">SUBTEXT</div><div class="srHTitle">Find a quote</div><div class="srHSub" id="srHSub"></div></div><div class="srXp"><form id="srForm" action="#" class="srBox"><span class="srLogo"><svg viewBox="0 0 192 192" width="30" height="30" aria-hidden="true"><circle cx="96" cy="96" r="92" fill="#0d1526" stroke="#2dd4bf" stroke-width="6"/><g fill="#2dd4bf"><circle cx="78" cy="88" r="19"/><path d="M62 98l6 40 14-34z"/><circle cx="125" cy="88" r="19"/><path d="M109 98l6 40 14-34z"/></g></svg></span><span class="srHint" id="srHint"></span><textarea id="srQ" rows="1" enterkeyhint="search" dir="auto" autocomplete="off" aria-label="Search a quote"></textarea><button class="srClr" id="srClr" type="button" aria-label="Clear the text" data-ic="close"></button><span class="srIdle"><button class="srMic" id="srMic" type="button" aria-label="Speak" data-ic="mic"></button><span class="srDiv"></span><span class="srMd" id="srMode"></span></span><span class="srMd2" id="srMode2"></span><button class="srMic2" id="srMic2" type="button" aria-label="Speak" data-ic="mic"></button><button class="srGo" id="srGo" type="submit" aria-label="Search" data-ic="arrow"></button></form><button id="srBig" type="button" aria-label="Back to the search bar" data-ic="close"></button></div><button id="srTry" class="srTry" type="button" hidden></button><div id="srLng" class="srLng" hidden></div><div id="srVs" class="mut srVs" hidden></div><div class="tabsr"><div id="srScope" class="srBd"><button class="chip" type="button" data-sc="mine" aria-pressed="true"><span data-ic="openbook"></span><span id="scMine">My quotes</span></button><button class="chip" type="button" data-sc="online" aria-pressed="false"><span data-ic="globe"></span><span>Web</span></button><button class="chip" type="button" data-sc="ai" aria-pressed="false"><span data-ic="spark"></span><span>AI</span></button></div><button class="ii" type="button" id="srI" aria-label="Explain">i</button></div><div class="info" id="inHome" hidden></div><div class="row" id="srBack" hidden style="margin-top:8px"><button class="chip" type="button" id="onSur" hidden>&#127922; Surprise me</button></div></div>
     <div id="srRes"></div>
     <div id="lpDiv" tabindex="0" role="separator" aria-orientation="vertical" aria-label="Resize Search and Play: drag or use the arrow keys, double-click for an even split" title="Drag to resize, double-click for an even split"></div><button id="xpS" class="xpb" type="button" aria-label="Expand Search" title="Expand Search">&#10530;</button>
@@ -438,7 +444,7 @@ body.wide #v-home[data-hm=search] #srTop{padding-top:5vh}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.50.4';
+var VERSION = '0.50.7';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -2024,6 +2030,7 @@ if (/\bISBN\b|\bpp?\.\s?\d|\bquoted in\b|\binterview\b|\bas quoted\b|\(\s*(19|20
 return /[.!?…”"»)']$/.test(t);
 }
 var WQSRC = /\(\s*(?:\d{1,2}\s+)?(?:[A-Z][a-z]+\.?\s+)?(?:\d{1,2},?\s+)?\d{4}\s*\)(?:[.;,].*)?$/;
+var WQCITE = /\b(Vol\.|pp?\.\s?\d|Sect\.|Chapter|Collected Works|Variant translations?|op\.? cit|Introduction to|Comments on|Letter to|Speech at|Interview)\b/i;
 function wqLines(html) {
 var d = new DOMParser().parseFromString(html || '', 'text/html').body; var root = d.querySelector('.mw-parser-output') || d, h2 = '', h3 = '', out = [];
 Array.prototype.forEach.call(root.children, function (el) {
@@ -2031,10 +2038,11 @@ var isH = /^H[2-4]$/.test(el.tagName) || (el.className && String(el.className).i
 if (isH) { var h = /^H[2-4]$/.test(el.tagName) ? el : el.querySelector('h2,h3,h4'), tx = ((h && h.textContent) || '').replace(/\[[^\]]*\]/g, '').trim(); if (!h || h.tagName === 'H2') { h2 = tx; h3 = ''; } else h3 = tx; return; }
 if ((el.tagName !== 'UL' && el.tagName !== 'OL') || WQSKIP.test(h2) || WQSKIP.test(h3)) return;
 Array.prototype.forEach.call(el.children, function (li) {
-if (li.tagName !== 'LI') return; var c = li.cloneNode(true); Array.prototype.forEach.call(c.querySelectorAll('ul,ol,sup,.reference'), function (n) { n.parentNode.removeChild(n); });
+if (li.tagName !== 'LI') return; var c = li.cloneNode(true); Array.prototype.forEach.call(c.querySelectorAll('ul,ol,dl,sup,.reference'), function (n) { n.parentNode.removeChild(n); });
 var t = (c.textContent || '').replace(/\[[^\]]*\]/g, '').replace(/\s+/g, ' ').trim().replace(/^["“„]\s*/, '').replace(/\s*["”]$/, '').trim();
-if (!(WQSRC.test(t) && li.querySelector('ul,ol')) && onReal(t)) { if (out.indexOf(t) < 0) out.push(t); }
-else Array.prototype.forEach.call(li.children, function (ul) { if (ul.tagName === 'UL' || ul.tagName === 'OL') Array.prototype.forEach.call(ul.children, function (n) { var k = n.cloneNode(true); Array.prototype.forEach.call(k.querySelectorAll('ul,ol,sup,.reference'), function (z) { z.parentNode.removeChild(z); }); var nt = (k.textContent || '').replace(/\[[^\]]*\]/g, '').replace(/\s+/g, ' ').trim().replace(/^["\u201c\u201e]\s*/, '').replace(/\s*["\u201d]$/, '').trim(); if (onReal(nt) && out.indexOf(nt) < 0) out.push(nt); }); });
+var head = (WQSRC.test(t) && t.length < 200) || (!onReal(t) && t.split(/\s+/).length <= 30);
+if (!head) { if (onReal(t) && out.indexOf(t) < 0) out.push(t); }
+else Array.prototype.forEach.call(li.children, function (ul) { if (ul.tagName === 'UL' || ul.tagName === 'OL' || ul.tagName === 'DL') Array.prototype.forEach.call(ul.children, function (n) { var k = n.cloneNode(true); Array.prototype.forEach.call(k.querySelectorAll('ul,ol,dl,sup,.reference'), function (z) { z.parentNode.removeChild(z); }); var nt = (k.textContent || '').replace(/\[[^\]]*\]/g, '').replace(/\s+/g, ' ').trim().replace(/^["\u201c\u201e]\s*/, '').replace(/\s*["\u201d]$/, '').trim(); if (onReal(nt) && !WQSRC.test(nt) && !WQCITE.test(nt) && out.indexOf(nt) < 0) out.push(nt); }); });
 });
 });
 return out;
@@ -2357,13 +2365,14 @@ function vSay(t) { var e = $('#srVs'); if (e) { e.textContent = t || ''; e.hidde
 function vSR() { return window.SpeechRecognition || window.webkitSpeechRecognition; }
 function vName(c) { var n = ''; VL.forEach(function (x) { if (x[0] === c) n = x[1]; }); return n || c; }
 function vSecond() { return S.set.vl2 || 'he-IL'; }
-function vCur() { return S.set.vl === vSecond() ? vSecond() : 'en-US'; }
+var vlSess = 'en-US';
+function vCur() { return vlSess === vSecond() ? vSecond() : 'en-US'; }
 function vUi() {
 var top = $('#srTop'), lng = $('#srLng'), on = top.classList.contains('act') && !!vSR();
 top.classList.toggle('lis', vOn); SRAPI.v.inp.placeholder = vOn ? (vLive ? 'Listening... (stops when you pause)' : 'Starting the microphone...') : ''; if (!top.classList.contains('act')) vSay(''); $('#srMic2').setAttribute('aria-label', vOn ? 'Stop listening' : 'Speak');
 lng.hidden = !on || !!SRAPI.v.inp.value && !vOn;
 lng.innerHTML = [['en-US', 'English'], [vSecond(), vName(vSecond())]].map(function (x) { return '<button type="button" class="chip" data-vl="' + x[0] + '" aria-pressed="' + (vCur() === x[0]) + '">' + esc(x[1]) + '</button>'; }).join('');
-$$('[data-vl]', lng).forEach(function (b) { b.onclick = function () { S.set.vl = b.dataset.vl; save(); if (vOn && vRec) { vRec.onend = function () { vOn = false; vRec = null; vStart(); }; try { vRec.stop(); } catch (_) {} } else vUi(); }; });
+$$('[data-vl]', lng).forEach(function (b) { b.onclick = function () { vlSess = b.dataset.vl; if (vOn && vRec) { vRec.onend = function () { vOn = false; vRec = null; vStart(); }; try { vRec.stop(); } catch (_) {} } else vUi(); }; });
 if (vOn) $('#srTry').hidden = true;
 }
 function vErr(e) {
@@ -2394,7 +2403,7 @@ $('#srBig').addEventListener('click', vCancel);
 $('#srQ').addEventListener('input', function () { if (vOn) vCancel(); });
 new MutationObserver(function () { if ($('#v-home').hidden) vCancel(); }).observe($('#v-home'), { attributes: true, attributeFilter: ['hidden'] });
 new MutationObserver(vUi).observe($('#srTop'), { attributes: true, attributeFilter: ['class'] });
-var vs = $('#vl2'); if (vs) { vs.innerHTML = VL.filter(function (x) { return x[0] !== 'en-US'; }).map(function (x) { return '<option value="' + x[0] + '">' + x[1] + '</option>'; }).join(''); vs.value = vSecond(); vs.onchange = function () { S.set.vl2 = vs.value; if (S.set.vl && S.set.vl !== 'en-US') S.set.vl = vs.value; save(); vUi(); }; }
+var vs = $('#vl2'); if (vs) { vs.innerHTML = VL.filter(function (x) { return x[0] !== 'en-US'; }).map(function (x) { return '<option value="' + x[0] + '">' + x[1] + '</option>'; }).join(''); vs.value = vSecond(); vs.onchange = function () { S.set.vl2 = vs.value; if (vlSess !== 'en-US') vlSess = vs.value; save(); vUi(); }; }
 var va = $('#vauto'); if (va) { va.checked = !!S.set.vauto; va.onchange = function () { S.set.vauto = va.checked; save(); }; }
 var lRec = null, lBtn = null;
 function lEnd() { lRec = null; if (lBtn) lBtn.classList.remove('lis'); }
@@ -2827,9 +2836,10 @@ else { if (lpp.q) lpp.hist.push(lpp.q); if (lpp.hist.length > 50) lpp.hist.shift
 lpShow(q); lpp.left = S.set.timerLast || 10;
 }
 function lpTick() { if (!lpp.on || document.hidden || !lpVis()) return; lpp.left--; if (lpp.left <= 0) lpNext(); }
-function lpTimer(on) { lpp.on = on; clearInterval(lpp.iv); lpp.iv = on ? setInterval(lpTick, 1000) : 0; lpp.left = S.set.timerLast || 10; }
-function lpStart() { if (!lpp.q) lpNext(); lpp.run = true; lpTimer(true); lpDraw(); }
-function lpStop() { lpp.run = false; lpTimer(false); $('#hmPlay').classList.remove('lpOn'); }
+function lpTimer(on) { lpp.on = on; clearInterval(lpp.iv); lpp.iv = on ? setInterval(lpTick, 1000) : 0; lpp.left = S.set.timerLast || 10; $('#hmPlay').classList.toggle('lpPz', lpp.run && !on); }
+var lpHide = 0; function lpCtl() { var p = $('#hmPlay'); p.classList.add('lpSc'); clearTimeout(lpHide); lpHide = setTimeout(function () { p.classList.remove('lpSc'); }, 2500); }
+function lpStart() { if (!lpp.q) lpNext(); lpp.run = true; lpTimer(true); lpDraw(); lpCtl(); }
+function lpStop() { lpp.run = false; lpTimer(false); $('#hmPlay').classList.remove('lpOn', 'lpPz', 'lpSc'); }
 function lpApply() { var L = Math.max(30, Math.min(70, +S.set.lpL || 50)), sw = !!S.set.lpSw; document.body.style.setProperty('--lpL', L); document.body.style.setProperty('--lpD', sw ? 100 - L : L); document.body.classList.toggle('lpsw', sw); }
 function lpSplit(L) { S.set.lpL = Math.max(30, Math.min(70, Math.round(L))); save(); lpApply(); }
 function lpSync() {
@@ -2837,24 +2847,26 @@ var hm = $('#v-home').dataset.hm, m = !LPW || cur !== 'home' ? '' : hm === 'sear
 document.body.classList.toggle('wboth', lpBoth()); $('#hmSeg').hidden = !m; $('#lpTools').hidden = !lpBoth(); $$('#hmSeg [data-m]').forEach(function (s) { s.classList.toggle('on', s.dataset.m === m); s.setAttribute('aria-pressed', String(s.dataset.m === m)); });
 }
 function lpSet(w) { LPW = w; document.body.classList.toggle('wide', w); var v = $('#v-home'); if (w && v.dataset.hm === 'search') setHm('both'); else if (!w && v.dataset.hm === 'both') setHm('search'); if (!w) lpStop(); lpApply(); lpSync(); }
-function lpMode(m) { show('home'); setHm(m === 'search' ? 'search' : m === 'play' ? 'play' : 'both'); if (m === 'play' && !lpp.run) lpStart(); if (m === 'search') { try { $('#srQ').focus(); } catch (_) {} } lpSync(); }
+function lpMode(m) { show('home'); setHm(m === 'search' ? 'search' : m === 'play' ? 'play' : 'both'); if (m === 'search') { try { $('#srQ').focus(); } catch (_) {} } lpSync(); }
 var _setHm = setHm; setHm = function (m) { var keep = LPW && lpp.q && (m === 'both' || m === 'play'); _setHm(m); if (LPW && (m === 'both' || m === 'play')) { if (m === 'play') S.set.tpn = Math.max(0, (S.set.tpn || 1) - 1); if (keep) lpDraw(); else { lpp.q = hmLast; lpDraw(); } } if (LPW) lpSync(); };
 var _show = show; show = function (v) { var same = LPW && cur === 'home' && v === 'home' && $('#v-home').dataset.hm !== 'both'; _show(v); if (same) setHm('both'); if (LPW) lpSync(); };
 var _hmSet = hmSet; hmSet = function (h) { lpp.list = null; _hmSet(h); if (LPW && lpVis() && lpp.run) lpNext(); };
 document.addEventListener('click', function (e) {
-var t = e.target.closest ? e.target.closest('#hmSeg [data-m],#srPlay,#xpS,#xpP,#hmShow,#hmCard,#lpClean,#lpReset,#lpSwap') : null; if (!t || !LPW) return;
+var t = e.target.closest ? e.target.closest('#hmSeg [data-m],#srPlay,#xpS,#xpP,#hmShow,#hmCard,#lpClean,#lpCtl button,#lpReset,#lpSwap') : null; if (!t || !LPW) return;
 if (t.dataset && t.dataset.m) { lpMode(t.dataset.m); return; }
 if (t.id === 'xpS') { lpMode('search'); return; } if (t.id === 'xpP') { lpMode('play'); return; }
 if (t.id === 'lpReset') { lpSplit(50); return; } if (t.id === 'lpSwap') { S.set.lpSw = !S.set.lpSw; save(); lpApply(); return; }
 if (t.id === 'srPlay') { var l = $$('#srRes .qcard').map(function (x) { return x.dataset.id; }); if (!l.length) return; e.stopPropagation(); e.preventDefault(); lpp.list = l; if ($('#v-home').dataset.hm !== 'both') lpMode('home'); lpp.q = ''; lpStart(); lpNext(); return; }
 if (!lpVis()) return; e.stopPropagation(); e.preventDefault();
-if (t.id === 'lpClean') { lpNext(); return; }
+if (t.id === 'lpClean') { lpTimer(!lpp.on); lpCtl(); return; }
+if (t.dataset && t.dataset.c) { var c = t.dataset.c; if (c === 'next') lpNext(); else if (c === 'prev') lpNext(true); else if (c === 'pp') lpTimer(!lpp.on); else if (c === 'stop') lpStop(); if (lpp.run) lpCtl(); return; }
 lpStart();
 }, true);
 document.addEventListener('keydown', function (e) {
 if (!lpVis() || /INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || '') || $('#sheetBg').classList.contains('on')) return;
 if (e.key === 'Escape' && lpp.run) lpStop(); else if (e.key === 'ArrowRight') lpNext(); else if (e.key === 'ArrowLeft') lpNext(true); else if (e.key === ' ' && lpp.run) { e.preventDefault(); lpTimer(!lpp.on); }
 });
+$('#hmPlay').addEventListener('mousemove', function () { if (lpp.run) lpCtl(); });
 (function () {
 var d = $('#lpDiv'), drag = false;
 function mv(x) { var r = $('#v-home').getBoundingClientRect(), p = (x - r.left) / r.width * 100; lpSplit(S.set.lpSw ? 100 - p : p); }
