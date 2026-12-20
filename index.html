@@ -310,6 +310,8 @@ body.wide #lpTools:not([hidden]){display:flex;position:fixed;top:12px;right:14px
 body.wide #lpTools button{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:12px;padding:0;min-height:0}body.wide #lpTools button:hover{border-color:var(--acc);color:var(--acc)}
 body.wide #v-home,body.wide #v-stage{padding-top:64px;position:relative}
 body.wide #v-stage .xpb{display:none}
+body.wide #v-stage:not([hidden]){display:flex;flex-direction:column;height:100%}
+body.wide #v-stage .stageBody{flex:1 1 0;min-height:0;justify-content:center}
 body.wide #v-home[data-hm=both]{padding-left:5vw;padding-right:calc((100 - var(--lpL)) * 1% + 12px)}
 body.wide.lpsw #v-home[data-hm=both]{padding-right:5vw;padding-left:calc((100 - var(--lpL)) * 1% + 12px)}
 body.wide #v-home[data-hm=both] #hmPlay{position:absolute;top:0;right:0;bottom:0;left:auto;width:calc((100 - var(--lpL)) * 1%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:0;min-height:0}
@@ -436,7 +438,7 @@ body.wide #v-home[data-hm=search] #srTop{padding-top:5vh}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.50.3';
+var VERSION = '0.50.4';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -2021,6 +2023,7 @@ if (/^Who:/.test(t) || /^(?:Who:\s*)?(?:[A-Z][\w.'\u2019-]*\s+){1,4}[A-Z][\w.'\u
 if (/\bISBN\b|\bpp?\.\s?\d|\bquoted in\b|\binterview\b|\bas quoted\b|\(\s*(19|20)\d\d\s*\)\s*$/i.test(t) || /^(Category:|קטגוריה:)/i.test(t)) return false;
 return /[.!?…”"»)']$/.test(t);
 }
+var WQSRC = /\(\s*(?:\d{1,2}\s+)?(?:[A-Z][a-z]+\.?\s+)?(?:\d{1,2},?\s+)?\d{4}\s*\)(?:[.;,].*)?$/;
 function wqLines(html) {
 var d = new DOMParser().parseFromString(html || '', 'text/html').body; var root = d.querySelector('.mw-parser-output') || d, h2 = '', h3 = '', out = [];
 Array.prototype.forEach.call(root.children, function (el) {
@@ -2030,7 +2033,7 @@ if ((el.tagName !== 'UL' && el.tagName !== 'OL') || WQSKIP.test(h2) || WQSKIP.te
 Array.prototype.forEach.call(el.children, function (li) {
 if (li.tagName !== 'LI') return; var c = li.cloneNode(true); Array.prototype.forEach.call(c.querySelectorAll('ul,ol,sup,.reference'), function (n) { n.parentNode.removeChild(n); });
 var t = (c.textContent || '').replace(/\[[^\]]*\]/g, '').replace(/\s+/g, ' ').trim().replace(/^["“„]\s*/, '').replace(/\s*["”]$/, '').trim();
-if (onReal(t) && out.indexOf(t) < 0) out.push(t);
+if (!(WQSRC.test(t) && li.querySelector('ul,ol')) && onReal(t)) { if (out.indexOf(t) < 0) out.push(t); }
 else Array.prototype.forEach.call(li.children, function (ul) { if (ul.tagName === 'UL' || ul.tagName === 'OL') Array.prototype.forEach.call(ul.children, function (n) { var k = n.cloneNode(true); Array.prototype.forEach.call(k.querySelectorAll('ul,ol,sup,.reference'), function (z) { z.parentNode.removeChild(z); }); var nt = (k.textContent || '').replace(/\[[^\]]*\]/g, '').replace(/\s+/g, ' ').trim().replace(/^["\u201c\u201e]\s*/, '').replace(/\s*["\u201d]$/, '').trim(); if (onReal(nt) && out.indexOf(nt) < 0) out.push(nt); }); });
 });
 });
