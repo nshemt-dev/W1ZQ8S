@@ -403,6 +403,16 @@ body.wide #v-more>*:not(details){grid-column:1/-1}
 body.wide #v-more>details.mg{align-self:start;margin:8px 0}
 body.wide #sheetBg.sideP{background:transparent;pointer-events:none;align-items:stretch;justify-content:flex-end}
 body.wide #sheetBg.sideP #sheet{pointer-events:auto;width:360px;max-width:360px;height:100%;max-height:100%;border-radius:0;border-left:1px solid var(--line);box-shadow:-8px 0 30px rgba(0,0,0,.35);overflow-y:auto;padding-top:20px}
+body.wide.sideOn #app{padding-right:360px;box-sizing:border-box}
+body.wide.sideOn #lpTools{right:374px}
+#lpAa{font-weight:700;font-size:var(--f15)}
+/* Laptop More as settings cards (mockup 81): groups always open, each row = text on the left, controls on the right */
+body.wide #v-more details.mg>summary{cursor:default;pointer-events:none;font-size:var(--f12);letter-spacing:.08em;text-transform:uppercase;color:var(--mut);padding:14px 16px 6px}
+body.wide #v-more details.mg>summary::after,body.wide #v-more details.mg>summary span,body.wide #v-more .mgc{display:none!important}
+body.wide #v-more details.mg{background:var(--card);border-radius:14px}
+body.wide #v-more details.mg>.mrow{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}
+body.wide #v-more details.mg>.mrow>b,body.wide #v-more details.mg>.mrow>.mut{grid-column:1}
+body.wide #v-more details.mg>.mrow>.row,body.wide #v-more details.mg>.mrow>.seg,body.wide #v-more details.mg>.mrow>div:not(.mut){grid-column:2;grid-row:1/span 3;margin:0!important;justify-self:end}
 </style>
 </head>
 <body>
@@ -501,7 +511,7 @@ body.wide #sheetBg.sideP #sheet{pointer-events:auto;width:360px;max-width:360px;
     </details>
   </section>
 
-  <div id="lpTools" hidden><button id="lpReset" type="button" aria-label="Even split" title="Even split (50/50)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M8 8l-4 4 4 4"/><path d="M16 8l4 4-4 4"/></svg></button><button id="lpSwap" type="button" aria-label="Swap sides" title="Swap sides: put Search on the other side"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4L3 8l4 4"/><path d="M3 8h14"/><path d="M17 20l4-4-4-4"/><path d="M21 16H7"/></svg></button></div>
+  <div id="lpTools" hidden><button id="lpAa" type="button" aria-label="Text size" title="Text size">Aa</button><button id="lpReset" type="button" aria-label="Even split" title="Even split (50/50)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M8 8l-4 4 4 4"/><path d="M16 8l4 4-4 4"/></svg></button><button id="lpSwap" type="button" aria-label="Swap sides" title="Swap sides: put Search on the other side"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4L3 8l4 4"/><path d="M3 8h14"/><path d="M17 20l4-4-4-4"/><path d="M21 16H7"/></svg></button></div>
   <div id="hmSeg" hidden role="group" aria-label="View"><button type="button" data-m="home" aria-pressed="false">Home</button><button type="button" data-m="search" aria-pressed="false">Search</button><button type="button" data-m="play" aria-pressed="false">&#9654; Play</button></div>
   <nav id="tabs" aria-label="Main">
     <button type="button" data-v="home" aria-current="true"><span data-ic="home"></span>Home</button>
@@ -516,7 +526,7 @@ body.wide #sheetBg.sideP #sheet{pointer-events:auto;width:360px;max-width:360px;
 <script>
 (function () {
 'use strict';
-var VERSION = '0.51.14';
+var VERSION = '0.51.15';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -2972,8 +2982,15 @@ var b = document.getElementById(e.key === 'ArrowLeft' ? 'srPrev' : 'srNext'); if
 var bg = document.getElementById('sheetBg'); if (!bg || !window.MutationObserver) return;
 new MutationObserver(function () {
 var side = document.body.classList.contains('wide') && bg.classList.contains('on') && !!bg.querySelector('.chip[data-k="anim"]');
-if (bg.classList.contains('sideP') !== side) bg.classList.toggle('sideP', side);
+if (bg.classList.contains('sideP') !== side) bg.classList.toggle('sideP', side); document.body.classList.toggle('sideOn', side);
 }).observe(bg, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true });
+})();
+(function () { var a = document.getElementById('lpAa'); if (a) a.onclick = function () { var b = document.getElementById('srcBtn'); if (b) b.click(); }; })();
+(function () {
+function lmOpen() { if (!document.body.classList.contains('wide')) return; var l = document.querySelectorAll('#v-more details.mg'); for (var i = 0; i < l.length; i++) l[i].open = true; }
+document.addEventListener('click', function (e) { if (document.body.classList.contains('wide') && e.target.closest && e.target.closest('#v-more details.mg>summary')) e.preventDefault(); }, true);
+var m = document.getElementById('v-more'); if (m && window.MutationObserver) new MutationObserver(lmOpen).observe(m, { attributes: true, attributeFilter: ['hidden'] });
+lmOpen();
 })();
 var lw = { sel: '', sort: '', dir: 1, amore: false, aq: '' };
 function lwOn() { return typeof LPW !== 'undefined' && LPW && cur === 'lib'; }
