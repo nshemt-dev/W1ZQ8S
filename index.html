@@ -385,10 +385,12 @@ body.wide #libBody .q .lwNt{grid-column:2/4;grid-row:2;color:var(--acc);font-siz
 @keyframes wIn{from{opacity:0}to{opacity:1}}
 
 /* Laptop search results (0.51.7, mockup 79 option A): two columns, play row pinned under the search bar */
-body.wide #v-home[data-hm=search] #srRes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+body.wide #v-home[data-hm=search] #srRes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch;align-content:start}
 body.wide #v-home[data-hm=search] #srRes>*{grid-column:1/-1}
 body.wide #v-home[data-hm=search] #srRes>.qcard{grid-column:auto;border:1px solid var(--line);border-radius:14px;padding:14px 16px 10px;background:var(--card2);margin:0}
 body.wide #v-home[data-hm=search] #srRes>.tbr:first-of-type{position:sticky;top:var(--srH,200px);z-index:6;background:var(--bg);padding:6px 0;margin:0}
+body.wide #v-lib>#libFSheet,body.wide #libFSheet{background:transparent;align-items:flex-start;justify-content:flex-start;padding:150px 0 0 270px}
+body.wide #libFSheet .lfBox{width:460px;max-width:460px;border-radius:16px;border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.5);padding:16px;max-height:80vh}
 </style>
 </head>
 <body>
@@ -502,7 +504,7 @@ body.wide #v-home[data-hm=search] #srRes>.tbr:first-of-type{position:sticky;top:
 <script>
 (function () {
 'use strict';
-var VERSION = '0.51.7';
+var VERSION = '0.51.9';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -567,7 +569,7 @@ var SEED = [
 ['Know thyself.', 'Socrates', 'philosophy']
 ];
 var HILLEL = { text: 'אם אין אני לי, מי לי? וכשאני לעצמי, מה אני? ואם לא עכשיו, אימתי?', attribution: 'Hillel the Elder', tags: ['wisdom', 'action'], originLang: 'he', translations: [{ lang: 'en', text: 'If I am not for myself, who will be for me? And if I am only for myself, what am I? And if not now, when?', source: 'manual' }] };
-var S = { quotes: [], lists: [], notes: {}, moods: { custom: [], edit: {}, marks: {}, inclU: true }, seen: {}, set: { theme: 'auto', tr: false, changes: 0, lastExport: 0, snooze: 0, src: { t: 'all', id: '' }, timer: 0, timerLast: 10, anim: 'fade', speak: false, awake: true, size: 1, bg: 'default', tcol: 'aurora', shift: 0, pat: true, dim: 45, blur: 0, sh: { style: 'stage', shape: 'sq', author: true, tag: true }, notDup: [] } };
+var S = { quotes: [], lists: [], notes: {}, moods: { custom: [], edit: {}, marks: {}, inclU: true }, seen: {}, set: { theme: 'dark', tr: false, changes: 0, lastExport: 0, snooze: 0, src: { t: 'all', id: '' }, timer: 0, timerLast: 10, anim: 'fade', speak: false, awake: true, size: 1, bg: 'default', tcol: 'aurora', shift: 0, pat: true, dim: 45, blur: 0, sh: { style: 'stage', shape: 'sq', author: true, tag: true }, notDup: [] } };
 function mkSeed() {
 var a = SEED.map(function (r, i) { return { id: 'lite-seed-' + (i + 1), text: r[0], attribution: r[1], tags: r[2].split(','), favorite: false, origin: 'seed', originLang: 'en', translations: [], added: 0 }; });
 var h = Object.assign({ id: 'lite-seed-he', favorite: false, origin: 'seed', added: 0 }, HILLEL);
