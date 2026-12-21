@@ -397,6 +397,12 @@ body.wide #v-home[data-hm=search] #srRes>.qcard .qa{margin-top:auto}
 body.wide #v-home[data-hm=search] #srTop.act{padding-top:8px}
 body.wide #v-lib>#libFSheet,body.wide #libFSheet{background:transparent;align-items:flex-start;justify-content:flex-start;padding:150px 0 0 270px}
 body.wide #libFSheet .lfBox{width:460px;max-width:460px;border-radius:16px;border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.5);padding:16px;max-height:80vh}
+/* Laptop More and Stage settings (0.51.14, mockup 81) */
+body.wide #v-more:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px;align-content:start;max-width:1100px}
+body.wide #v-more>*:not(details){grid-column:1/-1}
+body.wide #v-more>details.mg{align-self:start;margin:8px 0}
+body.wide #sheetBg.sideP{background:transparent;pointer-events:none;align-items:stretch;justify-content:flex-end}
+body.wide #sheetBg.sideP #sheet{pointer-events:auto;width:360px;max-width:360px;height:100%;max-height:100%;border-radius:0;border-left:1px solid var(--line);box-shadow:-8px 0 30px rgba(0,0,0,.35);overflow-y:auto;padding-top:20px}
 </style>
 </head>
 <body>
@@ -510,7 +516,7 @@ body.wide #libFSheet .lfBox{width:460px;max-width:460px;border-radius:16px;borde
 <script>
 (function () {
 'use strict';
-var VERSION = '0.51.13';
+var VERSION = '0.51.14';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -2962,6 +2968,13 @@ if (!document.body.classList.contains('wide') || (e.key !== 'ArrowLeft' && e.key
 var a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName || '') || (a && a.isContentEditable)) return;
 var b = document.getElementById(e.key === 'ArrowLeft' ? 'srPrev' : 'srNext'); if (b && !b.disabled && b.offsetParent) { e.preventDefault(); b.click(); }
 });
+(function () {
+var bg = document.getElementById('sheetBg'); if (!bg || !window.MutationObserver) return;
+new MutationObserver(function () {
+var side = document.body.classList.contains('wide') && bg.classList.contains('on') && !!bg.querySelector('.chip[data-k="anim"]');
+if (bg.classList.contains('sideP') !== side) bg.classList.toggle('sideP', side);
+}).observe(bg, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true });
+})();
 var lw = { sel: '', sort: '', dir: 1, amore: false, aq: '' };
 function lwOn() { return typeof LPW !== 'undefined' && LPW && cur === 'lib'; }
 function lwObj(k) { var v = S.set[k]; return v && typeof v === 'object' && !Array.isArray(v) ? v : (S.set[k] = {}); }
