@@ -401,11 +401,11 @@ body.wide #libFSheet .lfBox{width:460px;max-width:460px;border-radius:16px;borde
 #lpAa{font-weight:700;font-size:var(--f15)}
 /* Laptop More (0.51.16, mockup 83): left list of areas, only the chosen area on the right */
 body.wide #v-more:not([hidden]){display:grid;grid-template-columns:240px minmax(0,980px);column-gap:28px;align-content:start;max-width:none!important;width:auto!important;margin:0!important;padding:22px 32px 0}
-body.wide #v-more>.lmShow{grid-column:2;grid-row:2}
+body.wide #v-more>.lmShow{grid-column:2;grid-row:2;align-self:start;margin:0}
 #lmBk{display:none}body.wide #lmBk:not([hidden]){display:block;grid-column:2;grid-row:1;justify-self:start;margin-bottom:8px;background:none;border:0;color:var(--acc);font:inherit;font-size:var(--f14);cursor:pointer;padding:0;min-height:0}
 body.wide #v-more>[hidden]{display:none!important}
 #lmNav{display:none}
-body.wide #lmNav{display:flex;flex-direction:column;gap:2px;grid-column:1;grid-row:1;position:sticky;top:0;align-self:start}
+body.wide #lmNav{display:flex;flex-direction:column;gap:2px;grid-column:1;grid-row:1/span 2;position:sticky;top:0;align-self:start}
 .lmH{font-size:var(--f30);font-weight:700;margin:0 8px 12px}.lmG{color:var(--mut);font-size:var(--f11);letter-spacing:.08em;text-transform:uppercase;margin:14px 10px 4px}
 #lmNav button{display:flex;justify-content:space-between;align-items:center;text-align:left;padding:9px 10px;border:0;border-radius:10px;background:none;color:var(--txt);font:inherit;font-size:var(--f15);cursor:pointer;min-height:0}
 #lmNav button small{color:var(--mut);font-size:var(--f12)}#lmNav button[aria-current=true]{background:rgba(45,212,191,.14);color:var(--acc)}#lmNav button:hover{background:rgba(255,255,255,.05)}
@@ -562,7 +562,7 @@ body.wide #v-more details.mg>.mrow.lmStack{display:block;padding:14px 0}body.wid
 <script>
 (function () {
 'use strict';
-var VERSION = '0.51.19';
+var VERSION = '0.51.20';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
