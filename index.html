@@ -400,7 +400,7 @@ body.wide #libFSheet .lfBox{width:460px;max-width:460px;border-radius:16px;borde
 /* Laptop More and Stage settings (0.51.14, mockup 81) */
 #lpAa{font-weight:700;font-size:var(--f15)}
 /* Laptop More (0.51.16, mockup 83): left list of areas, only the chosen area on the right */
-body.wide #v-more:not([hidden]){display:grid;grid-template-columns:240px minmax(0,820px);column-gap:28px;align-content:start;max-width:1160px;padding-top:22px}
+body.wide #v-more:not([hidden]){display:grid;grid-template-columns:240px minmax(0,980px);column-gap:28px;align-content:start;max-width:none;margin:0;padding:22px 32px 0}
 body.wide #v-more>:not(#lmNav){display:none!important}
 body.wide #v-more>.lmShow{display:block!important;grid-column:2;grid-row:1}
 body.wide #v-more>#lmOv.lmShow{display:block!important}
@@ -409,7 +409,7 @@ body.wide #lmNav{display:flex;flex-direction:column;gap:2px;grid-column:1;grid-r
 .lmH{font-size:var(--f30);font-weight:700;margin:0 8px 12px}.lmG{color:var(--mut);font-size:var(--f11);letter-spacing:.08em;text-transform:uppercase;margin:14px 10px 4px}
 #lmNav button{display:flex;justify-content:space-between;align-items:center;text-align:left;padding:9px 10px;border:0;border-radius:10px;background:none;color:var(--txt);font:inherit;font-size:var(--f15);cursor:pointer;min-height:0}
 #lmNav button small{color:var(--mut);font-size:var(--f12)}#lmNav button[aria-current=true]{background:rgba(45,212,191,.14);color:var(--acc)}#lmNav button:hover{background:rgba(255,255,255,.05)}
-.lmTitle{font-size:var(--f24);margin:0 0 2px}.lmGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.lmTitle{font-size:var(--f24);margin:0 0 2px}.lmGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
 .lmT{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px;min-height:140px}.lmT .btn,.lmT .chips{margin-top:auto;align-self:flex-start}
 .lmK{color:var(--mut);font-size:var(--f11);letter-spacing:.08em;text-transform:uppercase}.lmV{font-size:var(--f20);font-weight:700}.lmT small{color:var(--mut);font-size:var(--f13)}
 .lmWarn{margin-top:18px;color:var(--acc);font-size:var(--f14)}
@@ -437,6 +437,9 @@ body.wide.sideOn.lqL #lqDv{right:auto;left:calc(var(--lqR,86px) + var(--lqW,380p
 .lqTabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:10px 0 8px}
 .lqTabs button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:8px 12px;color:var(--mut);font:inherit;cursor:pointer;min-height:0}.lqTabs button[aria-pressed=true]{color:var(--acc);border-bottom-color:var(--acc)}
 .lqFt{position:sticky;bottom:0;background:var(--card);padding:10px 0 14px;border-top:1px solid var(--line);margin-top:14px}
+#lmOv .lmT .chips{flex-wrap:wrap;gap:4px}#lmOv .lmT .chip{padding:0 11px;min-height:34px}#lmOv .lmT .btn{white-space:nowrap}
+body.wide.sideOn:not(.lqL) #hmSeg:not([hidden]){left:calc(50% + 46px - var(--lqW,380px) / 2)}
+body.wide.sideOn.lqL #hmSeg:not([hidden]){left:calc(50% + 46px + var(--lqW,380px) / 2)}
 </style>
 </head>
 <body>
@@ -550,7 +553,7 @@ body.wide.sideOn.lqL #lqDv{right:auto;left:calc(var(--lqR,86px) + var(--lqW,380p
 <script>
 (function () {
 'use strict';
-var VERSION = '0.51.16';
+var VERSION = '0.51.17';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -3133,9 +3136,9 @@ h.addEventListener('dblclick', function (e) { e.stopPropagation(); var C = lwObj
 window.addEventListener('resize', function () { if (lwOn()) lwRender(); });
 window.lwState = function () { return { sel: lw.sel, sort: lw.sort, dir: lw.dir }; };
 var lq = { tab: 'look', busy: false, drag: false };
-function lqW() { var w = +S.set.lqW; if (!(w >= 300)) w = 380; return Math.min(w, Math.round(window.innerWidth * 0.55)); }
+function lqW() { var w = +S.set.lqW; if (!(w >= 300)) w = 380; return Math.min(w, 560, Math.round(window.innerWidth * 0.45)); }
 function lqRail() { var t = document.getElementById('tabs'); return t ? t.offsetWidth : 86; }
-function lqApply() { var b = document.body; b.classList.toggle('lqL', !!S.set.lqL); b.style.setProperty('--lqW', lqW() + 'px'); b.style.setProperty('--lqR', lqRail() + 'px'); }
+function lqApply() { var b = document.body; b.classList.toggle('lqL', !!S.set.lqL); b.style.setProperty('--lqW', lqW() + 'px'); b.style.setProperty('--lqR', lqRail() + 'px'); void b.offsetWidth; }
 function lqTabOf(t) { if (/Change quote|aloud|awake/i.test(t)) return 'timing'; if (/Text size|Word count/i.test(t)) return 'text'; if (/background|dot pattern|picture|Dim the|Blur/i.test(t)) return 'bg'; return 'look'; }
 function lqShowTab() {
 $$('#sheet .lqPg').forEach(function (g) { g.hidden = g.dataset.t !== lq.tab; });
@@ -3168,7 +3171,7 @@ try { var side = document.body.classList.contains('wide') && bg.classList.contai
 lq.busy = false;
 }).observe(bg, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true });
 var dv = document.createElement('div'); dv.id = 'lqDv'; dv.tabIndex = 0; dv.setAttribute('role', 'separator'); dv.setAttribute('aria-orientation', 'vertical'); dv.title = 'Drag to resize, double-click to reset'; document.body.appendChild(dv);
-function setW(w) { S.set.lqW = Math.max(300, Math.min(Math.round(window.innerWidth * 0.55), Math.round(w))); lqApply(); }
+function setW(w) { S.set.lqW = Math.max(300, Math.min(560, Math.round(window.innerWidth * 0.45), Math.round(w))); lqApply(); }
 dv.addEventListener('pointerdown', function (e) { e.preventDefault(); lq.drag = true; try { dv.setPointerCapture(e.pointerId); } catch (_) {} });
 dv.addEventListener('pointermove', function (e) { if (lq.drag) setW(S.set.lqL ? e.clientX - lqRail() : window.innerWidth - e.clientX); });
 dv.addEventListener('pointerup', function () { if (lq.drag) { lq.drag = false; save(); } });
