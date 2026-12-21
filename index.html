@@ -334,7 +334,7 @@ body.wide #hmPlay.lpOn.lpSc #lpCtl,body.wide #hmPlay.lpOn.lpPz #lpCtl{opacity:1}
 body.wide #hmPlay.lpOn #lpClean{display:flex;flex:1;align-self:stretch;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8%;cursor:pointer}
 #lpQ{font-size:clamp(22px,2.8vw,46px);font-weight:700;line-height:1.3;animation:wIn .5s ease}#lpA{margin-top:16px;color:var(--mut);font-size:clamp(14px,1.3vw,20px)}
 body.wide #v-home[data-hm=search]{padding-top:64px}
-body.wide #v-home[data-hm=search] #srTop,body.wide #v-home[data-hm=search] #srRes,body.wide #v-home[data-hm=search] #banner{max-width:860px;width:100%;margin-left:auto;margin-right:auto}
+body.wide #v-home[data-hm=search] #srTop,body.wide #v-home[data-hm=search] #srRes,body.wide #v-home[data-hm=search] #banner{max-width:1000px;width:100%;margin-left:auto;margin-right:auto}
 body.wide #v-home[data-hm=search] #srTop{padding-top:5vh}
 body.wide #sheetBg{align-items:center}
 body.wide #sheet{border-radius:20px;max-height:92%;max-width:680px}
@@ -381,6 +381,7 @@ body.wide #v-lib .backBtn,body.wide #v-lib #libChips,body.wide #libBody .row:has
 @media (max-width:1350px){body.wide #v-lib:not([hidden]){grid-template-columns:200px minmax(0,1fr) var(--lwW)}body.wide #v-lib.lwNoDet:not([hidden]),body.wide.sel #v-lib:not([hidden]){grid-template-columns:200px minmax(0,1fr) 0}body.wide #v-lib>#lwHead,body.wide #libBody .q{grid-template-columns:34px minmax(0,1fr) var(--lwCa,150px)}body.wide #libBody .q .lwW,#lwHead [data-s=w]{display:none}}
 body.wide #v-home:not([data-hm=play]):has(#srTop:not(.act)){padding-top:64px}
 .lwlen{display:flex;align-items:center;gap:6px;padding:6px 10px;flex-wrap:wrap}.lwlen input{width:58px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:5px 7px;color:var(--txt);font:inherit;font-size:13px;min-height:0}.lwlen.on input{border-color:var(--acc)}.lwlen span{font-size:12px}
+body.wide #libBody .q .lwNt{grid-column:2/4;grid-row:2;color:var(--acc);font-size:13px;line-height:1.4;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 @keyframes wIn{from{opacity:0}to{opacity:1}}
 </style>
 </head>
@@ -495,7 +496,7 @@ body.wide #v-home:not([data-hm=play]):has(#srTop:not(.act)){padding-top:64px}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.51.3';
+var VERSION = '0.51.5';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -1992,7 +1993,7 @@ document.addEventListener('click', function (e) { var b = e.target.closest && e.
 var SRAPI = null, wide = false;
 function srchSheet(init, mode) { show('home'); if (SRAPI) SRAPI.open(init, mode); }
 (function (sh) {
-var inp = $('#srQ'), res = $('#srRes'), cur = [], pg = 0, PS = 3, searched = '', lastQ = '', sel = {}, selMode = false, pend = '', scope = 'mine';
+var inp = $('#srQ'), res = $('#srRes'), cur = [], pg = 0, searched = '', lastQ = '', sel = {}, selMode = false, pend = '', scope = 'mine';
 function ids(all) { return cur.map(function (m) { return m.q.id; }).filter(function (i) { return all || sel[i]; }); }
 var VW = $('#v-home'); function keep(fn) { var y = VW.scrollTop; fn(); draw(); VW.scrollTop = y; }
 var ICN = { mine: 'openbook', online: 'globe', ai: 'spark' };
@@ -2023,14 +2024,14 @@ return;
 }
 var pr = srchParse(q), why = (pr.themes.length ? '<div class="mut" style="font-size:12px;margin-bottom:4px">Looking for: ' + esc(pr.themes.join(', ')) + (cur.length && !cur[0].full ? ' (closest matches)' : '') + '</div>' : '') + (cur.length && cur[0].smart ? '<div class="mut" style="font-size:12px;margin-bottom:4px">Best matches by meaning</div>' : '') + (fz ? '<div style="font-size:13px;margin-bottom:4px">No exact match for <b>' + esc(fz.from.join(', ')) + '</b>. Showing <b>' + esc(fz.to.join(', ')) + '</b>.</div>' : '');
 if (!cur.length) { res.innerHTML = '<p class="mut">Nothing close in your quotes. Try Web or AI below the bar.</p>'; $('#scMine').textContent = 'My quotes 0'; return; }
-var wd = !wide ? srchRun(q, pr, true).length - cur.length : 0, N = cur.length, from = pg * PS, shown = Math.min(from + PS, N), ns = ids(false).length; $('#scMine').textContent = 'My quotes ' + N;
+var wd = !wide ? srchRun(q, pr, true).length - cur.length : 0, N = cur.length, from = pg * lpPs(), shown = Math.min(from + lpPs(), N), ns = ids(false).length; $('#scMine').textContent = 'My quotes ' + N;
 var h = why + '<div class="mut" style="margin:4px 0"><b>From your quotes</b> - ' + N + (N === 1 ? ' quote' : ' quotes') +  (selMode ? ' - ' + ns + ' selected' : '') + smartI(cur) + '</div>' + smartHelp() + '<div class="row tbr">';
 var B = function (id, ico, lab, cls, dis) { return '<button class="tb' + (cls ? ' ' + cls : '') + '" id="' + id + '" type="button"' + (dis ? ' disabled' : '') + '><i>' + ico + '</i>' + lab + '</button>'; }, off = selMode && !ns;
 if (!selMode) h += '<button class="btn go grow" id="srPlay" type="button">&#9654; Play these ' + N + '</button><button class="btn" id="srSel" type="button">Select...</button>';
 else h += B('srPlay', '&#9654;', 'Play', off ? '' : 'go', off) + B('srFav', '&#9825;', 'Favorite', '', off) + B('srList', '&#65291;', 'List', '', off) + '</div><div class="row tbr"><button class="tb" id="srAllSel" type="button">Select all</button><button class="tb" id="srNone" type="button">None</button><button class="tb" id="srSel" type="button">Done</button>';
 h += '</div>';
 cur.slice(from, shown).forEach(function (m) { var f = !!m.q.favorite; h += smartSec(m) + '<div class="srow qcard" data-id="' + esc(m.q.id) + '">' + (selMode ? '<span class="srck">' + (sel[m.q.id] ? '&#9745;' : '&#9744;') + '</span>' : '') + '<span class="grow" dir="auto">' + smartTag(m) + smartHi(m) + '<div class="mut">' + esc(m.q.attribution || '') + '</div>' + (selMode ? '' : '<div class="qa"><button type="button" class="' + (f ? 'on' : '') + '" data-qf="' + esc(m.q.id) + '" aria-label="Favorite">' + ic('heart', f) + '</button><button type="button" data-ql="' + esc(m.q.id) + '" aria-label="Add to a list">' + ic('plus') + '</button></div>') + '</span></div>'; });
-if (N > PS) h += '<div class="row" style="margin-top:8px;gap:6px"><button class="btn grow" id="srPrev" type="button"' + (pg ? '' : ' disabled') + '>&lsaquo; Prev</button><span class="mut" style="flex:1;text-align:center">' + (from + 1) + '-' + shown + ' of ' + N + '</span><button class="btn grow" id="srNext" type="button"' + (shown < N ? '' : ' disabled') + '>Next &rsaquo;</button></div>';
+if (N > lpPs()) h += '<div class="row" style="margin-top:8px;gap:6px"><button class="btn grow" id="srPrev" type="button"' + (pg ? '' : ' disabled') + '>&lsaquo; Prev</button><span class="mut" style="flex:1;text-align:center">' + (from + 1) + '-' + shown + ' of ' + N + '</span><button class="btn grow" id="srNext" type="button"' + (shown < N ? '' : ' disabled') + '>Next &rsaquo;</button></div>';
 h += '<div class="mut" style="margin-top:8px;font-size:12px">' + (selMode ? 'Tick quotes, then press Play, Favorite or List.' : '') + '</div>';
 if (wd > 0) h += '<button class="chip" type="button" id="srWide" style="margin-top:8px">+ ' + wd + ' more that match only some of your words</button>';
 res.innerHTML = h;
@@ -2938,6 +2939,7 @@ try { LPMQ = window.matchMedia('(min-width: 900px)'); } catch (_) { return; }
 var go = function () { lpSet(!!LPMQ.matches); }; go(); try { LPMQ.addEventListener('change', go); } catch (_) { try { LPMQ.addListener(go); } catch (e2) {} }
 };
 window.lpState = function () { return { run: lpp.run, on: lpp.on, q: lpp.q, list: lpp.list, L: +S.set.lpL || 50, sw: !!S.set.lpSw }; };
+window.lpPs = function () { return document.body.classList.contains('wide') ? Math.max(5, Math.min(12, Math.floor((window.innerHeight - 400) / 105))) : 3; };
 var lw = { sel: '', sort: '', dir: 1, amore: false, aq: '' };
 function lwOn() { return typeof LPW !== 'undefined' && LPW && cur === 'lib'; }
 function lwObj(k) { var v = S.set[k]; return v && typeof v === 'object' && !Array.isArray(v) ? v : (S.set[k] = {}); }
@@ -2977,7 +2979,8 @@ h += lwSec('Similar quotes', rel.length ? rel.map(function (r) { return '<button
 box.innerHTML = h;
 }
 function lwMark() {
-$$('#libBody .q').forEach(function (r) { var b = r.querySelector('[data-id]'); r.classList.toggle('lwsel', !!b && b.dataset.id === lw.sel); if (b && !r.querySelector('.lwW')) { var q = byId(b.dataset.id), s = document.createElement('span'); s.className = 'lwW'; s.textContent = q ? wordsOf(q.text) : ''; r.appendChild(s); } });
+$$('#libBody .q').forEach(function (r) { var b = r.querySelector('[data-id]'); r.classList.toggle('lwsel', !!b && b.dataset.id === lw.sel); if (b && !r.querySelector('.lwNt')) { var ns = notesOf(b.dataset.id); if (ns.length) { var nd = document.createElement('div'); nd.className = 'lwNt'; nd.dir = 'auto'; nd.textContent = '\u270E ' + clip(ns[ns.length - 1].t, 150) + (ns.length > 1 ? '  (+' + (ns.length - 1) + ' more)' : ''); r.appendChild(nd); } }
+if (b && !r.querySelector('.lwW')) { var q = byId(b.dataset.id), s = document.createElement('span'); s.className = 'lwW'; s.textContent = q ? wordsOf(q.text) : ''; r.appendChild(s); } });
 var cs = $('#libBody .lwsel'); if (cs && cs.scrollIntoView) { try { cs.scrollIntoView({ block: 'nearest' }); } catch (_) {} }
 }
 function lwBar() {
@@ -3000,8 +3003,8 @@ sheet('<h3>Add a note to ' + ids.length.toLocaleString('en-US') + ' quote' + (id
 $('#lwNc').onclick = closeSheet; setTimeout(function () { try { $('#lwNt').focus(); } catch (_) {} }, 50);
 $('#lwNs').onclick = function () {
 var t = $('#lwNt').value.trim(); if (!t) return; closeSheet(); var snap = JSON.stringify(S.notes), ch = S.set.changes, d = Date.now();
-ids.forEach(function (id) { (S.notes[id] = S.notes[id] || []).push({ i: 'n-' + uid(), t: t, d: d }); }); touch(ids.length); selOff(); save(); renderAll();
-toast('Note added to ' + ids.length.toLocaleString('en-US') + ' quotes', function () { S.notes = JSON.parse(snap); S.set.changes = ch; save(); renderAll(); });
+var skip = 0; ids.forEach(function (id) { var a = S.notes[id] || []; if (a.some(function (x) { return x.t === t; })) { skip++; return; } (S.notes[id] = a).push({ i: 'n-' + uid(), t: t, d: d }); }); touch(ids.length - skip); selOff(); save(); renderAll();
+toast('Note added to ' + (ids.length - skip).toLocaleString('en-US') + ' quote' + (ids.length - skip === 1 ? '' : 's') + (skip ? ' (' + skip + ' already had it)' : ''), function () { S.notes = JSON.parse(snap); S.set.changes = ch; save(); renderAll(); });
 };
 });
 }
