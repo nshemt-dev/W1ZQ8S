@@ -444,7 +444,7 @@ body.wide #v-home[data-hm=search] #srTop{padding-top:5vh}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.50.8';
+var VERSION = '0.50.9';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -568,8 +568,14 @@ if (v === 'stage') { if (!HINTC) { HINTC = 1; S.set.hintN = (S.set.hintN || 0) +
 if (v === 'home' && SRAPI) SRAPI.redraw(); timerSync();
 }
 var LZ = {};
+function lzGet(n) {
+var u = 'm-' + n + '.js?v=' + VERSION;
+return fetch(u).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).catch(function (e) {
+return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = u; s.onload = function () { if (window.__lzt && window.__lzt[n]) ok('window.__lzt[' + JSON.stringify(n) + ']'); else no(e); }; s.onerror = function () { no(e); }; document.head.appendChild(s); setTimeout(function () { no(e); }, 15000); });
+});
+}
 function lazy(n) {
-if (!LZ[n]) LZ[n] = (window.__lz ? Promise.resolve(window.__lz(n)) : fetch('m-' + n + '.js?v=' + VERSION).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })).then(function (t) { return eval(t)(); });
+if (!LZ[n]) LZ[n] = (window.__lz ? Promise.resolve(window.__lz(n)) : lzGet(n)).then(function (t) { var v = eval(t); if (typeof v === 'string') v = eval(v); return v(); });
 return LZ[n].catch(function (e) { LZ[n] = null; toast('This feature is not downloaded yet. Connect to the internet once, then try again. (' + ((e && e.message) || 'error') + ')'); throw e; });
 }
 function lz(n, f) { return function () { var a = arguments; lazy(n).then(function (m) { return m[f].apply(null, a); }, function () {}); }; }
