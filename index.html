@@ -464,6 +464,9 @@ body.wide #v-more:not([hidden]){grid-template-rows:auto 1fr}body.wide #lmBk:not(
 .lmChev{margin-top:auto;align-self:flex-start;background:none;border:0;color:var(--mut);font:inherit;font-size:var(--f12);padding:0;min-height:0;cursor:pointer}.lmChev:hover{color:var(--acc)}
 .lmEx{border-top:1px solid var(--line);margin-top:8px;padding-top:8px;display:flex;flex-direction:column;gap:6px;color:var(--mut);font-size:var(--f13)}.lmEx label{display:flex;gap:8px;align-items:center;color:var(--txt)}.lmEx .btn{align-self:flex-start;margin:0}
 @media (prefers-reduced-motion:reduce){.lmSy.spin{animation:none}}
+#hmPlay[data-tone=dark]{--txt:#f3f6fb;--mut:#b9c4d6;--card2:rgba(255,255,255,.12);--line:rgba(255,255,255,.3);--c0:#f5f0e1;--c1:#2dd4bf;--c2:#818cf8;color:var(--txt)}
+#hmPlay[data-tone=light]{--txt:#2a2230;--mut:#5d5566;--card2:rgba(0,0,0,.07);--line:rgba(0,0,0,.22);--c0:#2a2230;--c1:#0d9488;--c2:#5b4bb0;color:var(--txt)}
+#hmPlay[data-shift="1"] .wa{animation:hue 24s linear infinite}#hmPlay[data-shift="2"] .wa{animation:hue 10s linear infinite}
 </style>
 </head>
 <body>
@@ -577,7 +580,7 @@ body.wide #v-more:not([hidden]){grid-template-rows:auto 1fr}body.wide #lmBk:not(
 <script>
 (function () {
 'use strict';
-var VERSION = '0.51.23';
+var VERSION = '0.51.24';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -2965,9 +2968,18 @@ function lpVis() { return LPW && cur === 'home' && ($('#v-home').dataset.hm === 
 function lpPool() { if (lpp.list) return lpp.list.map(function (id) { return byId(id); }).filter(Boolean); return hmPool(hmSrc()); }
 function lpDraw() {
 var q = lpp.q ? byId(lpp.q) : null; if (!q) return;
-$('#hmQ').textContent = $('#lpQ').textContent = q.text; $('#hmA').textContent = q.attribution || ''; $('#lpA').innerHTML = esc(q.attribution || '') + (S.set.wcStage !== false ? wcPill(wordsOf(q.text)) : ''); hmLast = q.id;
-$('#hmPlay').classList.toggle('lpOn', lpp.run);
+$('#hmQ').textContent = q.text; lpPaint(q); $('#hmA').textContent = q.attribution || ''; $('#lpA').innerHTML = esc(q.attribution || '') + (S.set.wcStage !== false ? wcPill(wordsOf(q.text)) : ''); hmLast = q.id;
+$('#hmPlay').classList.toggle('lpOn', lpp.run); lpLook();
 }
+function lpPaint(q) { var el = $('#lpQ'); try { setQuoteText(el, q.text, effAnim()); } catch (_) { el.textContent = q.text; } }
+function lpRepaint() { var q = lpp.q ? byId(lpp.q) : null; if (q && document.body.classList.contains('wide')) lpPaint(q); }
+function lpLook() {
+var h = $('#hmPlay'), L = lastBg || {}; if (!h) return;
+if (!document.body.classList.contains('wide') || !lpp.run) { h.style.backgroundImage = ''; h.style.backgroundSize = ''; h.removeAttribute('data-tone'); h.removeAttribute('data-shift'); return; }
+h.style.backgroundImage = L.image || ''; h.style.backgroundSize = L.size || ''; if (L.tone === 'dark' || L.tone === 'light') h.setAttribute('data-tone', L.tone); else h.removeAttribute('data-tone'); h.setAttribute('data-shift', String(effShift()));
+}
+var lpAL = applyLook; applyLook = function () { lpAL(); lpLook(); };
+var lpRS = renderStage; renderStage = function () { lpRS(); lpRepaint(); };
 function lpShow(q) { lpp.q = q ? q.id : ''; if (!q) { $('#hmQ').textContent = $('#lpQ').textContent = 'No quotes here yet'; $('#hmA').textContent = $('#lpA').textContent = ''; return; } lpDraw(); var a = $('#lpQ'); a.style.animation = 'none'; void a.offsetWidth; a.style.animation = ''; }
 function lpNext(back) {
 var a = lpPool(), q = null; if (back && lpp.hist.length) q = byId(lpp.hist.pop());
