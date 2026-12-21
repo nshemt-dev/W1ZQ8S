@@ -334,7 +334,7 @@ body.wide #hmPlay.lpOn.lpSc #lpCtl,body.wide #hmPlay.lpOn.lpPz #lpCtl{opacity:1}
 body.wide #hmPlay.lpOn #lpClean{display:flex;flex:1;align-self:stretch;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8%;cursor:pointer}
 #lpQ{font-size:clamp(22px,2.8vw,46px);font-weight:700;line-height:1.3;animation:wIn .5s ease}#lpA{margin-top:16px;color:var(--mut);font-size:clamp(14px,1.3vw,20px)}
 body.wide #v-home[data-hm=search]{padding-top:64px}
-body.wide #v-home[data-hm=search] #srTop,body.wide #v-home[data-hm=search] #srRes,body.wide #v-home[data-hm=search] #banner{max-width:1000px;width:100%;margin-left:auto;margin-right:auto}
+body.wide #v-home[data-hm=search] #srTop,body.wide #v-home[data-hm=search] #srRes,body.wide #v-home[data-hm=search] #banner{max-width:1200px;width:100%;margin-left:auto;margin-right:auto}
 body.wide #v-home[data-hm=search] #srTop{padding-top:5vh}
 body.wide #sheetBg{align-items:center}
 body.wide #sheet{border-radius:20px;max-height:92%;max-width:680px}
@@ -383,6 +383,12 @@ body.wide #v-home:not([data-hm=play]):has(#srTop:not(.act)){padding-top:64px}
 .lwlen{display:flex;align-items:center;gap:6px;padding:6px 10px;flex-wrap:wrap}.lwlen input{width:58px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:5px 7px;color:var(--txt);font:inherit;font-size:13px;min-height:0}.lwlen.on input{border-color:var(--acc)}.lwlen span{font-size:12px}
 body.wide #libBody .q .lwNt{grid-column:2/4;grid-row:2;color:var(--acc);font-size:13px;line-height:1.4;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 @keyframes wIn{from{opacity:0}to{opacity:1}}
+
+/* Laptop search results (0.51.7, mockup 79 option A): two columns, play row pinned under the search bar */
+body.wide #v-home[data-hm=search] #srRes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+body.wide #v-home[data-hm=search] #srRes>*{grid-column:1/-1}
+body.wide #v-home[data-hm=search] #srRes>.qcard{grid-column:auto;border:1px solid var(--line);border-radius:14px;padding:14px 16px 10px;background:var(--card2);margin:0}
+body.wide #v-home[data-hm=search] #srRes>.tbr:first-of-type{position:sticky;top:var(--srH,200px);z-index:6;background:var(--bg);padding:6px 0;margin:0}
 </style>
 </head>
 <body>
@@ -496,7 +502,7 @@ body.wide #libBody .q .lwNt{grid-column:2/4;grid-row:2;color:var(--acc);font-siz
 <script>
 (function () {
 'use strict';
-var VERSION = '0.51.6';
+var VERSION = '0.51.7';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -1027,8 +1033,8 @@ else if (a === 'notes') notesSheet(id); else if (a === 'rel') relatedSheet(id); 
 }
 function moreSheet(id) {
 var q = byId(id); if (!q) return;
-sheet('<h3>More for this quote</h3><button class="srow" data-a="notes">' + ic('edit') + ' Notes...' + (notesOf(id).length ? ' (' + notesOf(id).length + ')' : '') + '</button><button class="srow" data-a="rel">' + ic('shuffle') + ' More like this...</button><button class="srow" data-a="tr">' + ic('globe') + ' Translation...' + (trList(q).length ? ' (' + trList(q).length + ')' : '') + '</button>' + (S.set.moodsOn ? '<button class="srow" data-a="mood">' + ic('mood') + ' Helps with a mood...</button>' : ''), function (sh) {
-$$('.srow', sh).forEach(function (b) { b.onclick = function () { var a = b.dataset.a; closeSheet(); if (a === 'notes') notesSheet(id); else if (a === 'rel') relatedSheet(id); else if (a === 'mood') markSheet(id); else if (a === 'tr') trSheet(id); }; });
+sheet('<h3>More for this quote</h3><button class="srow" data-a="notes">' + ic('edit') + ' Notes...' + (notesOf(id).length ? ' (' + notesOf(id).length + ')' : '') + '</button><button class="srow" data-a="rel">' + ic('shuffle') + ' More like this...</button><button class="srow" data-a="tr">' + ic('globe') + ' Translation...' + (trList(q).length ? ' (' + trList(q).length + ')' : '') + '</button>' + (S.set.moodsOn ? '<button class="srow" data-a="mood">' + ic('mood') + ' Helps with a mood...</button>' : '') + (document.body.classList.contains('wide') ? '<button class="srow" data-a="del" style="color:var(--danger)">' + ic('trash') + ' Delete quote</button>' : ''), function (sh) {
+$$('.srow', sh).forEach(function (b) { b.onclick = function () { var a = b.dataset.a; closeSheet(); if (a === 'notes') notesSheet(id); else if (a === 'rel') relatedSheet(id); else if (a === 'mood') markSheet(id); else if (a === 'tr') trSheet(id); else if (a === 'del') delQuote(id); }; });
 });
 }
 function delQuote(id) { act('Quote deleted', function () { S.quotes = S.quotes.filter(function (q) { return q.id !== id; }); S.lists.forEach(function (l) { l.ids = l.ids.filter(function (i) { return i !== id; }); }); touch(); }); }
@@ -2939,7 +2945,10 @@ try { LPMQ = window.matchMedia('(min-width: 900px)'); } catch (_) { return; }
 var go = function () { lpSet(!!LPMQ.matches); }; go(); try { LPMQ.addEventListener('change', go); } catch (_) { try { LPMQ.addListener(go); } catch (e2) {} }
 };
 window.lpState = function () { return { run: lpp.run, on: lpp.on, q: lpp.q, list: lpp.list, L: +S.set.lpL || 50, sw: !!S.set.lpSw }; };
-window.lpPs = function () { return document.body.classList.contains('wide') ? Math.max(5, Math.min(12, Math.floor((window.innerHeight - 400) / 105))) : 3; };
+window.lpPs = function () { return document.body.classList.contains('wide') ? 2 * Math.max(3, Math.min(6, Math.floor((window.innerHeight - 420) / 125))) : 3; };
+function lpSrH() { var t = document.getElementById('srTop'); if (t) document.documentElement.style.setProperty('--srH', (t.offsetHeight - 1) + 'px'); }
+if (window.ResizeObserver) { try { var lpRo = new ResizeObserver(lpSrH); lpRo.observe(document.getElementById('srTop')); } catch (_) {} }
+window.addEventListener('resize', lpSrH);
 var lw = { sel: '', sort: '', dir: 1, amore: false, aq: '' };
 function lwOn() { return typeof LPW !== 'undefined' && LPW && cur === 'lib'; }
 function lwObj(k) { var v = S.set[k]; return v && typeof v === 'object' && !Array.isArray(v) ? v : (S.set[k] = {}); }
