@@ -398,21 +398,45 @@ body.wide #v-home[data-hm=search] #srTop.act{padding-top:8px}
 body.wide #v-lib>#libFSheet,body.wide #libFSheet{background:transparent;align-items:flex-start;justify-content:flex-start;padding:150px 0 0 270px}
 body.wide #libFSheet .lfBox{width:460px;max-width:460px;border-radius:16px;border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.5);padding:16px;max-height:80vh}
 /* Laptop More and Stage settings (0.51.14, mockup 81) */
-body.wide #v-more:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px;align-content:start;max-width:1100px}
-body.wide #v-more>*:not(details){grid-column:1/-1}
-body.wide #v-more>details.mg{align-self:start;margin:8px 0}
-body.wide #sheetBg.sideP{background:transparent;pointer-events:none;align-items:stretch;justify-content:flex-end}
-body.wide #sheetBg.sideP #sheet{pointer-events:auto;width:360px;max-width:360px;height:100%;max-height:100%;border-radius:0;border-left:1px solid var(--line);box-shadow:-8px 0 30px rgba(0,0,0,.35);overflow-y:auto;padding-top:20px}
-body.wide.sideOn #app{padding-right:360px;box-sizing:border-box}
-body.wide.sideOn #lpTools{right:374px}
 #lpAa{font-weight:700;font-size:var(--f15)}
-/* Laptop More as settings cards (mockup 81): groups always open, each row = text on the left, controls on the right */
-body.wide #v-more details.mg>summary{cursor:default;pointer-events:none;font-size:var(--f12);letter-spacing:.08em;text-transform:uppercase;color:var(--mut);padding:14px 16px 6px}
-body.wide #v-more details.mg>summary::after,body.wide #v-more details.mg>summary span,body.wide #v-more .mgc{display:none!important}
-body.wide #v-more details.mg{background:var(--card);border-radius:14px}
-body.wide #v-more details.mg>.mrow{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}
+/* Laptop More (0.51.16, mockup 83): left list of areas, only the chosen area on the right */
+body.wide #v-more:not([hidden]){display:grid;grid-template-columns:240px minmax(0,820px);column-gap:28px;align-content:start;max-width:1160px;padding-top:22px}
+body.wide #v-more>:not(#lmNav){display:none!important}
+body.wide #v-more>.lmShow{display:block!important;grid-column:2;grid-row:1}
+body.wide #v-more>#lmOv.lmShow{display:block!important}
+#lmNav{display:none}
+body.wide #lmNav{display:flex;flex-direction:column;gap:2px;grid-column:1;grid-row:1;position:sticky;top:0;align-self:start}
+.lmH{font-size:var(--f30);font-weight:700;margin:0 8px 12px}.lmG{color:var(--mut);font-size:var(--f11);letter-spacing:.08em;text-transform:uppercase;margin:14px 10px 4px}
+#lmNav button{display:flex;justify-content:space-between;align-items:center;text-align:left;padding:9px 10px;border:0;border-radius:10px;background:none;color:var(--txt);font:inherit;font-size:var(--f15);cursor:pointer;min-height:0}
+#lmNav button small{color:var(--mut);font-size:var(--f12)}#lmNav button[aria-current=true]{background:rgba(45,212,191,.14);color:var(--acc)}#lmNav button:hover{background:rgba(255,255,255,.05)}
+.lmTitle{font-size:var(--f24);margin:0 0 2px}.lmGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.lmT{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px;min-height:140px}.lmT .btn,.lmT .chips{margin-top:auto;align-self:flex-start}
+.lmK{color:var(--mut);font-size:var(--f11);letter-spacing:.08em;text-transform:uppercase}.lmV{font-size:var(--f20);font-weight:700}.lmT small{color:var(--mut);font-size:var(--f13)}
+.lmWarn{margin-top:18px;color:var(--acc);font-size:var(--f14)}
+body.wide #v-more details.mg{border:1px solid var(--line);background:var(--card);border-radius:14px;margin:0;padding:6px 20px 8px}
+body.wide #v-more details.mg>summary{display:block;pointer-events:none;cursor:default;font-size:var(--f24);font-weight:700;padding:14px 0 6px;color:var(--txt)}
+body.wide #v-more details.mg>summary::after,body.wide #v-more .mgc{display:none!important}
+body.wide #v-more details.mg>summary span{display:block;margin:2px 0 0;font-size:var(--f14);font-weight:400;color:var(--mut);text-align:left}
+body.wide #v-more details.mg>.mrow{display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,auto);column-gap:20px;align-items:center;padding:14px 0;border-top:1px solid var(--line);border-left:0;border-right:0;border-bottom:0}
 body.wide #v-more details.mg>.mrow>b,body.wide #v-more details.mg>.mrow>.mut{grid-column:1}
-body.wide #v-more details.mg>.mrow>.row,body.wide #v-more details.mg>.mrow>.seg,body.wide #v-more details.mg>.mrow>div:not(.mut){grid-column:2;grid-row:1/span 3;margin:0!important;justify-self:end}
+body.wide #v-more details.mg>.mrow>.row,body.wide #v-more details.mg>.mrow>.seg,body.wide #v-more details.mg>.mrow>div:not(.mut){grid-column:2;grid-row:1/span 3;margin:0!important;justify-self:end;flex-wrap:wrap;justify-content:flex-end}
+/* Laptop Stage panel (0.51.16): tabs, movable divider, left or right */
+body.wide #sheetBg.sideP{background:transparent;pointer-events:none}
+body.wide #sheetBg.sideP #sheet{pointer-events:auto;position:fixed;top:0;bottom:0;right:0;left:auto;width:var(--lqW,380px);max-width:none;height:auto;max-height:none;border-radius:0;border:0;border-left:1px solid var(--line);box-shadow:-8px 0 30px rgba(0,0,0,.35);overflow-y:auto;padding:18px 18px 0;box-sizing:border-box}
+body.wide.lqL #sheetBg.sideP #sheet{right:auto;left:var(--lqR,86px);border-left:0;border-right:1px solid var(--line);box-shadow:8px 0 30px rgba(0,0,0,.35)}
+body.wide.sideOn:not(.lqL) #app{padding-right:var(--lqW,380px);box-sizing:border-box}
+body.wide.sideOn.lqL .view{margin-left:var(--lqW,380px)}
+body.wide.sideOn:not(.lqL) #lpTools{right:calc(var(--lqW,380px) + 14px)}
+#lqDv{display:none}
+body.wide.sideOn #lqDv{display:block;position:fixed;top:0;bottom:0;width:9px;z-index:60;cursor:col-resize;right:calc(var(--lqW,380px) - 4px)}
+body.wide.sideOn.lqL #lqDv{right:auto;left:calc(var(--lqR,86px) + var(--lqW,380px) - 4px)}
+#lqDv:after{content:'';position:absolute;left:3px;top:50%;margin-top:-22px;width:3px;height:44px;border-radius:2px;background:var(--acc)}
+.lqHd{display:flex;align-items:center;min-height:36px;padding-right:96px}.lqHd h3{margin:0}
+#sheet .lqIc{position:absolute;top:16px;right:58px;display:flex;gap:6px}
+#sheet .lqIc button{width:34px;height:34px;min-height:0;padding:0;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font-size:var(--f15)}
+.lqTabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:10px 0 8px}
+.lqTabs button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:8px 12px;color:var(--mut);font:inherit;cursor:pointer;min-height:0}.lqTabs button[aria-pressed=true]{color:var(--acc);border-bottom-color:var(--acc)}
+.lqFt{position:sticky;bottom:0;background:var(--card);padding:10px 0 14px;border-top:1px solid var(--line);margin-top:14px}
 </style>
 </head>
 <body>
@@ -526,7 +550,7 @@ body.wide #v-more details.mg>.mrow>.row,body.wide #v-more details.mg>.mrow>.seg,
 <script>
 (function () {
 'use strict';
-var VERSION = '0.51.15';
+var VERSION = '0.51.16';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -2978,13 +3002,6 @@ if (!document.body.classList.contains('wide') || (e.key !== 'ArrowLeft' && e.key
 var a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName || '') || (a && a.isContentEditable)) return;
 var b = document.getElementById(e.key === 'ArrowLeft' ? 'srPrev' : 'srNext'); if (b && !b.disabled && b.offsetParent) { e.preventDefault(); b.click(); }
 });
-(function () {
-var bg = document.getElementById('sheetBg'); if (!bg || !window.MutationObserver) return;
-new MutationObserver(function () {
-var side = document.body.classList.contains('wide') && bg.classList.contains('on') && !!bg.querySelector('.chip[data-k="anim"]');
-if (bg.classList.contains('sideP') !== side) bg.classList.toggle('sideP', side); document.body.classList.toggle('sideOn', side);
-}).observe(bg, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true });
-})();
 (function () { var a = document.getElementById('lpAa'); if (a) a.onclick = function () { var b = document.getElementById('srcBtn'); if (b) b.click(); }; })();
 (function () {
 function lmOpen() { if (!document.body.classList.contains('wide')) return; var l = document.querySelectorAll('#v-more details.mg'); for (var i = 0; i < l.length; i++) l[i].open = true; }
@@ -3115,6 +3132,95 @@ h.addEventListener('dblclick', function (e) { e.stopPropagation(); var C = lwObj
 });
 window.addEventListener('resize', function () { if (lwOn()) lwRender(); });
 window.lwState = function () { return { sel: lw.sel, sort: lw.sort, dir: lw.dir }; };
+var lq = { tab: 'look', busy: false, drag: false };
+function lqW() { var w = +S.set.lqW; if (!(w >= 300)) w = 380; return Math.min(w, Math.round(window.innerWidth * 0.55)); }
+function lqRail() { var t = document.getElementById('tabs'); return t ? t.offsetWidth : 86; }
+function lqApply() { var b = document.body; b.classList.toggle('lqL', !!S.set.lqL); b.style.setProperty('--lqW', lqW() + 'px'); b.style.setProperty('--lqR', lqRail() + 'px'); }
+function lqTabOf(t) { if (/Change quote|aloud|awake/i.test(t)) return 'timing'; if (/Text size|Word count/i.test(t)) return 'text'; if (/background|dot pattern|picture|Dim the|Blur/i.test(t)) return 'bg'; return 'look'; }
+function lqShowTab() {
+$$('#sheet .lqPg').forEach(function (g) { g.hidden = g.dataset.t !== lq.tab; });
+$$('#sheet .lqTabs button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.t === lq.tab); });
+}
+function lqBuild() {
+var sh = document.getElementById('sheet'); if (!sh || sh.querySelector('.lqTabs')) return;
+var g = { look: [], timing: [], text: [], bg: [] }, foot = [], cur = 'look', inFoot = false, x = sh.querySelector('.sheetX'), title = null;
+[].slice.call(sh.children).forEach(function (n) {
+if (n === x) return;
+if (n.tagName === 'H3') { title = n; return; }
+if (n.classList.contains('mut')) { var t = n.textContent; if (/Not happy/.test(t)) inFoot = true; else if (!inFoot) cur = lqTabOf(t); }
+(inFoot ? foot : g[cur]).push(n);
+});
+sh.textContent = ''; if (x) sh.appendChild(x);
+var hd = document.createElement('div'); hd.className = 'lqHd'; if (title) hd.appendChild(title);
+var ic = document.createElement('div'); ic.className = 'lqIc'; ic.innerHTML = '<button id="lqSwap" type="button" aria-label="Move the panel to the other side" title="Move to the other side">&#8644;</button><button id="lqRs" type="button" aria-label="Reset the panel width" title="Reset width">&#8676;&#8677;</button>'; hd.appendChild(ic); sh.appendChild(hd);
+var tb = document.createElement('div'); tb.className = 'lqTabs';
+[['look', 'Look'], ['timing', 'Timing'], ['text', 'Text'], ['bg', 'Background']].forEach(function (t) { var b = document.createElement('button'); b.type = 'button'; b.dataset.t = t[0]; b.textContent = t[1]; tb.appendChild(b); });
+sh.appendChild(tb);
+['look', 'timing', 'text', 'bg'].forEach(function (k) { var d = document.createElement('div'); d.className = 'lqPg'; d.dataset.t = k; g[k].forEach(function (n) { d.appendChild(n); }); sh.appendChild(d); });
+var ft = document.createElement('div'); ft.className = 'lqFt'; foot.forEach(function (n) { ft.appendChild(n); }); sh.appendChild(ft);
+lqShowTab();
+}
+(function () {
+var bg = document.getElementById('sheetBg'); if (!bg || !window.MutationObserver) return;
+new MutationObserver(function () {
+if (lq.busy) return; lq.busy = true;
+try { var side = document.body.classList.contains('wide') && bg.classList.contains('on') && !!bg.querySelector('.chip[data-k="anim"]'); bg.classList.toggle('sideP', side); document.body.classList.toggle('sideOn', side); if (side) { lqApply(); lqBuild(); } } catch (_) {}
+lq.busy = false;
+}).observe(bg, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true });
+var dv = document.createElement('div'); dv.id = 'lqDv'; dv.tabIndex = 0; dv.setAttribute('role', 'separator'); dv.setAttribute('aria-orientation', 'vertical'); dv.title = 'Drag to resize, double-click to reset'; document.body.appendChild(dv);
+function setW(w) { S.set.lqW = Math.max(300, Math.min(Math.round(window.innerWidth * 0.55), Math.round(w))); lqApply(); }
+dv.addEventListener('pointerdown', function (e) { e.preventDefault(); lq.drag = true; try { dv.setPointerCapture(e.pointerId); } catch (_) {} });
+dv.addEventListener('pointermove', function (e) { if (lq.drag) setW(S.set.lqL ? e.clientX - lqRail() : window.innerWidth - e.clientX); });
+dv.addEventListener('pointerup', function () { if (lq.drag) { lq.drag = false; save(); } });
+dv.addEventListener('dblclick', function () { delete S.set.lqW; save(); lqApply(); });
+dv.addEventListener('keydown', function (e) { if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault(); var d = (e.key === 'ArrowLeft' ? 1 : -1) * (S.set.lqL ? -1 : 1) * 20; setW(lqW() + d); save(); });
+document.addEventListener('click', function (e) {
+var t = e.target.closest ? e.target.closest('#lqSwap,#lqRs,.lqTabs button') : null; if (!t) return;
+if (t.id === 'lqSwap') { S.set.lqL = !S.set.lqL; save(); lqApply(); } else if (t.id === 'lqRs') { delete S.set.lqW; save(); lqApply(); } else { lq.tab = t.dataset.t; lqShowTab(); }
+});
+window.addEventListener('resize', function () { if (document.body.classList.contains('sideOn')) lqApply(); });
+window.lqState = function () { return { tab: lq.tab, w: lqW(), left: !!S.set.lqL }; };
+})();
+var LM = [['ov', 'Overview'], ['gLook', 'Look and feel'], ['stage', 'Stage look'], ['gQuotes', 'Your quotes'], ['gSearch', 'Search'], ['gSync', 'Sync (advanced)'], ['gApp', 'App'], ['upc', 'Updates'], ['gDanger', 'Danger zone']], lmCur = 'ov';
+function lmEl(k) { return k === 'ov' ? $('#lmOv') : k === 'upc' ? $('#v-more .upc') : $('#' + k); }
+function lmShow() {
+var v = $('#v-more'); if (!v || !$('#lmNav')) return;
+LM.forEach(function (a) { var e = lmEl(a[0]); if (e) e.classList.toggle('lmShow', a[0] === lmCur); });
+$$('#lmNav button').forEach(function (b) { b.setAttribute('aria-current', b.dataset.k === lmCur); });
+v.setAttribute('data-lm', lmCur);
+}
+function lmGo(k) { if (k === 'stage') { var b = $('#stSet'); if (b) b.click(); return; } lmCur = k; lmRender(); lmShow(); }
+function lmTile(k, v, sub, ctl) { return '<div class="lmT"><span class="lmK">' + k + '</span><span class="lmV">' + v + '</span><small>' + sub + '</small>' + ctl + '</div>'; }
+function lmRender() {
+var o = $('#lmOv'), nv = $('#lmNav'); if (!o || !nv) return;
+var bk = ($('#bkStatus') || {}).textContent || '', up = ($('#upInfo') || {}).textContent || '', ver = (/([0-9]+\.[0-9]+\.[0-9]+)/.exec(up) || [])[1] || '', th = S.set.theme || 'dark', an = { none: 'None', fade: 'Fade', words: 'Word by word', type: 'Typewriter', spot: 'Spotlight', wave: 'Aurora wave' }[S.set.anim] || 'Fade';
+var need = window.Lite && Lite.needsBackup && Lite.needsBackup(), nb = /^No backup/.test(bk);
+nv.innerHTML = '<div class="lmH">More</div>' + LM.map(function (a, i) { var c = a[0] === 'gQuotes' ? S.quotes.length.toLocaleString('en-US') : a[0] === 'upc' ? ver : ''; return (i === 1 ? '<div class="lmG">Settings</div>' : '') + '<button type="button" data-k="' + a[0] + '" aria-current="' + (a[0] === lmCur) + '">' + a[1] + '<small>' + c + '</small></button>'; }).join('');
+o.innerHTML = '<h2 class="lmTitle">Overview</h2><div class="mut" style="margin-bottom:14px">Where things stand. The areas on the left hold every setting.</div><div class="lmGrid">' +
+lmTile('Back up', nb ? 'No backup yet' : 'Backed up', esc(bk.replace(/^No backup yet\.\s*/, '')) || '&nbsp;', '<button class="btn go" type="button" data-a="bk">Download file</button>') +
+lmTile('Updates', ver || 'Version', esc(up.replace(/^You have [0-9.]+\.\s*/, '')) || '&nbsp;', '<button class="btn" type="button" data-a="upc">Check for updates</button>') +
+lmTile('Your quotes', S.quotes.length.toLocaleString('en-US'), S.lists.length + ' lists', '<button class="btn" type="button" data-a="gQuotes">Import and tools</button>') +
+lmTile('Theme', th.charAt(0).toUpperCase() + th.slice(1), '&nbsp;', '<div class="chips">' + ['auto', 'dark', 'light'].map(function (t) { return '<button class="chip" type="button" data-th="' + t + '" aria-pressed="' + (t === th) + '">' + t.charAt(0).toUpperCase() + t.slice(1) + '</button>'; }).join('') + '</div>') +
+lmTile('Stage look', an, 'Animation, colours, text size, background', '<button class="btn" type="button" data-a="stage">Open Stage settings</button>') +
+lmTile('Tools', 'Duplicates, Clean up', 'You review before anything is removed', '<button class="btn" type="button" data-a="gQuotes">Open tools</button>') + '</div>' +
+(need ? '<div class="lmWarn">Back up soon: ' + S.set.changes + ' changes since your last backup.</div>' : '');
+}
+function lmBuild() {
+var v = $('#v-more'); if (!v || $('#lmNav')) return;
+var n = document.createElement('aside'); n.id = 'lmNav'; v.insertBefore(n, v.firstChild); var o = document.createElement('div'); o.id = 'lmOv'; v.appendChild(o);
+n.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) lmGo(b.dataset.k); });
+o.addEventListener('click', function (e) {
+var t = e.target.closest('[data-th],[data-a]'); if (!t) return;
+if (t.dataset.th) { var s = $('#themeSeg [data-th="' + t.dataset.th + '"]'); if (s) s.click(); lmRender(); return; }
+var a = t.dataset.a; if (a === 'bk') { var d = $('#exDl'); if (d) d.click(); } else lmGo(a);
+});
+}
+(function () {
+var m = document.getElementById('v-more'); if (!m) return;
+function go() { if (!document.body.classList.contains('wide') || m.hidden) return; lmBuild(); setTimeout(function () { lmRender(); lmShow(); }, 30); }
+if (window.MutationObserver) new MutationObserver(go).observe(m, { attributes: true, attributeFilter: ['hidden'] });
+window.lmState = function () { return { cur: lmCur }; }; window.lmGo = lmGo;
+})();
 function renderAll() { renderBanner(); if (cur === 'stage') renderStage(); if (cur === 'lib') renderLib(); else if (cur === 'more') renderMore(); else if (cur === 'add') renderAdd(); }
 $$('[data-ic]').forEach(function (e) { e.innerHTML = ic(e.dataset.ic); });
 $$('#tabs button').forEach(function (b) { b.onclick = function () { if (b.dataset.v !== 'add' && E.id) clearForm(); show(b.dataset.v); }; });
