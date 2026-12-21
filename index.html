@@ -456,6 +456,14 @@ body.wide #v-more details.mg>.mrow.lmStack>.row,body.wide #v-more details.mg>.mr
 body.wide #v-more details.mg>.mrow.lmStack select,body.wide #v-more details.mg>.mrow.lmStack input:not([type=checkbox]){max-width:560px}
 body.wide #sheet .lqPg[hidden]{display:none!important}
 body.wide #v-more:not([hidden]){grid-template-rows:auto 1fr}body.wide #lmBk:not([hidden]){margin-bottom:14px;line-height:1.4}
+.lmT{position:relative}
+.lmSy{position:absolute;right:12px;top:12px;width:34px;height:34px;min-height:0;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--card2);color:var(--mut);font-size:var(--f16);cursor:pointer;display:grid;place-items:center}
+.lmSy:hover{color:var(--acc);border-color:var(--acc)}.lmSy.lit{background:var(--acc);color:var(--accTxt);border-color:var(--acc);box-shadow:0 0 0 4px rgba(45,212,191,.18)}
+.lmSy.spin{color:var(--acc);border-color:var(--acc);animation:lmSp 1s linear infinite}@keyframes lmSp{to{transform:rotate(360deg)}}
+.lmUp.up{border-color:var(--acc)}.lmDot{position:absolute;right:10px;top:10px;width:10px;height:10px;border-radius:50%;background:var(--danger);pointer-events:none}
+.lmChev{margin-top:auto;align-self:flex-start;background:none;border:0;color:var(--mut);font:inherit;font-size:var(--f12);padding:0;min-height:0;cursor:pointer}.lmChev:hover{color:var(--acc)}
+.lmEx{border-top:1px solid var(--line);margin-top:8px;padding-top:8px;display:flex;flex-direction:column;gap:6px;color:var(--mut);font-size:var(--f13)}.lmEx label{display:flex;gap:8px;align-items:center;color:var(--txt)}.lmEx .btn{align-self:flex-start;margin:0}
+@media (prefers-reduced-motion:reduce){.lmSy.spin{animation:none}}
 </style>
 </head>
 <body>
@@ -569,7 +577,7 @@ body.wide #v-more:not([hidden]){grid-template-rows:auto 1fr}body.wide #lmBk:not(
 <script>
 (function () {
 'use strict';
-var VERSION = '0.51.22';
+var VERSION = '0.51.23';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -3202,7 +3210,7 @@ if (t.id === 'lqSwap') { S.set.lqL = !S.set.lqL; save(); lqApply(); } else if (t
 window.addEventListener('resize', function () { if (document.body.classList.contains('sideOn')) lqApply(); });
 window.lqState = function () { return { tab: lq.tab, w: lqW(), left: !!S.set.lqL }; };
 })();
-var LM = [['ov', 'Overview'], ['gLook', 'Look and feel'], ['stage', 'Stage look'], ['gQuotes', 'Your quotes'], ['gSearch', 'Search'], ['gSync', 'Sync (advanced)'], ['gApp', 'App'], ['upc', 'Updates'], ['gDanger', 'Danger zone']], lmCur = 'ov';
+var LM = [['ov', 'Overview'], ['gLook', 'Look and feel'], ['stage', 'Stage look'], ['gQuotes', 'Your quotes'], ['gSearch', 'Search'], ['gSync', 'Sync (advanced)'], ['gApp', 'App'], ['upc', 'Updates'], ['gDanger', 'Danger zone']], lmCur = 'ov', lmUpOpen = false;
 function lmEl(k) { return k === 'ov' ? $('#lmOv') : k === 'upc' ? $('#v-more .upc') : $('#' + k); }
 function lmShow() {
 var v = $('#v-more'); if (!v || !$('#lmNav')) return; var w = document.body.classList.contains('wide'), cur = lmEl(lmCur);
@@ -3212,6 +3220,13 @@ v.setAttribute('data-lm', lmCur);
 }
 function lmGo(k) { if (k === 'stage') { var b = $('#stSet'); if (b) b.click(); return; } lmCur = k; lmRender(); lmShow(); }
 function lmTile(k, v, sub, ctl) { return '<div class="lmT"><span class="lmK">' + k + '</span><span class="lmV">' + v + '</span><small>' + sub + '</small>' + ctl + '</div>'; }
+function lmUpTile() {
+var inf = ($('#upInfo') || {}).textContent || '', can = !!$('#upDo') && !$('#upDo').hidden, chk = /^Checking/.test(inf), bad = !!($('#upInfo') && $('#upInfo').style.color), nv = (/([0-9]+\.[0-9]+\.[0-9]+)/.exec(inf) || [])[1] || '', last = S.set.upLast ? new Date(S.set.upLast).toLocaleString() : 'never';
+var sub = can ? 'You have ' + VERSION : chk ? 'Checking...' : clip(inf.replace(/^You have [0-9.]+\.\s*/, ''), 80) || 'Press the icon to check';
+return '<div class="lmT lmUp' + (can ? ' up' : '') + '"><button type="button" class="lmSy' + (can ? ' lit' : '') + (chk ? ' spin' : '') + '" data-a="upchk" aria-label="Check for updates" title="' + (can ? 'Update available' : 'Check for updates') + '">&#8635;</button>' + (can ? '<i class="lmDot"></i>' : '') + '<span class="lmK">Updates</span><span class="lmV">' + (can ? esc(nv) + ' is ready' : VERSION) + '</span><small' + (bad ? ' style="color:var(--danger)"' : '') + '>' + esc(sub) + '</small>' +
+(can ? '<button class="btn go" type="button" data-a="upgo">Update now</button>' : '<button class="lmChev" type="button" data-a="updet">' + (lmUpOpen ? '&#9652; Hide details' : '&#9662; Details') + '</button>') +
+(lmUpOpen && !can ? '<div class="lmEx"><label><input type="checkbox" data-a="upauto"' + (S.set.upAuto !== false ? ' checked' : '') + '> Check when I open the app (once a day)</label><span>Last checked: ' + esc(last) + '</span><button class="btn" type="button" data-a="upchk">Check now</button></div>' : '') + '</div>';
+}
 function lmRender() {
 var o = $('#lmOv'), nv = $('#lmNav'); if (!o || !nv) return;
 var bk = ($('#bkStatus') || {}).textContent || '', up = ($('#upInfo') || {}).textContent || '', ver = (/([0-9]+\.[0-9]+\.[0-9]+)/.exec(up) || [])[1] || '', th = S.set.theme || 'dark', an = { none: 'None', fade: 'Fade', words: 'Word by word', type: 'Typewriter', spot: 'Spotlight', wave: 'Aurora wave' }[S.set.anim] || 'Fade';
@@ -3219,7 +3234,7 @@ var need = window.Lite && Lite.needsBackup && Lite.needsBackup(), nb = /^No back
 nv.innerHTML = '<div class="lmH">More</div>' + LM.map(function (a, i) { var c = a[0] === 'gQuotes' ? S.quotes.length.toLocaleString('en-US') : a[0] === 'upc' ? ver : ''; return (i === 1 ? '<div class="lmG">Settings</div>' : '') + '<button type="button" data-k="' + a[0] + '" aria-current="' + (a[0] === lmCur) + '">' + a[1] + '<small>' + c + '</small></button>'; }).join('');
 o.innerHTML = '<h2 class="lmTitle">Overview</h2><div class="mut" style="margin-bottom:14px">Where things stand. The areas on the left hold every setting.</div><div class="lmGrid">' +
 lmTile('Back up', nb ? 'No backup yet' : 'Backed up', esc(bk.replace(/^No backup yet\.\s*/, '')) || '&nbsp;', '<button class="btn go" type="button" data-a="bk">Download file</button>') +
-lmTile('Updates', ver || 'Version', esc(up.replace(/^You have [0-9.]+\.\s*/, '')) || '&nbsp;', '<button class="btn" type="button" data-a="upc">Check for updates</button>') +
+lmUpTile() +
 lmTile('Your quotes', S.quotes.length.toLocaleString('en-US'), S.lists.length + ' lists', '<button class="btn" type="button" data-a="gQuotes">Import and tools</button>') +
 lmTile('Theme', th.charAt(0).toUpperCase() + th.slice(1), '&nbsp;', '<div class="chips">' + ['auto', 'dark', 'light'].map(function (t) { return '<button class="chip" type="button" data-th="' + t + '" aria-pressed="' + (t === th) + '">' + t.charAt(0).toUpperCase() + t.slice(1) + '</button>'; }).join('') + '</div>') +
 lmTile('Stage look', an, 'Animation, colours, text size, background', '<button class="btn" type="button" data-a="stage">Open Stage settings</button>') +
@@ -3234,13 +3249,14 @@ n.addEventListener('click', function (e) { var b = e.target.closest('button'); i
 o.addEventListener('click', function (e) {
 var t = e.target.closest('[data-th],[data-a]'); if (!t) return;
 if (t.dataset.th) { var s = $('#themeSeg [data-th="' + t.dataset.th + '"]'); if (s) s.click(); lmRender(); return; }
-var a = t.dataset.a; if (a === 'bk') { var d = $('#exDl'); if (d) d.click(); } else lmGo(a);
+var a = t.dataset.a; if (a === 'bk') { var d = $('#exDl'); if (d) d.click(); } else if (a === 'upchk') { var u = $('#upBtn'); if (u) u.click(); } else if (a === 'upgo') { var g = $('#upDo'); if (g) g.click(); } else if (a === 'upauto') { var c = $('#upAuto'); if (c) { c.checked = t.checked; if (c.onchange) c.onchange(); } } else if (a === 'updet') { lmUpOpen = !lmUpOpen; lmRender(); } else lmGo(a);
 });
 }
 (function () {
 var m = document.getElementById('v-more'); if (!m) return;
 function go() { if (!document.body.classList.contains('wide') || m.hidden) return; lmBuild(); setTimeout(function () { lmRender(); lmShow(); }, 30); }
 if (window.MutationObserver) new MutationObserver(go).observe(m, { attributes: true, attributeFilter: ['hidden'] });
+var ui = document.getElementById('upInfo'), ud = document.getElementById('upDo'); function again() { if (document.body.classList.contains('wide') && !m.hidden && lmCur === 'ov' && $('#lmOv')) lmRender(); } if (window.MutationObserver) { if (ui) new MutationObserver(again).observe(ui, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['style'] }); if (ud) new MutationObserver(again).observe(ud, { attributes: true, attributeFilter: ['hidden'] }); }
 if (window.MutationObserver) new MutationObserver(function () { if (!document.body.classList.contains('wide')) lmShow(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 window.lmState = function () { return { cur: lmCur }; }; window.lmGo = lmGo;
 })();
