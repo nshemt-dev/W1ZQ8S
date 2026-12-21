@@ -336,6 +336,8 @@ body.wide #hmPlay.lpOn #lpClean{display:flex;flex:1;align-self:stretch;flex-dire
 body.wide #v-home[data-hm=search]{padding-top:64px}
 body.wide #v-home[data-hm=search] #srTop,body.wide #v-home[data-hm=search] #srRes,body.wide #v-home[data-hm=search] #banner{max-width:860px;width:100%;margin-left:auto;margin-right:auto}
 body.wide #v-home[data-hm=search] #srTop{padding-top:5vh}
+body.wide #sheetBg{align-items:center}
+body.wide #sheet{border-radius:20px;max-height:92%;max-width:680px}
 @keyframes wIn{from{opacity:0}to{opacity:1}}
 </style>
 </head>
@@ -444,7 +446,7 @@ body.wide #v-home[data-hm=search] #srTop{padding-top:5vh}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.50.9';
+var VERSION = '0.50.10';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
