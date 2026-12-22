@@ -469,6 +469,8 @@ body.wide #v-more:not([hidden]){grid-template-rows:auto 1fr}body.wide #lmBk:not(
 #hmPlay[data-shift="1"] .wa{animation:hue 24s linear infinite}#hmPlay[data-shift="2"] .wa{animation:hue 10s linear infinite}
 
 #lpPop{position:fixed;z-index:60;display:flex;align-items:center;gap:10px;padding:6px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:0 8px 24px rgba(0,0,0,.45)}#lpPop button{min-height:0;height:36px;min-width:44px;border-radius:18px;border:1px solid var(--line);background:transparent;color:var(--txt);padding:0 12px;font-size:var(--f14);cursor:pointer}#lpPop button:disabled{opacity:.35;cursor:default}.lwSim small{display:block;font-size:var(--f12)}
+
+body.wide #hmSet{display:none}body.wide #lpTools .lpSp{width:1px;height:22px;background:var(--line);align-self:center;margin:0 2px}
 </style>
 </head>
 <body>
@@ -567,7 +569,7 @@ body.wide #v-more:not([hidden]){grid-template-rows:auto 1fr}body.wide #lmBk:not(
     </details>
   </section>
 
-  <div id="lpTools" hidden><button id="lpAa" type="button" aria-label="Text size" title="Text size">Aa</button><button id="lpReset" type="button" aria-label="Even split" title="Even split (50/50)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M8 8l-4 4 4 4"/><path d="M16 8l4 4-4 4"/></svg></button><button id="lpSwap" type="button" aria-label="Swap sides" title="Swap sides: put Search on the other side"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4L3 8l4 4"/><path d="M3 8h14"/><path d="M17 20l4-4-4-4"/><path d="M21 16H7"/></svg></button></div>
+  <div id="lpTools" hidden><button id="lpAa" type="button" aria-label="Text size" title="Text size">Aa</button><button id="lpSet" type="button" aria-label="Play and appearance" title="Play and appearance"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9"/><path d="M17 7h3"/><circle cx="15" cy="7" r="2"/><path d="M4 17h3"/><path d="M11 17h9"/><circle cx="9" cy="17" r="2"/></svg></button><span class="lpSp" aria-hidden="true"></span><button id="lpReset" type="button" aria-label="Even split" title="Even split (50/50)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M8 8l-4 4 4 4"/><path d="M16 8l4 4-4 4"/></svg></button><button id="lpSwap" type="button" aria-label="Swap sides" title="Swap sides: put Search on the other side"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4L3 8l4 4"/><path d="M3 8h14"/><path d="M17 20l4-4-4-4"/><path d="M21 16H7"/></svg></button></div>
   <div id="hmSeg" hidden role="group" aria-label="View"><button type="button" data-m="home" aria-pressed="false">Home</button><button type="button" data-m="search" aria-pressed="false">Search</button><button type="button" data-m="play" aria-pressed="false">&#9654; Play</button></div>
   <nav id="tabs" aria-label="Main">
     <button type="button" data-v="home" aria-current="true"><span data-ic="home"></span>Home</button>
@@ -582,7 +584,7 @@ body.wide #v-more:not([hidden]){grid-template-rows:auto 1fr}body.wide #lmBk:not(
 <script>
 (function () {
 'use strict';
-var VERSION = '0.51.28';
+var VERSION = '0.51.30';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -3044,6 +3046,7 @@ var a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName 
 var b = document.getElementById(e.key === 'ArrowLeft' ? 'srPrev' : 'srNext'); if (b && !b.disabled && b.offsetParent) { e.preventDefault(); b.click(); }
 });
 (function () {
+var st = document.getElementById('lpSet'); if (st) st.onclick = function () { var b = document.getElementById('hmSet'); if (b) b.click(); };
 var a = document.getElementById('lpAa'), pop = null;
 function sz() { return Math.min(Math.max(+S.set.size || 0, 0), SIZES.length - 1); }
 function step(d) { S.set.size = Math.min(Math.max(sz() + d, 0), SIZES.length - 1); save(); applyLook(); draw(); }
@@ -3211,6 +3214,7 @@ if (n.tagName === 'H3') { title = n; return; }
 if (n.classList.contains('mut')) { var t = n.textContent; if (/Not happy/.test(t)) inFoot = true; else if (!inFoot) cur = lqTabOf(t); if (!inFoot) { it = document.createElement('div'); it.className = 'lqIt'; g[cur].push(it); } }
 if (inFoot) foot.push(n); else { if (!it) { it = document.createElement('div'); it.className = 'lqIt'; g[cur].push(it); } it.appendChild(n); }
 });
+if (title) title.textContent = 'Play and appearance'; var bi = document.createElement('div'); bi.className = 'lqIt'; bi.innerHTML = '<div class="mut">Buttons under the quote</div><button type="button" class="chip" id="lqIcons">Choose the 5 buttons</button>'; g.look.push(bi);
 sh.textContent = ''; if (x) sh.appendChild(x);
 var hd = document.createElement('div'); hd.className = 'lqHd'; if (title) hd.appendChild(title);
 var ic = document.createElement('div'); ic.className = 'lqIc'; ic.innerHTML = '<button id="lqSwap" type="button" aria-label="Move the panel to the other side" title="Move to the other side">&#8644;</button><button id="lqRs" type="button" aria-label="Reset the panel width" title="Reset width">&#8676;&#8677;</button>'; hd.appendChild(ic); sh.appendChild(hd);
@@ -3238,13 +3242,13 @@ dv.addEventListener('pointerup', function () { if (lq.drag) { lq.drag = false; s
 dv.addEventListener('dblclick', function () { delete S.set.lqW; save(); lqApply(); });
 dv.addEventListener('keydown', function (e) { if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault(); var d = (e.key === 'ArrowLeft' ? 1 : -1) * (S.set.lqL ? -1 : 1) * 20; setW(lqW() + d); save(); });
 document.addEventListener('click', function (e) {
-var t = e.target.closest ? e.target.closest('#lqSwap,#lqRs,#lqPv,.lqTabs button') : null; if (!t) return; if (t.id === 'lqPv') { try { setQuoteText(lq.pq, lq.tx, effAnim()); } catch (_) {} return; }
+var t = e.target.closest ? e.target.closest('#lqSwap,#lqRs,#lqPv,#lqIcons,.lqTabs button') : null; if (!t) return; if (t.id === 'lqIcons') { try { fiSheet(); } catch (_) {} return; } if (t.id === 'lqPv') { try { setQuoteText(lq.pq, lq.tx, effAnim()); } catch (_) {} return; }
 if (t.id === 'lqSwap') { S.set.lqL = !S.set.lqL; save(); lqApply(); } else if (t.id === 'lqRs') { delete S.set.lqW; save(); lqApply(); } else { lq.tab = t.dataset.t; lqShowTab(); }
 });
 window.addEventListener('resize', function () { if (document.body.classList.contains('sideOn')) lqApply(); });
 window.lqState = function () { return { tab: lq.tab, w: lqW(), left: !!S.set.lqL }; };
 })();
-var LM = [['ov', 'Overview'], ['gLook', 'Look and feel'], ['gQuotes', 'Your quotes'], ['gSearch', 'Search'], ['gSync', 'Sync (advanced)'], ['gApp', 'App'], ['upc', 'Updates'], ['gDanger', 'Danger zone']], lmCur = 'ov', lmUpOpen = false;
+var LM = [['ov', 'Overview'], ['gQuotes', 'Your quotes'], ['gSearch', 'Search'], ['gSync', 'Sync (advanced)'], ['gApp', 'App'], ['upc', 'Updates'], ['gDanger', 'Danger zone']], lmCur = 'ov', lmUpOpen = false;
 function lmEl(k) { return k === 'ov' ? $('#lmOv') : k === 'upc' ? $('#v-more .upc') : $('#' + k); }
 function lmShow() {
 var v = $('#v-more'); if (!v || !$('#lmNav')) return; var w = document.body.classList.contains('wide'), cur = lmEl(lmCur);
@@ -3271,7 +3275,7 @@ lmTile('Back up', nb ? 'No backup yet' : 'Backed up', esc(bk.replace(/^No backup
 lmUpTile() +
 lmTile('Your quotes', S.quotes.length.toLocaleString('en-US'), S.lists.length + ' lists', '<button class="btn" type="button" data-a="gQuotes">Import and tools</button>') +
 lmTile('Theme', th.charAt(0).toUpperCase() + th.slice(1), '&nbsp;', '<div class="chips">' + ['auto', 'dark', 'light'].map(function (t) { return '<button class="chip" type="button" data-th="' + t + '" aria-pressed="' + (t === th) + '">' + t.charAt(0).toUpperCase() + t.slice(1) + '</button>'; }).join('') + '</div>') +
-lmTile('Stage look', an, 'Animation, colours, text size, background', '<button class="btn" type="button" data-a="stage">Open Stage settings</button>') +
+lmTile('Play and appearance', an, 'Animation, colours, text size, background, buttons', '<button class="btn" type="button" data-a="stage">Open settings</button>') +
 lmTile('Tools', 'Duplicates, Clean up', 'You review before anything is removed', '<button class="btn" type="button" data-a="gQuotes">Open tools</button>') + '</div>' +
 (need ? '<div class="lmWarn">Back up soon: ' + S.set.changes + ' changes since your last backup.</div>' : '');
 }
