@@ -482,6 +482,10 @@ body.wide #v-lib[data-lx=one] #lwPlay{display:none}
 body.wide #libBody>.lxHd,body.wide .lxGrid,body.wide .lxHint{margin-left:16px;margin-right:16px}body.wide .lxOne{margin:12px 16px 0 0}
 .lxBt{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.lxBt .btn{width:auto;height:auto;min-width:0;border-radius:18px;padding:8px 14px}
 .lxAct{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;justify-content:flex-end}.lxOne .lxRow h2{flex:0 1 auto;min-width:0;overflow-wrap:anywhere}.lxOne .lxRow>.grow{display:none}
+body.wide.addOn #v-add{display:block!important;position:fixed;top:0;right:0;bottom:0;width:var(--axW,340px)!important;max-width:none!important;margin:0!important;padding:34px 26px 24px;background:var(--bg);border-left:1px solid var(--line);overflow-y:auto;z-index:25;box-sizing:border-box}
+body.wide.addOn #v-add .top{display:flex;align-items:center;gap:10px;padding:0}body.wide.addOn #v-add .top .backBtn{display:none}body.wide.addOn #v-add .top h1{flex:1;font-size:var(--f20);margin:0}#axX{width:34px;height:34px;padding:0;font-size:var(--f20);line-height:1}
+body.wide.addOn #v-add textarea{min-height:120px}#axDup{min-height:18px;font-size:var(--f12);margin-top:4px}
+body.wide #sheet.pkW{max-width:880px;width:880px}.axF{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.axF select{flex:1 1 200px;min-width:0}
 </style>
 </head>
 <body>
@@ -595,7 +599,7 @@ body.wide #libBody>.lxHd,body.wide .lxGrid,body.wide .lxHint{margin-left:16px;ma
 <script>
 (function () {
 'use strict';
-var VERSION = '0.52.2';
+var VERSION = '0.52.3';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -1706,11 +1710,13 @@ var PK = { lid: '', q: '', ids: {}, lim: 80 };
 function pkMatch() {
 var l = listById(PK.lid), have = {}, n = norm(PK.q); (l ? l.ids : []).forEach(function (i) { have[i] = 1; });
 var items = n ? qMatch(S.quotes, PK.q, false, true) : S.quotes;
+if (PK.au) items = items.filter(function (q) { return (q.attribution || 'Unknown') === PK.au; });
+if (PK.min || PK.max) items = items.filter(function (q) { return inLen(wordsOf(q.text), PK.min, PK.max); });
 return { items: items, have: have, pick: items.filter(function (q) { return !have[q.id]; }) };
 }
 function pkChosen() { var m = pkMatch(); return m.pick.filter(function (q) { return PK.ids[q.id]; }).map(function (q) { return q.id; }); }
 function pkOpen(lid) {
-var l = listById(lid); if (!l) return; PK = { lid: lid, q: '', ids: {}, lim: 80 };
+var l = listById(lid); if (!l) return; PK = { lid: lid, q: '', ids: {}, lim: 80, au: '', min: 0, max: 0 };
 sheet('<h3>Add quotes to "' + esc(l.name) + '"</h3><div class="libBar" id="pkBox"><textarea id="pkQ" rows="1" enterkeyhint="search" dir="auto" placeholder="Search all your quotes, authors, topics" autocomplete="off" aria-label="Search all your quotes"></textarea><button class="libMic" id="pkClr" type="button" aria-label="Clear the search" hidden>' + ic('close') + '</button><button class="libMic" id="pkMic" type="button" aria-label="Speak">' + ic('mic') + '</button><button class="libMic" id="pkDone" type="button" aria-label="Done">' + ic('check') + '</button></div><div id="pkRecent" hidden></div><div class="mut" id="pkInfo" style="margin:6px 0"></div>' +
 '<div class="row" style="margin-bottom:4px"><button class="btn sm" id="pkAll" type="button">Select all</button><button class="btn sm" id="pkNone" type="button">None</button><button class="btn sm" id="pkClose" type="button">Close</button></div><div id="pkList"></div>' +
 '<div id="pkBar" style="position:sticky;bottom:-12px;background:var(--card);padding:10px 0 4px;border-top:1px solid var(--line)"></div>', function () {
@@ -3256,6 +3262,41 @@ else if (a === 'ren') lxSheetAct(id, 'ren');
 else if (a === 'del') lxSheetAct(id, 'del');
 }, true);
 document.addEventListener('dblclick', function (e) { var c = lxOn() && e.target.closest ? e.target.closest('#libBody .lxC[data-lc]') : null; if (c) { L.list = c.dataset.lc; L.limit = 60; renderLib(); } });
+var axShow = show;
+show = function (v) {
+if (!lxOn() || v !== 'add') { document.body.classList.remove('addOn'); return axShow.apply(this, arguments); }
+axShow('lib'); cur = 'add'; var a = $('#v-add'); a.style.setProperty('--axW', (getComputedStyle($('#v-lib')).getPropertyValue('--lwW') || '340px').trim()); a.hidden = false; document.body.classList.add('addOn'); renderAdd(); axHead(); axWarn();
+setTimeout(function () { try { $('#fText').focus(); } catch (_) {} }, 60);
+};
+function axHead() {
+var t = $('#v-add .top'); if (!t || t.querySelector('#axX')) return;
+var b = document.createElement('button'); b.type = 'button'; b.id = 'axX'; b.className = 'btn sm'; b.setAttribute('aria-label', 'Close'); b.innerHTML = '&times;'; b.onclick = axClose; t.appendChild(b);
+var w = document.createElement('div'); w.id = 'axDup'; w.className = 'mut'; $('#fWc').insertAdjacentElement('afterend', w);
+var k = document.createElement('div'); k.className = 'mut'; k.style.cssText = 'font-size:var(--f12);margin-top:10px'; k.textContent = 'Ctrl+Enter saves, Esc closes'; $('#fCancel').parentNode.insertAdjacentElement('afterend', k);
+}
+function axClose() { var was = E.id; clearForm(); document.body.classList.remove('addOn'); show('lib'); }
+function axWarn() {
+var w = $('#axDup'); if (!w) return; var t = $('#fText').value.trim(), d = t && !E.id ? findText(t, null) : null;
+w.textContent = d ? 'Already in your library (' + (d.attribution || 'Unknown') + ')' : ''; w.style.color = d ? '#f5c26b' : '';
+}
+$('#fText').addEventListener('input', function () { if (lxOn()) axWarn(); });
+document.addEventListener('keydown', function (e) {
+if (!lxOn() || !document.body.classList.contains('addOn')) return;
+if (e.key === 'Escape') { axClose(); e.preventDefault(); }
+else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { var ed = E.id; if (saveForm() && !ed) axWarn(); e.preventDefault(); }
+});
+$('#fCancel').addEventListener('click', function () { if (lxOn() && document.body.classList.contains('addOn') && !E.id) axWarn(); });
+var axPk = pkOpen;
+pkOpen = function (lid) {
+axPk.apply(this, arguments); if (!lxOn() || !PK) return;
+var sh = $('#sheet'), bx = $('#pkBox'); if (!sh || !bx) return; sh.classList.add('pkW');
+var f = document.createElement('div'); f.className = 'axF';
+f.innerHTML = '<select id="axAu" aria-label="Author"><option value="">All authors</option>' + authors().sort(function (a, b) { return a[0].localeCompare(b[0]); }).map(function (a) { return '<option value="' + esc(a[0]) + '">' + esc(a[0]) + ' (' + a[1] + ')</option>'; }).join('') + '</select>' + [['0:10', 'Up to 10 words'], ['11:25', '11 to 25'], ['26:0', 'Over 25']].map(function (x) { return '<button type="button" class="chip" data-ax="' + x[0] + '">' + x[1] + '</button>'; }).join('');
+bx.insertAdjacentElement('afterend', f);
+$('#axAu').onchange = function () { PK.au = this.value; PK.lim = 80; pkDraw(); };
+$$('[data-ax]', f).forEach(function (b) { b.onclick = function () { var p = b.dataset.ax.split(':'), same = PK.min === +p[0] && PK.max === +p[1]; PK.min = same ? 0 : +p[0]; PK.max = same ? 0 : +p[1]; $$('[data-ax]', f).forEach(function (c) { c.classList.toggle('on', c === b && !same); }); PK.lim = 80; pkDraw(); }; });
+};
+var axCS = closeSheet; closeSheet = function () { axCS.apply(this, arguments); var sh = $('#sheet'); if (sh) sh.classList.remove('pkW'); };
 var lq = { tab: 'look', busy: false, drag: false };
 function lqW() { var w = +S.set.lqW; if (!(w >= 300)) w = 380; return Math.min(w, Math.round(window.innerWidth * 0.7)); }
 function lqRail() { var t = document.getElementById('tabs'); return t ? t.offsetWidth : 86; }
