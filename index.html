@@ -481,6 +481,7 @@ body.wide .lxOne{display:block;margin:4px 0 12px}.lxOne .lxRow{display:flex;alig
 body.wide #v-lib[data-lx=one] #lwPlay{display:none}
 body.wide #libBody>.lxHd,body.wide .lxGrid,body.wide .lxHint{margin-left:16px;margin-right:16px}body.wide .lxOne{margin:12px 16px 0 0}
 .lxBt{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.lxBt .btn{width:auto;height:auto;min-width:0;border-radius:18px;padding:8px 14px}
+.lxAct{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;justify-content:flex-end}.lxOne .lxRow h2{flex:0 1 auto;min-width:0;overflow-wrap:anywhere}.lxOne .lxRow>.grow{display:none}
 </style>
 </head>
 <body>
@@ -594,7 +595,7 @@ body.wide #libBody>.lxHd,body.wide .lxGrid,body.wide .lxHint{margin-left:16px;ma
 <script>
 (function () {
 'use strict';
-var VERSION = '0.52.1';
+var VERSION = '0.52.2';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -3231,7 +3232,7 @@ var ls = listById(L.list), body = $('#libBody'), bk = $('#lBack'), hh = $('#libT
 var nm = body.querySelector('.lhName'), pl = $('#lPlay');
 [bk.parentNode, nm, pl && pl.parentNode].forEach(function (n) { if (n) n.classList.add('lxOld'); });
 var n = ls.ids.length, hd = document.createElement('div'); hd.className = 'lxHd lxOne'; hd.id = 'lxTop';
-hd.innerHTML = '<div class="lxCr"><button type="button" class="lxLnk" data-lx="back">Lists</button> &rsaquo; <b dir="auto">' + esc(ls.name) + '</b></div><div class="lxRow"><h2 dir="auto">' + esc(ls.name) + '</h2><span class="mut">' + n + (n === 1 ? ' quote' : ' quotes') + '</span><span class="grow"></span><button type="button" class="btn go sm" data-lx="play"' + (n ? '' : ' disabled') + '>' + ic('play') + ' Play ' + n + '</button><button type="button" class="btn sm" data-lx="add">+ Add quotes</button><button type="button" class="btn sm" data-lx="ren">Rename</button><button type="button" class="btn sm" data-lx="del" style="color:var(--danger)">Delete list</button></div>';
+hd.innerHTML = '<div class="lxCr"><button type="button" class="lxLnk" data-lx="back">Lists</button> &rsaquo; <b dir="auto">' + esc(ls.name) + '</b></div><div class="lxRow"><h2 dir="auto">' + esc(ls.name) + '</h2><span class="mut">' + n + (n === 1 ? ' quote' : ' quotes') + '</span><span class="grow"></span><span class="lxAct"><button type="button" class="btn go sm" data-lx="play"' + (n ? '' : ' disabled') + '>' + ic('play') + ' Play ' + n + '</button><button type="button" class="btn sm" data-lx="add">+ Add quotes</button><button type="button" class="btn sm" data-lx="ren">Rename</button><button type="button" class="btn sm" data-lx="del" style="color:var(--danger)">Delete list</button></span></div>';
 hh.appendChild(hd);
 }
 function lxSheetAct(id, a) { listSheet(id); var b = $('#sheet [data-a="' + a + '"]'); if (b) b.click(); }
