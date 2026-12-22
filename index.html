@@ -471,6 +471,7 @@ body.wide #v-more:not([hidden]){grid-template-rows:auto 1fr}body.wide #lmBk:not(
 #lpPop{position:fixed;z-index:60;display:flex;align-items:center;gap:10px;padding:6px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:0 8px 24px rgba(0,0,0,.45)}#lpPop button{min-height:0;height:36px;min-width:44px;border-radius:18px;border:1px solid var(--line);background:transparent;color:var(--txt);padding:0 12px;font-size:var(--f14);cursor:pointer}#lpPop button:disabled{opacity:.35;cursor:default}.lwSim small{display:block;font-size:var(--f12)}
 
 body.wide #hmSet{display:none}body.wide #lpTools .lpSp{width:1px;height:22px;background:var(--line);align-self:center;margin:0 2px}
+body.wide .xpTest,.lqNo{display:none!important}
 </style>
 </head>
 <body>
@@ -584,7 +585,7 @@ body.wide #hmSet{display:none}body.wide #lpTools .lpSp{width:1px;height:22px;bac
 <script>
 (function () {
 'use strict';
-var VERSION = '0.51.30';
+var VERSION = '0.51.31';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -2718,7 +2719,7 @@ d += '<button class="btn" type="button" data-sm="cancel">Cancel</button>';
 else d = (big ? 'Most accurate. Download 38 MB, then it reads your quotes once (about 40 seconds for 3,000).' : 'Lighter and instant. Download 3 MB. Rougher results on big libraries.') + '<div class="row" style="margin-top:6px"><button class="btn' + (big ? ' go' : '') + '" type="button" data-sm="get:' + id + '"' + (SMT.busy ? ' disabled' : '') + '>Download ' + SMN[id] + '</button></div>';
 h += '<div class="smOpt' + (use ? ' use' : '') + '"><b>' + SMN[id] + '</b>' + (use ? '<span class="smTag">in use</span>' : big && !i.best ? '<span class="smTag">recommended</span>' : '') + '<div class="mut sm2">' + d + '</div></div>';
 });
-var xp = S.set.xp || {}, dt = $('#smDet') ? $('#smDet').textContent : ''; box.innerHTML = h + '<div class="mut sm2" style="margin-top:8px">Testing: switch off one thing at a time to find what makes typing in the Home bar jump.</div><button class="btn sm" type="button" data-sm="xp:pulse">Corner pulse: ' + (xp.pulse ? 'OFF' : 'on') + '</button> <button class="btn sm" type="button" data-sm="xp:hint">Running hint: ' + (xp.hint ? 'OFF' : 'on') + '</button><br><button class="btn sm" type="button" data-sm="info" style="margin-top:6px">Details</button><pre id="smDet" class="mut" style="font-size:11px;white-space:pre-wrap;word-break:break-all"></pre>'; $('#smDet').textContent = dt; var o = $('#smOffer'); if (o && (SMT.use || SMT.busy)) o.remove();
+var xp = S.set.xp || {}, dt = $('#smDet') ? $('#smDet').textContent : ''; box.innerHTML = h + '<div class="xpTest"><div class="mut sm2" style="margin-top:8px">Testing: switch off one thing at a time to find what makes typing in the Home bar jump.</div><button class="btn sm" type="button" data-sm="xp:pulse">Corner pulse: ' + (xp.pulse ? 'OFF' : 'on') + '</button> <button class="btn sm" type="button" data-sm="xp:hint">Running hint: ' + (xp.hint ? 'OFF' : 'on') + '</button><br><button class="btn sm" type="button" data-sm="info" style="margin-top:6px">Details</button><pre id="smDet" class="mut" style="font-size:11px;white-space:pre-wrap;word-break:break-all"></pre></div>'; $('#smDet').textContent = dt; var o = $('#smOffer'); if (o && (SMT.use || SMT.busy)) o.remove();
 }
 function smartOffer() {
 var i = smInst(); if (SMT.use || i.best || i.basic || S.set.smOffer || S.quotes.length <= 50 || $('#smOffer') || $('#v-home').hidden) return;
@@ -3211,7 +3212,7 @@ var g = { look: [], timing: [], text: [], bg: [] }, foot = [], cur = 'look', inF
 [].slice.call(sh.children).forEach(function (n) {
 if (n === x) return;
 if (n.tagName === 'H3') { title = n; return; }
-if (n.classList.contains('mut')) { var t = n.textContent; if (/Not happy/.test(t)) inFoot = true; else if (!inFoot) cur = lqTabOf(t); if (!inFoot) { it = document.createElement('div'); it.className = 'lqIt'; g[cur].push(it); } }
+if (n.classList.contains('mut')) { var t = n.textContent; if (/Not happy/.test(t)) inFoot = true; else if (!inFoot) cur = lqTabOf(t); if (!inFoot) { it = document.createElement('div'); it.className = 'lqIt' + (/screen awake/i.test(t) ? ' lqNo' : ''); g[cur].push(it); } }
 if (inFoot) foot.push(n); else { if (!it) { it = document.createElement('div'); it.className = 'lqIt'; g[cur].push(it); } it.appendChild(n); }
 });
 if (title) title.textContent = 'Play and appearance'; var bi = document.createElement('div'); bi.className = 'lqIt'; bi.innerHTML = '<div class="mut">Buttons under the quote</div><button type="button" class="chip" id="lqIcons">Choose the 5 buttons</button>'; g.look.push(bi);
