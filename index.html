@@ -472,6 +472,15 @@ body.wide #v-more:not([hidden]){grid-template-rows:auto 1fr}body.wide #lmBk:not(
 
 body.wide #hmSet{display:none}body.wide #lpTools .lpSp{width:1px;height:22px;background:var(--line);align-self:center;margin:0 2px}
 body.wide .xpTest,.lqNo{display:none!important}
+body.wide #v-lib[data-lx=lists] #lwHead,body.wide #v-lib[data-lx=lists] #lwFoot{display:none}
+body.wide .lxOld{display:none}
+body.wide .lxHd{display:flex;align-items:center;gap:12px;margin:6px 0 14px;flex-wrap:wrap}.lxHd h2{margin:0;font-size:var(--f24)}.lxHd .grow{flex:1}
+body.wide .lxOne{display:block;margin:4px 0 12px}.lxOne .lxRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.lxCr{color:var(--mut);margin-bottom:6px;font-size:var(--f14)}.lxCr b{color:var(--txt)}.lxLnk{background:none;border:0;color:var(--acc);padding:0;min-height:0;cursor:pointer;font-size:var(--f14)}.lxLnk:hover{text-decoration:underline}
+.lxGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}.lxC{position:relative;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px 14px;min-height:128px;cursor:pointer;color:var(--txt);text-align:left}.lxC.sel{border-color:var(--acc)}.lxC:hover{border-color:var(--acc)}.lxC b{display:block;font-size:var(--f16);padding-right:34px}.lxC small{display:block;color:var(--mut);margin-top:6px;line-height:1.35;font-size:var(--f13)}.lxN{position:absolute;top:12px;right:14px;color:var(--mut);font-size:var(--f14)}
+.lxNew{display:flex;align-items:center;justify-content:center;border-style:dashed;color:var(--acc);background:transparent;font-size:var(--f15)}.lxHint{padding:14px 2px;max-width:640px}
+body.wide #v-lib[data-lx=one] #lwPlay{display:none}
+body.wide .lxHd,body.wide .lxGrid,body.wide .lxHint{margin-left:16px;margin-right:16px}body.wide .lxOne{margin-top:10px}
+.lxBt{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.lxBt .btn{width:auto;height:auto;min-width:0;border-radius:18px;padding:8px 14px}
 </style>
 </head>
 <body>
@@ -585,7 +594,7 @@ body.wide .xpTest,.lqNo{display:none!important}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.51.32';
+var VERSION = '0.52.0';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -3197,6 +3206,55 @@ h.addEventListener('dblclick', function (e) { e.stopPropagation(); var C = lwObj
 });
 window.addEventListener('resize', function () { if (lwOn()) lwRender(); });
 window.lwState = function () { return { sel: lw.sel, sort: lw.sort, dir: lw.dir }; };
+var lx = { sel: '' };
+function lxOn() { return document.body.classList.contains('wide'); }
+function lxCard(l) {
+var qs = l.ids.map(byId).filter(Boolean).slice(0, 2);
+return '<div class="lxC' + (l.id === lx.sel ? ' sel' : '') + '" data-lc="' + esc(l.id) + '" tabindex="0"><span class="lxN">' + l.ids.length + '</span><b dir="auto">' + esc(l.name) + '</b>' + (qs.length ? qs.map(function (q) { return '<small dir="auto">' + esc(clip(q.text, 70)) + '</small>'; }).join('') : '<small>Empty. Add quotes from My quotes or Search.</small>') + '</div>';
+}
+function lxDet() {
+var det = $('#lwDet'), l = listById(lx.sel); if (!det) return;
+if (!l) { det.innerHTML = '<div class="mut lwEmpty">Make a list to see its details</div>'; return; }
+var au = {}; l.ids.forEach(function (i) { var q = byId(i); if (q) au[q.attribution || 'Unknown'] = 1; }); var nA = Object.keys(au).length, n = l.ids.length;
+det.innerHTML = '<div class="lwHd"><span>List</span></div><h2 dir="auto" class="lwQ">' + esc(l.name) + '</h2><div class="lwBy">' + n + ' quote' + (n === 1 ? '' : 's') + (nA ? ', ' + nA + ' author' + (nA === 1 ? '' : 's') : '') + '</div>' +
+'<div class="lxBt"><button type="button" class="btn go" data-lx="play"' + (n ? '' : ' disabled') + '>' + ic('play') + ' Play ' + n + '</button><button type="button" class="btn" data-lx="open">Open</button></div>' +
+'<div class="lxBt"><button type="button" class="btn" data-lx="add">+ Add quotes</button><button type="button" class="btn" data-lx="ren">Rename</button><button type="button" class="btn" data-lx="del" style="color:var(--danger)">Delete list</button></div>' +
+(n ? '<div style="margin-top:16px"><div class="mut" style="letter-spacing:.08em;font-size:var(--f11)">FIRST QUOTES</div>' + l.ids.slice(0, 3).map(byId).filter(Boolean).map(function (q) { return '<div class="mut" dir="auto" style="padding:4px 0">' + esc(clip(q.text, 90)) + '</div>'; }).join('') + '</div>' : '');
+}
+function lxOver() {
+var body = $('#libBody'); if (!S.lists.some(function (l) { return l.id === lx.sel; })) lx.sel = S.lists.length ? S.lists[0].id : '';
+body.innerHTML = '<div class="lxHd"><h2>Lists</h2><span class="mut">' + S.lists.length + (S.lists.length === 1 ? ' list' : ' lists') + '</span><span class="grow"></span><button type="button" class="btn go sm" data-lx="new">+ New list</button></div><div class="lxGrid">' + S.lists.map(lxCard).join('') + '<button type="button" class="lxC lxNew" data-lx="new">+ New list</button></div><p class="mut lxHint">Click a list to see its details. Double-click or Open to see its quotes. To fill a list, tick quotes in My quotes with Select, then choose Add to list.</p>';
+lxDet();
+}
+function lxOne() {
+var ls = listById(L.list), body = $('#libBody'), bk = $('#lBack'), hh = $('#lwHead'), old = $('#lxTop'); if (old) old.remove(); if (!ls || !bk || !hh) return;
+var nm = body.querySelector('.lhName'), pl = $('#lPlay');
+[bk.parentNode, nm, pl && pl.parentNode].forEach(function (n) { if (n) n.classList.add('lxOld'); });
+var n = ls.ids.length, hd = document.createElement('div'); hd.className = 'lxHd lxOne'; hd.id = 'lxTop';
+hd.innerHTML = '<div class="lxCr"><button type="button" class="lxLnk" data-lx="back">Lists</button> &rsaquo; <b dir="auto">' + esc(ls.name) + '</b></div><div class="lxRow"><h2 dir="auto">' + esc(ls.name) + '</h2><span class="mut">' + n + (n === 1 ? ' quote' : ' quotes') + '</span><span class="grow"></span><button type="button" class="btn go sm" data-lx="play"' + (n ? '' : ' disabled') + '>' + ic('play') + ' Play ' + n + '</button><button type="button" class="btn sm" data-lx="add">+ Add quotes</button><button type="button" class="btn sm" data-lx="ren">Rename</button><button type="button" class="btn sm" data-lx="del" style="color:var(--danger)">Delete list</button></div>';
+hh.parentNode.insertBefore(hd, hh);
+}
+function lxSheetAct(id, a) { listSheet(id); var b = $('#sheet [data-a="' + a + '"]'); if (b) b.click(); }
+function lxRender() {
+if (!lxOn()) return; var v = $('#v-lib'), ov = L.filter === 'lists' && !L.list && !L.q, one = L.filter === 'lists' && !!L.list;
+v.setAttribute('data-lx', ov ? 'lists' : one ? 'one' : ''); if (!one) { var tp = $('#lxTop'); if (tp) tp.remove(); }
+if (ov) lxOver(); else if (one) lxOne();
+}
+var lxRL = renderLib; renderLib = function () { lxRL.apply(this, arguments); lxRender(); };
+document.addEventListener('click', function (e) {
+if (!lxOn()) return; var t = e.target.closest ? e.target.closest('#v-lib [data-lx],#v-lib [data-lc]') : null; if (!t) return;
+var id = L.list || lx.sel;
+if (t.dataset.lc) { lx.sel = t.dataset.lc; $$('#libBody .lxC[data-lc]').forEach(function (c) { c.classList.toggle('sel', c.dataset.lc === lx.sel); }); lxDet(); return; }
+var a = t.dataset.lx; e.stopPropagation();
+if (a === 'new') $('#libPlus').click();
+else if (a === 'open') { L.list = lx.sel; L.limit = 60; renderLib(); }
+else if (a === 'back') { L.list = ''; renderLib(); }
+else if (a === 'play') { S.set.src = { t: 'list', id: id }; save(); stageId = null; hist = []; show('stage'); }
+else if (a === 'add') pkOpen(id);
+else if (a === 'ren') lxSheetAct(id, 'ren');
+else if (a === 'del') lxSheetAct(id, 'del');
+}, true);
+document.addEventListener('dblclick', function (e) { var c = lxOn() && e.target.closest ? e.target.closest('#libBody .lxC[data-lc]') : null; if (c) { L.list = c.dataset.lc; L.limit = 60; renderLib(); } });
 var lq = { tab: 'look', busy: false, drag: false };
 function lqW() { var w = +S.set.lqW; if (!(w >= 300)) w = 380; return Math.min(w, Math.round(window.innerWidth * 0.7)); }
 function lqRail() { var t = document.getElementById('tabs'); return t ? t.offsetWidth : 86; }
