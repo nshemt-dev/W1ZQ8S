@@ -585,7 +585,7 @@ body.wide .xpTest,.lqNo{display:none!important}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.51.31';
+var VERSION = '0.51.32';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -3303,6 +3303,7 @@ function renderAll() { renderBanner(); if (cur === 'stage') renderStage(); if (c
 $$('[data-ic]').forEach(function (e) { e.innerHTML = ic(e.dataset.ic); });
 $$('#tabs button').forEach(function (b) { b.onclick = function () { if (b.dataset.v !== 'add' && E.id) clearForm(); show(b.dataset.v); }; });
 $('#sheetBg').addEventListener('click', function (e) { if (e.target.id === 'sheetBg') closeSheet(); });
+if (!window.lpPs) window.lpPs = function () { return 3; };
 load(); mgInit(); try { msInit(); } catch (_) {} try { lpInit(); } catch (_) {} SYNC.prime(); try { driveBoot(); } catch (_) {} tm.left = (S.set.timer || 0) * 1000; applyTheme(); applyLook(); show('home'); try { renderStage(); } catch (_) {} themesLoad();
 document.addEventListener('visibilitychange', timerSync);
 if (!window.__noWiz) setTimeout(function () { var go = function () { if (FRESH && !S.set.wiz && storageOk && !wizSeen() && standalone()) { wizSeen(1); S.set.wiz = 1; save(); wClose(); } else if (FRESH && !S.set.wiz && storageOk && !wizSeen()) { wizSeen(1); wiz(1); } else wClose(); }; if (inApp() && !appTold()) { appTold(1); wApp(go); } else go(); setTimeout(packCheck, 5000); }, 300);
