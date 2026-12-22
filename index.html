@@ -479,7 +479,7 @@ body.wide .lxOne{display:block;margin:4px 0 12px}.lxOne .lxRow{display:flex;alig
 .lxGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}.lxC{position:relative;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px 14px;min-height:128px;cursor:pointer;color:var(--txt);text-align:left}.lxC.sel{border-color:var(--acc)}.lxC:hover{border-color:var(--acc)}.lxC b{display:block;font-size:var(--f16);padding-right:34px}.lxC small{display:block;color:var(--mut);margin-top:6px;line-height:1.35;font-size:var(--f13)}.lxN{position:absolute;top:12px;right:14px;color:var(--mut);font-size:var(--f14)}
 .lxNew{display:flex;align-items:center;justify-content:center;border-style:dashed;color:var(--acc);background:transparent;font-size:var(--f15)}.lxHint{padding:14px 2px;max-width:640px}
 body.wide #v-lib[data-lx=one] #lwPlay{display:none}
-body.wide .lxHd,body.wide .lxGrid,body.wide .lxHint{margin-left:16px;margin-right:16px}body.wide .lxOne{margin-top:10px}
+body.wide #libBody>.lxHd,body.wide .lxGrid,body.wide .lxHint{margin-left:16px;margin-right:16px}body.wide .lxOne{margin:12px 16px 0 0}
 .lxBt{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.lxBt .btn{width:auto;height:auto;min-width:0;border-radius:18px;padding:8px 14px}
 </style>
 </head>
@@ -594,7 +594,7 @@ body.wide .lxHd,body.wide .lxGrid,body.wide .lxHint{margin-left:16px;margin-righ
 <script>
 (function () {
 'use strict';
-var VERSION = '0.52.0';
+var VERSION = '0.52.1';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -3099,7 +3099,7 @@ var favN = S.quotes.filter(function (q) { return q.favorite; }).length, noteN = 
 var plain = L.filter === 'all' && !L.author && !L.min && !L.max && !L.tag, st = $('#lwFil').scrollTop;
 function row(k, label, n, on) { return '<button type="button" class="lwf' + (on ? ' on' : '') + '" data-k="' + esc(k) + '"><span>' + esc(clip(label, 26)) + '</span><span class="mut">' + n + '</span></button>'; }
 var h = row('all', 'All quotes', S.quotes.length, plain) + row('fav', 'Favorites', favN, L.filter === 'fav') + row('notes', 'With notes', noteN, L.filter === 'notes') + row('tr', 'Translated', trN, L.filter === 'tr');
-h += lwGrp('Lists', (S.lists.length ? S.lists.map(function (l) { return row('l:' + l.id, l.name, l.ids.length, L.filter === 'lists' && L.list === l.id); }).join('') : '<div class="mut lwn">No lists yet</div>') + '<button type="button" class="lwm" data-k="newlist">+ New list</button>');
+h += lwGrp('Lists', row('l:', 'All lists', S.lists.length, L.filter === 'lists' && !L.list) + (S.lists.length ? S.lists.map(function (l) { return row('l:' + l.id, l.name, l.ids.length, L.filter === 'lists' && L.list === l.id); }).join('') : '<div class="mut lwn">No lists yet</div>') + '<button type="button" class="lwm" data-k="newlist">+ New list</button>');
 var all = authors().sort(function (a, b) { return b[1] - a[1] || a[0].localeCompare(b[0]); }), q = norm(lw.aq), al = q ? all.filter(function (a) { return norm(a[0]).indexOf(q) >= 0; }) : all, shown = lw.amore || q ? al : al.slice(0, 4);
 h += lwGrp('Authors', '<input type="text" class="lwgs" id="lwAq" placeholder="Find an author..." aria-label="Find an author" value="' + esc(lw.aq) + '">' + shown.map(function (a) { return row('a:' + a[0], a[0], a[1], L.author === a[0]); }).join('') + (!lw.amore && !q && al.length > 4 ? '<button type="button" class="lwm" data-k="amore">Show all ' + al.length + ' authors</button>' : lw.amore ? '<button type="button" class="lwm" data-k="aless">Show fewer</button>' : ''));
 var pre = (L.max === 10 && !L.min) || (L.min === 11 && L.max === 25) || (L.min === 26 && !L.max), cus = (L.min || L.max) && !pre;
@@ -3227,12 +3227,12 @@ body.innerHTML = '<div class="lxHd"><h2>Lists</h2><span class="mut">' + S.lists.
 lxDet();
 }
 function lxOne() {
-var ls = listById(L.list), body = $('#libBody'), bk = $('#lBack'), hh = $('#lwHead'), old = $('#lxTop'); if (old) old.remove(); if (!ls || !bk || !hh) return;
+var ls = listById(L.list), body = $('#libBody'), bk = $('#lBack'), hh = $('#libTop'), old = $('#lxTop'); if (old) old.remove(); if (!ls || !bk || !hh) return;
 var nm = body.querySelector('.lhName'), pl = $('#lPlay');
 [bk.parentNode, nm, pl && pl.parentNode].forEach(function (n) { if (n) n.classList.add('lxOld'); });
 var n = ls.ids.length, hd = document.createElement('div'); hd.className = 'lxHd lxOne'; hd.id = 'lxTop';
 hd.innerHTML = '<div class="lxCr"><button type="button" class="lxLnk" data-lx="back">Lists</button> &rsaquo; <b dir="auto">' + esc(ls.name) + '</b></div><div class="lxRow"><h2 dir="auto">' + esc(ls.name) + '</h2><span class="mut">' + n + (n === 1 ? ' quote' : ' quotes') + '</span><span class="grow"></span><button type="button" class="btn go sm" data-lx="play"' + (n ? '' : ' disabled') + '>' + ic('play') + ' Play ' + n + '</button><button type="button" class="btn sm" data-lx="add">+ Add quotes</button><button type="button" class="btn sm" data-lx="ren">Rename</button><button type="button" class="btn sm" data-lx="del" style="color:var(--danger)">Delete list</button></div>';
-hh.parentNode.insertBefore(hd, hh);
+hh.appendChild(hd);
 }
 function lxSheetAct(id, a) { listSheet(id); var b = $('#sheet [data-a="' + a + '"]'); if (b) b.click(); }
 function lxRender() {
