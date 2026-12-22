@@ -582,7 +582,7 @@ body.wide #v-more:not([hidden]){grid-template-rows:auto 1fr}body.wide #lmBk:not(
 <script>
 (function () {
 'use strict';
-var VERSION = '0.51.27';
+var VERSION = '0.51.28';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -3072,7 +3072,8 @@ lmOpen();
 var lw = { sel: '', sort: '', dir: 1, amore: false, aq: '' };
 function lwOn() { return typeof LPW !== 'undefined' && LPW && cur === 'lib'; }
 function lwObj(k) { var v = S.set[k]; return v && typeof v === 'object' && !Array.isArray(v) ? v : (S.set[k] = {}); }
-function lwSet(f) { L.filter = 'all'; L.list = ''; L.author = ''; L.tag = ''; L.min = 0; L.max = 0; f(); L.limit = 60; renderLib(); }
+function lwAll() { L.filter = 'all'; L.list = ''; L.author = ''; L.tag = ''; L.min = 0; L.max = 0; }
+function lwSet(f) { f(); L.limit = 60; renderLib(); }
 var _libItems = libItems;
 libItems = function () {
 var a = _libItems(); if (!lw.sort || typeof LPW === 'undefined' || !LPW) return a; var d = lw.dir, k = lw.sort;
@@ -3154,12 +3155,12 @@ if ((t = e.target.closest('#lwFil [data-k]'))) {
 var kk = t.dataset.k, p2 = kk.split(':'); e.stopPropagation();
 if (kk === 'dup') { $('#dupBtn').click(); return; } if (kk === 'clean') { $('#cleanBtn').click(); return; } if (kk === 'newlist') { $('#libPlus').click(); return; }
 if (kk === 'amore' || kk === 'aless') { lw.amore = kk === 'amore'; lwFil(); return; }
-lwSet(function () { if (kk === 'fav' || kk === 'notes' || kk === 'tr') L.filter = kk; else if (p2[0] === 'l') { L.filter = 'lists'; L.list = p2[1]; } else if (p2[0] === 'a') L.author = L.author === kk.slice(2) ? '' : kk.slice(2); else if (p2[0] === 'len') { L.min = +p2[1]; L.max = +p2[2]; } });
+lwSet(function () { if (kk === 'all') lwAll(); else if (kk === 'fav' || kk === 'notes' || kk === 'tr') { L.filter = L.filter === kk ? 'all' : kk; L.list = ''; } else if (p2[0] === 'l') { var off = L.filter === 'lists' && L.list === p2[1]; L.filter = off ? 'all' : 'lists'; L.list = off ? '' : p2[1]; } else if (p2[0] === 'a') L.author = L.author === kk.slice(2) ? '' : kk.slice(2); else if (p2[0] === 'len') { var same = L.min === +p2[1] && L.max === +p2[2]; L.min = same ? 0 : +p2[1]; L.max = same ? 0 : +p2[2]; } });
 return;
 }
 if ((t = e.target.closest('#lwDet [data-sec]'))) { var s = lwObj('lwS'), n = t.dataset.sec; s[n] = !t.parentNode.classList.contains('shut'); save(); t.parentNode.classList.toggle('shut', s[n]); return; }
 if (e.target.closest('#lwRs')) { lwWidth(340); return; }
-if ((t = e.target.closest('#lwDet [data-s]'))) { lw.sel = t.dataset.s; if (!libItems().some(function (q) { return q.id === lw.sel; })) lwSet(function () {}); else { lwMark(); lwDet(); } return; }
+if ((t = e.target.closest('#lwDet [data-s]'))) { lw.sel = t.dataset.s; if (!libItems().some(function (q) { return q.id === lw.sel; })) lwSet(lwAll); else { lwMark(); lwDet(); } return; }
 if ((t = e.target.closest('#lwDet [data-a]'))) {
 var a = t.dataset.a, id2 = lw.sel, q = byId(id2); if (!q) return;
 if (a === 'stage') showOnStage(id2); else if (a === 'fav') toggleFav(id2); else if (a === 'list') listPicker(id2); else if (a === 'edit') openEdit(id2); else if (a === 'share') shareSheet(q); else if (a === 'more') moreSheet(id2); else if (a === 'notes') notesSheet(id2); else if (a === 'tr') trSheet(id2);
