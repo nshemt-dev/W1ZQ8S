@@ -543,7 +543,7 @@ body.wide #sheet.pkW{max-width:880px;width:880px}.axF{display:flex;gap:8px;flex-
     <label for="fAuth">Author</label><input id="fAuth" dir="auto" list="authList" placeholder="Who said it" autocomplete="off"><datalist id="authList"></datalist>
     <label for="fTags">Topics (separate with commas)</label><input id="fTags" dir="auto" placeholder="life, courage" autocomplete="off">
     <div class="row" style="margin-top:16px"><button id="fSave" class="btn go grow" type="button">Save quote</button><button id="fCancel" class="btn" type="button">Clear</button></div>
-    <div class="mrow" style="margin-top:20px"><b>Paste many quotes</b><div class="mut">One quote per line. Put the author after a dash: quote - author.</div><div style="margin-top:8px"><button id="pasteBtn" class="btn" type="button">Paste a list...</button></div></div>
+    <div class="mrow" style="margin-top:20px"><b>Have a whole list of quotes?</b><div class="mut">Copy them from a document, an email or a web page and add them all at once instead of one by one.</div><div style="margin-top:8px"><button id="pasteBtn" class="btn" type="button">Add several quotes...</button></div></div>
   </section>
 
   <section id="v-more" class="view" hidden>
@@ -600,7 +600,7 @@ body.wide #sheet.pkW{max-width:880px;width:880px}.axF{display:flex;gap:8px;flex-
 <script>
 (function () {
 'use strict';
-var VERSION = '0.52.4';
+var VERSION = '0.52.5';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -1207,8 +1207,19 @@ out.push({ text: body, attribution: auth || 'Unknown', origin: 'local', addedByM
 return out;
 }
 function pasteSheet() {
-sheet('<h3>Paste many quotes</h3><div class="mut">One quote per line. Add the author after a dash, like: Know thyself - Socrates. Lines without an author are saved as Unknown.</div><textarea id="pmText" dir="auto" style="margin-top:8px" placeholder="Paste your list here"></textarea><div class="mut" id="pmCount" style="margin-top:6px">0 quotes found</div><div class="row" style="margin-top:10px"><button class="btn go grow" id="pmOk" type="button">Add them</button><button class="btn" id="pmNo" type="button">Cancel</button></div>', function () {
-var ta = $('#pmText'); ta.oninput = function () { $('#pmCount').textContent = parseMany(ta.value).length + ' quotes found'; };
+sheet('<h3>Add several quotes at once</h3><ol class="mut" style="padding-left:18px;line-height:1.7;margin:6px 0"><li>Copy your quotes (one quote on each line).</li><li>Paste them in the box below.</li><li>Check the list we found, then press Add.</li></ol>' +
+'<div class="mut axEx">Example. Each line is one quote. Put the author after a dash if you know it:<br>Know thyself - Socrates<br>Stay hungry. Stay foolish. - Steve Jobs</div>' +
+'<textarea id="pmText" dir="auto" style="margin-top:8px;min-height:110px" placeholder="Paste your quotes here"></textarea><div class="row" style="margin-top:6px"><button class="btn sm" id="pmClip" type="button">Paste from clipboard</button></div>' +
+'<div id="pmPrev" style="margin-top:10px"></div><div class="row" style="margin-top:12px"><button class="btn go" id="pmOk" type="button" disabled>Add</button><button class="btn" id="pmNo" type="button">Cancel</button></div>', function () {
+var ta = $('#pmText');
+function draw() {
+var a = parseMany(ta.value), fresh = 0, dup = 0, unk = 0, h = '';
+a.forEach(function (x, i) { var d = findText(x.text, null); if (d) dup++; else fresh++; if (!d && x.attribution === 'Unknown') unk++; if (i < 8) h += '<tr><td dir="auto">' + esc(clip(x.text, 80)) + '</td><td class="' + (d ? 'axD' : x.attribution === 'Unknown' ? 'axU' : '') + '" dir="auto">' + (d ? 'already have it' : esc(x.attribution)) + '</td></tr>'; });
+$('#pmPrev').innerHTML = a.length ? '<b>' + a.length + (a.length === 1 ? ' quote' : ' quotes') + ' found</b> <span class="mut">' + (unk ? unk + ' with no author will be saved as Unknown, you can change it later. ' : '') + (dup ? dup + ' already in your library will be skipped.' : '') + '</span><table class="axT">' + h + '</table>' + (a.length > 8 ? '<div class="mut">and ' + (a.length - 8) + ' more</div>' : '') : '<span class="mut">Nothing found yet.</span>';
+var ok = $('#pmOk'); ok.disabled = !fresh; ok.textContent = fresh ? 'Add ' + fresh + (fresh === 1 ? ' quote' : ' quotes') : 'Add';
+}
+ta.oninput = draw; draw(); setTimeout(function () { try { ta.focus(); } catch (_) {} }, 50);
+$('#pmClip').onclick = function () { if (!navigator.clipboard || !navigator.clipboard.readText) { toast('Your browser cannot paste for you. Paste into the box instead.'); ta.focus(); return; } navigator.clipboard.readText().then(function (t) { ta.value = t; draw(); }, function () { toast('Paste into the box instead'); ta.focus(); }); };
 $('#pmNo').onclick = closeSheet; $('#pmOk').onclick = function () { var r = pasteMany(ta.value); if (r) closeSheet(); };
 });
 }
@@ -3273,7 +3284,6 @@ function axHead() {
 var t = $('#v-add .top'); if (!t || t.querySelector('#axX')) return;
 var b = document.createElement('button'); b.type = 'button'; b.id = 'axX'; b.className = 'btn sm'; b.setAttribute('aria-label', 'Close'); b.innerHTML = '&times;'; b.onclick = axClose; t.appendChild(b);
 var w = document.createElement('div'); w.id = 'axDup'; w.className = 'mut'; $('#fWc').insertAdjacentElement('afterend', w);
-var m = $('#v-add .mrow'); if (m) { m.querySelector('b').textContent = 'Have a whole list of quotes?'; m.querySelector('.mut').textContent = 'Copy them from a document, an email or a web page and add them all at once instead of one by one.'; $('#pasteBtn').textContent = 'Add several quotes...'; }
 var k = document.createElement('div'); k.className = 'mut'; k.style.cssText = 'font-size:var(--f12);margin-top:10px'; k.textContent = 'Ctrl+Enter saves, Esc closes'; $('#fCancel').parentNode.insertAdjacentElement('afterend', k);
 }
 function axClose() { var was = E.id; clearForm(); document.body.classList.remove('addOn'); show('lib'); }
@@ -3299,25 +3309,6 @@ $('#axAu').onchange = function () { PK.au = this.value; PK.lim = 80; pkDraw(); }
 $$('[data-ax]', f).forEach(function (b) { b.onclick = function () { var p = b.dataset.ax.split(':'), same = PK.min === +p[0] && PK.max === +p[1]; PK.min = same ? 0 : +p[0]; PK.max = same ? 0 : +p[1]; $$('[data-ax]', f).forEach(function (c) { c.classList.toggle('on', c === b && !same); }); PK.lim = 80; pkDraw(); }; });
 };
 var axCS = closeSheet; closeSheet = function () { axCS.apply(this, arguments); var sh = $('#sheet'); if (sh) sh.classList.remove('pkW'); };
-var axPS = pasteSheet;
-pasteSheet = function () { if (lxOn()) axPaste(); else axPS.apply(this, arguments); };
-function axPaste() {
-sheet('<h3>Add several quotes at once</h3><ol class="mut" style="padding-left:18px;line-height:1.7;margin:6px 0"><li>Copy your quotes (one quote on each line).</li><li>Paste them in the box below.</li><li>Check the list we found, then press Add.</li></ol>' +
-'<div class="mut axEx">Example. Each line is one quote. Put the author after a dash if you know it:<br>Know thyself - Socrates<br>Stay hungry. Stay foolish. - Steve Jobs</div>' +
-'<textarea id="pmText" dir="auto" style="margin-top:8px;min-height:110px" placeholder="Paste your quotes here"></textarea><div class="row" style="margin-top:6px"><button class="btn sm" id="pmClip" type="button">Paste from clipboard</button></div>' +
-'<div id="pmPrev" style="margin-top:10px"></div><div class="row" style="margin-top:12px"><button class="btn go" id="pmOk" type="button" disabled>Add</button><button class="btn" id="pmNo" type="button">Cancel</button></div>', function () {
-var ta = $('#pmText');
-function draw() {
-var a = parseMany(ta.value), fresh = 0, dup = 0, unk = 0, h = '';
-a.forEach(function (x, i) { var d = findText(x.text, null); if (d) dup++; else fresh++; if (!d && x.attribution === 'Unknown') unk++; if (i < 8) h += '<tr><td dir="auto">' + esc(clip(x.text, 80)) + '</td><td class="' + (d ? 'axD' : x.attribution === 'Unknown' ? 'axU' : '') + '" dir="auto">' + (d ? 'already have it' : esc(x.attribution)) + '</td></tr>'; });
-$('#pmPrev').innerHTML = a.length ? '<b>' + a.length + (a.length === 1 ? ' quote' : ' quotes') + ' found</b> <span class="mut">' + (unk ? unk + ' with no author will be saved as Unknown, you can change it later. ' : '') + (dup ? dup + ' already in your library will be skipped.' : '') + '</span><table class="axT">' + h + '</table>' + (a.length > 8 ? '<div class="mut">and ' + (a.length - 8) + ' more</div>' : '') : '<span class="mut">Nothing found yet.</span>';
-var ok = $('#pmOk'); ok.disabled = !fresh; ok.textContent = fresh ? 'Add ' + fresh + (fresh === 1 ? ' quote' : ' quotes') : 'Add';
-}
-ta.oninput = draw; draw(); setTimeout(function () { try { ta.focus(); } catch (_) {} }, 50);
-$('#pmClip').onclick = function () { if (!navigator.clipboard || !navigator.clipboard.readText) { toast('Your browser cannot paste for you. Press Ctrl+V in the box.'); ta.focus(); return; } navigator.clipboard.readText().then(function (t) { ta.value = t; draw(); }, function () { toast('Press Ctrl+V in the box to paste'); ta.focus(); }); };
-$('#pmNo').onclick = closeSheet; $('#pmOk').onclick = function () { var r = pasteMany(ta.value); if (r) closeSheet(); };
-});
-}
 var lq = { tab: 'look', busy: false, drag: false };
 function lqW() { var w = +S.set.lqW; if (!(w >= 300)) w = 380; return Math.min(w, Math.round(window.innerWidth * 0.7)); }
 function lqRail() { var t = document.getElementById('tabs'); return t ? t.offsetWidth : 86; }
