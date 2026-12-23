@@ -435,8 +435,8 @@ body.wide.sideOn.lqL #lqDv{right:auto;left:calc(var(--lqR,86px) + var(--lqW,380p
 .lqHd{display:flex;align-items:center;min-height:36px;padding-right:96px}.lqHd h3{margin:0}
 #sheet .lqIc{position:absolute;top:16px;right:58px;display:flex;gap:6px}
 #sheet .lqIc button{width:34px;height:34px;min-height:0;padding:0;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font-size:var(--f15)}
-.lqTabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:10px 0 8px}
-.lqTabs button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:8px 12px;color:var(--mut);font:inherit;cursor:pointer;min-height:0}.lqTabs button[aria-pressed=true]{color:var(--acc);border-bottom-color:var(--acc)}
+.lqTabs{display:flex;gap:0;border-bottom:1px solid var(--line);margin:10px 0 8px}
+.lqTabs button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:8px 9px;color:var(--mut);font:inherit;font-size:var(--f14);white-space:nowrap;cursor:pointer;min-height:0}.lqTabs button[aria-pressed=true]{color:var(--acc);border-bottom-color:var(--acc)}
 .lqFt{position:sticky;bottom:0;background:var(--card);padding:10px 0 14px;border-top:1px solid var(--line);margin-top:14px}
 #lmOv .lmT .chips{flex-wrap:wrap;gap:4px}#lmOv .lmT .chip{padding:0 11px;min-height:34px}#lmOv .lmT .btn{white-space:nowrap}
 body.wide.sideOn:not(.lqL) #hmSeg:not([hidden]){left:calc(50% + 46px - var(--lqW,380px) / 2)}
@@ -497,6 +497,17 @@ body.wide #sheet .sxHd{display:flex;align-items:center;gap:10px;padding:14px 18p
 body.wide #sheet .sxBd{padding:16px 18px;overflow-y:auto;flex:1;min-height:0}body.wide #sheet .sxFt{display:flex;gap:8px;justify-content:flex-end;padding:12px 18px;border-top:1px solid var(--line);background:var(--card2);flex:none;margin:0}body.wide #sheet .sxFt .btn{width:auto;flex:none;min-width:90px}
 body.wide #sheet .rlT{margin-top:8px}.rlH,.rlR{display:grid;grid-template-columns:26px minmax(0,1fr) 150px 190px;gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line)}.rlH{color:var(--mut);font-size:var(--f11);letter-spacing:.06em}.rlR{cursor:pointer}.rlR:hover{background:rgba(45,212,191,.08)}.rlW{color:var(--acc);font-size:var(--f12)}.rlCk{width:18px;height:18px;margin:0}
 body.wide #sheetBg.sxDl #sheet:has(.rlT){width:860px}
+#ss{position:fixed;inset:0;z-index:9999;background:var(--bg);color:var(--txt);overflow:hidden;cursor:none;display:flex;align-items:center;justify-content:center}
+#ss[data-tone=dark]{color:#fff}#ss[data-tone=light]{color:#14213a}
+#ssBg{position:absolute;inset:0}
+#ssI{position:relative;width:76%;text-align:center;transition:opacity .7s ease,transform 20s ease-in-out}#ssI.out{opacity:0}
+#ssQ{font-size:clamp(24px,3.6vw,56px);font-weight:700;line-height:1.35;white-space:pre-wrap}
+#ssA{margin-top:22px;font-size:clamp(15px,1.6vw,24px);opacity:.8}
+#ssD{margin-top:10px;font-size:clamp(12px,1.1vw,16px);opacity:.55}#ssD:empty,#ssA:empty,#ssN:empty{display:none}
+#ssN{margin:14px auto 0;max-width:80%;font-size:clamp(13px,1.2vw,18px);font-style:italic;opacity:.6}
+#ssC{position:absolute;right:28px;bottom:20px;font-size:clamp(24px,2.6vw,40px);font-weight:300;opacity:.7}#ssC[hidden]{display:none}
+#ssH{position:absolute;left:0;right:0;bottom:18px;text-align:center;font-size:var(--f13);opacity:.6;transition:opacity 1s}#ssH.off{opacity:0}
+body.wide #lpSs{display:flex}#lpSs{display:none}
 </style>
 </head>
 <body>
@@ -595,7 +606,7 @@ body.wide #sheetBg.sxDl #sheet:has(.rlT){width:860px}
     </details>
   </section>
 
-  <div id="lpTools" hidden><button id="lpAa" type="button" aria-label="Text size" title="Text size">Aa</button><button id="lpSet" type="button" aria-label="Play and appearance" title="Play and appearance"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9"/><path d="M17 7h3"/><circle cx="15" cy="7" r="2"/><path d="M4 17h3"/><path d="M11 17h9"/><circle cx="9" cy="17" r="2"/></svg></button><span class="lpSp" aria-hidden="true"></span><button id="lpReset" type="button" aria-label="Even split" title="Even split (50/50)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M8 8l-4 4 4 4"/><path d="M16 8l4 4-4 4"/></svg></button><button id="lpSwap" type="button" aria-label="Swap sides" title="Swap sides: put Search on the other side"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4L3 8l4 4"/><path d="M3 8h14"/><path d="M17 20l4-4-4-4"/><path d="M21 16H7"/></svg></button></div>
+  <div id="lpTools" hidden><button id="lpAa" type="button" aria-label="Text size" title="Text size">Aa</button><button id="lpSet" type="button" aria-label="Play and appearance" title="Play and appearance"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9"/><path d="M17 7h3"/><circle cx="15" cy="7" r="2"/><path d="M4 17h3"/><path d="M11 17h9"/><circle cx="9" cy="17" r="2"/></svg></button><button id="lpSs" type="button" aria-label="Start the screensaver" title="Screensaver"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button><span class="lpSp" aria-hidden="true"></span><button id="lpReset" type="button" aria-label="Even split" title="Even split (50/50)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M8 8l-4 4 4 4"/><path d="M16 8l4 4-4 4"/></svg></button><button id="lpSwap" type="button" aria-label="Swap sides" title="Swap sides: put Search on the other side"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4L3 8l4 4"/><path d="M3 8h14"/><path d="M17 20l4-4-4-4"/><path d="M21 16H7"/></svg></button></div>
   <div id="hmSeg" hidden role="group" aria-label="View"><button type="button" data-m="home" aria-pressed="false">Home</button><button type="button" data-m="search" aria-pressed="false">Search</button><button type="button" data-m="play" aria-pressed="false">&#9654; Play</button></div>
   <nav id="tabs" aria-label="Main">
     <button type="button" data-v="home" aria-current="true"><span data-ic="home"></span>Home</button>
@@ -610,7 +621,7 @@ body.wide #sheetBg.sxDl #sheet:has(.rlT){width:860px}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.52.7';
+var VERSION = '0.52.9';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -747,7 +758,7 @@ return LZ[n].catch(function (e) { LZ[n] = null; toast('This feature is not downl
 function lz(n, f) { return function () { var a = arguments; lazy(n).then(function (m) { return m[f].apply(null, a); }, function () {}); }; }
 var pictureSheet = lz('shpic', 'pictureSheet');
 $('#dupBtn').onclick = lz('dup', 'dupSheet'); $('#cleanBtn').onclick = lz('clean', 'cleanSheet');
-var stageId = null, hist = [], shownKey = '', animT = [], tm = { left: 0, paused: false, iv: 0 }, wl = null, wlBusy = false;
+var ssOn = false, stageId = null, hist = [], shownKey = '', animT = [], tm = { left: 0, paused: false, iv: 0 }, wl = null, wlBusy = false;
 var SIZES = [0.85, 1, 1.2, 1.45], ANIMS = ['none', 'fade', 'words', 'type', 'spot', 'wave'], TIMERS = [0, 5, 10, 20, 60];
 var BGDEF = {
 'default': { n: 'Default' },
@@ -904,7 +915,7 @@ $('#aMore').onclick = function () { stageMenu(q); };
 moodBar(q); renderBanner(); updateBar();
 }
 function toggleFav(id) { var q = byId(id); if (!q) return; q.favorite = !q.favorite; touch(); save(); renderAll(); }
-function timerActive() { return S.set.timer > 0 && !tm.paused && cur === 'stage' && !document.hidden && !$('#sheetBg').classList.contains('on') && !!stageId; }
+function timerActive() { return !ssOn && S.set.timer > 0 && !tm.paused && cur === 'stage' && !document.hidden && !$('#sheetBg').classList.contains('on') && !!stageId; }
 function updateBar() {
 var b = $('#tbar'), i = b && b.firstElementChild; if (!b) return;
 b.style.visibility = S.set.timer > 0 ? 'visible' : 'hidden';
@@ -939,7 +950,7 @@ if (ss.speaking) { ss.cancel(); return; }
 ss.speak(utter(q));
 }
 function speakQ(q) {
-if (!S.set.speak || !q) return; var ss = window.speechSynthesis; if (!ss || typeof SpeechSynthesisUtterance === 'undefined') return;
+if (!S.set.speak || !q || ssOn) return; var ss = window.speechSynthesis; if (!ss || typeof SpeechSynthesisUtterance === 'undefined') return;
 try { ss.cancel(); ss.speak(utter(q)); } catch (_) {}
 }
 function srcSheet() {
@@ -984,6 +995,10 @@ var s = S.set, h = '<h3>Auto-play and look</h3><div class="mut">Change quote eve
 '<div class="mut">Faint dot pattern on the colours</div>' + pills('pat', [[1, 'On'], [0, 'Off']], s.pat !== false ? 1 : 0) +
 '<div class="mut">Your picture (stays on this phone, not in the export file)</div><div class="row"><button class="btn sm" id="bgPick" type="button">Choose from my phone...</button>' + (bgPic ? '<button class="btn sm danger" id="bgRem" type="button">Remove</button>' : '') + '</div>' +
 (bgPic ? '<div class="mut" style="margin-top:8px">Dim the picture so the words stay readable</div><input id="dimR" type="range" min="0" max="80" step="5" value="' + (isNaN(+s.dim) ? 45 : +s.dim) + '"><div class="mut">Blur</div>' + pills('blur', [[0, 'None'], [1, 'Soft'], [2, 'Strong']], s.blur) : '') +
+'<div class="mut">Screensaver: change the quote every</div>' + pills('ssint', [[10, '10 s'], [20, '20 s'], [60, '1 min']], ssInt()) +
+'<div class="mut">Screensaver: also show (tick what you want)</div><div class="chips" style="flex-wrap:wrap">' + [['au', 'Author'], ['wc', 'Word count'], ['note', 'My note, if it has one'], ['top', 'Topics'], ['clk', 'Clock']].map(function (it) { return '<button class="chip" type="button" data-k="ssd" data-v="' + it[0] + '" aria-pressed="' + !!ssSet()[it[0]] + '">' + it[1] + '</button>'; }).join('') + '</div>' +
+'<div class="mut">Screensaver: quotes to show</div>' + pills('sssrc', [['play', 'What plays now'], ['all', 'All my quotes']], S.set.ssSrc === 'all' ? 'all' : 'play') +
+'<div style="margin-top:10px"><button class="btn go" id="ssGo" type="button">Start screensaver</button></div><div class="mut" style="font-size:12px">Full screen. Move the mouse, press a key or touch the screen to stop.</div>' +
 '<div class="mut" style="margin-top:12px">Not happy with the look?</div><button class="btn sm" id="psReset" type="button">Reset to the plain original look</button>' +
 '<div style="margin-top:12px"><button class="btn go" id="psDone" type="button">Done</button></div>';
 sheet(h, function (sh) {
@@ -992,6 +1007,7 @@ var k = b.dataset.k, v = b.dataset.v;
 if (k === 'timer') setTimer(v); else if (k === 'anim') { S.set.anim = v; shownKey = ''; } else if (k === 'speak') S.set.speak = v === '1'; else if (k === 'awake') { S.set.awake = v === '1'; wakeSync(); }
 else if (k === 'motion') { S.set.motion = v === '1'; shownKey = ''; } else if (k === 'size') S.set.size = +v; else if (k === 'tcol') { S.set.tcol = v; shownKey = ''; } else if (k === 'shift') { S.set.shift = +v; shownKey = ''; }
 else if (k === 'wcs') S.set.wcStage = v === '1'; else if (k === 'pat') S.set.pat = v === '1'; else if (k === 'blur') S.set.blur = +v;
+else if (k === 'ssint') S.set.ssInt = +v; else if (k === 'sssrc') S.set.ssSrc = v; else if (k === 'ssd') { var sd = ssSet(); sd[v] = sd[v] ? 0 : 1; }
 else if (k === 'bg') { if (v === 'photo' && !bgPic) { $('#bgFile').click(); return; } S.set.bg = v; }
 save(); applyLook(); if (k === 'anim' || k === 'tcol' || k === 'shift' || k === 'wcs' || k === 'motion') { if (k === 'wcs') shownKey = ''; renderStage(); } draw();
 }; });
@@ -999,6 +1015,7 @@ var pk = $('#bgPick'); if (pk) pk.onclick = function () { $('#bgFile').click(); 
 var rm = $('#bgRem'); if (rm) rm.onclick = function () { removePicture(); draw(); };
 var dr = $('#dimR'); if (dr) { dr.oninput = function () { S.set.dim = +dr.value; applyLook(); }; dr.onchange = save; }
 $('#psReset').onclick = function () { closeSheet(); resetLook(); };
+$('#ssGo').onclick = function () { closeSheet(); setTimeout(ssStart, 250); };
 $('#psDone').onclick = closeSheet;
 });
 }
@@ -1016,6 +1033,52 @@ if (Date.now() - t0 < 700 && Math.abs(dx) > 55 && Math.abs(dy) < 70) { if (dx < 
 el = $('#v-stage'); el.addEventListener('touchstart', start, { passive: true }); el.addEventListener('touchend', end, { passive: true });
 document.addEventListener('keydown', function (e) { if (!cur === 'stage' || /INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || '')) return; if (e.key === 'ArrowRight') next(); else if (e.key === 'ArrowLeft') prev(); });
 })();
+var ss = { iv: 0, ck: 0, id: null, t0: 0, x: 0, y: 0, wl: null };
+function ssSet() { var d = S.set.ssd; if (!d || typeof d !== 'object') d = S.set.ssd = { au: 1 }; return d; }
+function ssInt() { var n = +S.set.ssInt; return n === 10 || n === 60 ? n : 20; }
+function ssPickQ() {
+var a = S.set.ssSrc === 'all' ? S.quotes : pool(); if (!a.length) a = S.quotes; if (!a.length) return null;
+var c = a.filter(function (q) { return q.id !== ss.id; }); if (!c.length) c = a; return c[Math.floor(Math.random() * c.length)];
+}
+function ssClock() { var e = $('#ssC'); if (!e) return; var d = new Date(), h = d.getHours(), m = d.getMinutes(); e.textContent = (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m; }
+function ssFill(q) {
+var d = ssSet(), n = d.note ? notesOf(q.id) : [], w = wordsOf(q.text), bits = [];
+$('#ssQ').textContent = q.text; $('#ssA').textContent = d.au ? (q.attribution || '') : '';
+if (d.wc) bits.push(w + (w === 1 ? ' word' : ' words')); if (d.top && (q.tags || []).length) bits.push(q.tags.join(', '));
+$('#ssD').textContent = bits.join(' \u00b7 '); $('#ssN').textContent = n.length ? clip(n[0].t, 160) : '';
+var i = $('#ssI'); i.style.transform = 'translate(' + (Math.random() * 8 - 4).toFixed(1) + 'vw,' + (Math.random() * 6 - 3).toFixed(1) + 'vh)';
+}
+function ssNext() {
+var q = ssPickQ(), i = $('#ssI'); if (!q || !i) return; ss.id = q.id; i.classList.add('out');
+setTimeout(function () { if (!ssOn) return; ssFill(q); i.classList.remove('out'); }, 700);
+}
+function ssExit() {
+if (!ssOn) return; ssOn = false; clearInterval(ss.iv); clearInterval(ss.ck); var e = $('#ss'); if (e) e.remove(); document.body.classList.remove('ssOn');
+['mousemove', 'keydown', 'touchstart', 'pointerdown', 'wheel'].forEach(function (t) { document.removeEventListener(t, ssEv, true); });
+try { if (ss.wl) { var s = ss.wl; ss.wl = null; s.release().catch(function () {}); } } catch (_) {}
+try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); } catch (_) {}
+try { wakeSync(); timerSync(); } catch (_) {}
+}
+function ssEv(e) {
+if (!ssOn || Date.now() - ss.t0 < 900) return;
+if (e.type === 'mousemove') { if (Math.abs(e.clientX - ss.x) + Math.abs(e.clientY - ss.y) < 8) { if (!ss.x && !ss.y) { ss.x = e.clientX; ss.y = e.clientY; } return; } }
+e.preventDefault(); e.stopPropagation(); ssExit();
+}
+function ssStart() {
+if (ssOn) return; if (!S.quotes.length) { toast('Add some quotes first'); return; }
+var q = ssPickQ(), L = lastBg || {}, d = document.createElement('div'); d.id = 'ss'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Screensaver');
+d.setAttribute('data-tone', L.tone || 'theme');
+d.innerHTML = '<div id="ssBg"></div><div id="ssI"><div id="ssQ" dir="auto"></div><div id="ssA" dir="auto"></div><div id="ssD"></div><div id="ssN" dir="auto"></div></div><div id="ssC"></div><div id="ssH">Move the mouse or touch the screen to exit</div>';
+document.body.appendChild(d); var b = $('#ssBg'); if (L.image) { b.style.backgroundImage = L.image; b.style.backgroundSize = L.size; if (L.filter && L.filter !== 'none') { b.style.filter = L.filter; b.style.inset = '-24px'; } }
+ssOn = true; ss.id = q.id; ss.t0 = Date.now(); ss.x = 0; ss.y = 0; ssFill(q); ssClock(); $('#ssC').hidden = !ssSet().clk; document.body.classList.add('ssOn');
+try { var ssx = window.speechSynthesis; if (ssx) ssx.cancel(); } catch (_) {}
+try { if (d.requestFullscreen) d.requestFullscreen().catch(function () {}); } catch (_) {}
+try { if (navigator.wakeLock && navigator.wakeLock.request) navigator.wakeLock.request('screen').then(function (s) { if (ssOn) ss.wl = s; else s.release(); }, function () {}); } catch (_) {}
+['mousemove', 'keydown', 'touchstart', 'pointerdown', 'wheel'].forEach(function (t) { document.addEventListener(t, ssEv, true); });
+ss.iv = setInterval(ssNext, ssInt() * 1000); ss.ck = setInterval(ssClock, 10000); setTimeout(function () { var h = $('#ssH'); if (h) h.classList.add('off'); }, 3500);
+document.addEventListener('fullscreenchange', function f() { if (!document.fullscreenElement && ssOn && Date.now() - ss.t0 > 900) ssExit(); if (!ssOn) document.removeEventListener('fullscreenchange', f); });
+}
+(function () { var b = $('#lpSs'); if (b) b.onclick = ssStart; })();
 function daysSince(ts) { return ts ? Math.floor((Date.now() - ts) / 86400000) : null; }
 function needsBackup() {
 var ch = S.set.changes || 0; if (!ch) return false; if (Date.now() < (S.set.snooze || 0)) return false;
@@ -1580,7 +1643,7 @@ else if (c === 'error') { delete S.set.gPending; sset(K.s, S.set); toast('Google
 renderGoogle(); setTimeout(function () { driveCheck(false); }, 900);
 }
 function renderGoogle() {
-var t = $('#gTxt'); if (!t) return; var ok = !!SYD.token(), cfg = SYD.configured();
+var t = $('#gTxt'); if (!t) return; var gr = $('#gRow'); if (gr) gr.style.display = (S.set.gClient || S.set.gSigned) ? '' : 'none'; var ok = !!SYD.token(), cfg = SYD.configured();
 t.textContent = !SYD.usable() ? 'Google sync needs the app opened from its web address (not from a file).' : (!cfg ? 'Not set up. Paste your Google client ID below (see GOOGLE-SYNC-GUIDE.md).' : (ok ? 'Signed in. Last Google sync: ' + syWhen(S.set.gLast) + '.' : (S.set.gSigned ? 'Sign-in expired. Tap Sign in (one tap, no password).' : 'Not signed in.')));
 $('#gUri').textContent = 'Address to register in Google Cloud: ' + SYD.uri();
 $('#gClient').value = S.set.gClient || ''; $('#gIn').hidden = ok || !cfg; $('#gNow').hidden = !cfg; $('#gOut').hidden = !ok; $('#gAutoB').setAttribute('aria-pressed', !!S.set.gAuto);
@@ -2615,6 +2678,7 @@ function upShow(msg, bad, can) { var i = $('#upInfo'); if (!i) return; i.textCon
 function upRender() {
 var f = upGet('sublite_upfail'), last = S.set.upLast ? new Date(S.set.upLast).toLocaleString() : 'never';
 if (f && vNum(f) > vNum(VERSION)) upShow('Still on ' + VERSION + ' (needed ' + f + '). The phone kept the old copy. Press Check, then Update now to try again. If it fails again: close the app completely and open it again.', true, false);
+else if (UP && vNum(UP) > vNum(VERSION)) upShow(UP + ' is available (you have ' + VERSION + '). Your quotes are not touched. The app restarts once.', false, true);
 else upShow('You have ' + VERSION + '. Last checked: ' + last + '.', false, false);
 $('#upAuto').checked = S.set.upAuto !== false;
 var ios = isIos(), sa = standalone(), sr = $('#stRow'); sr.hidden = !ios; $('#stNote').textContent = sa ? 'Your quotes are stored inside this app icon (' + S.quotes.length + ' quotes). A Safari tab has its own separate copy, so quotes loaded in Safari are not here: import your backup file in this icon.' : 'You opened Subtext in a Safari tab. Safari erases a site\'s saved data after 7 days without a visit, and the Home Screen icon has its own separate storage, so quotes loaded here will not be in the icon. Add Subtext to the Home Screen, open that icon, and import your backup there.';
@@ -3376,14 +3440,14 @@ var lq = { tab: 'look', busy: false, drag: false };
 function lqW() { var w = +S.set.lqW; if (!(w >= 300)) w = 380; return Math.min(w, Math.round(window.innerWidth * 0.7)); }
 function lqRail() { var t = document.getElementById('tabs'); return t ? t.offsetWidth : 86; }
 function lqApply() { var b = document.body; b.classList.toggle('lqL', !!S.set.lqL); b.style.setProperty('--lqW', lqW() + 'px'); b.style.setProperty('--lqR', lqRail() + 'px'); b.classList.toggle('lqWide', lqW() >= 560); var r = document.getElementById('lqRs'); if (r) r.hidden = !(+S.set.lqW && +S.set.lqW !== 380); void b.offsetWidth; }
-function lqTabOf(t) { if (/Change quote|aloud|awake/i.test(t)) return 'timing'; if (/Text size|Word count/i.test(t)) return 'text'; if (/background|dot pattern|picture|Dim the|Blur/i.test(t)) return 'bg'; return 'look'; }
+function lqTabOf(t) { if (/^Screensaver/i.test(t)) return 'ss'; if (/Change quote|aloud|awake/i.test(t)) return 'timing'; if (/Text size|Word count/i.test(t)) return 'text'; if (/background|dot pattern|picture|Dim the|Blur/i.test(t)) return 'bg'; return 'look'; }
 function lqShowTab() {
 $$('#sheet .lqPg').forEach(function (g) { g.hidden = g.dataset.t !== lq.tab; });
 $$('#sheet .lqTabs button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.t === lq.tab); });
 }
 function lqBuild() {
 var sh = document.getElementById('sheet'); if (!sh || sh.querySelector('.lqTabs')) return;
-var g = { look: [], timing: [], text: [], bg: [] }, foot = [], cur = 'look', inFoot = false, x = sh.querySelector('.sheetX'), title = null, it = null;
+var g = { look: [], timing: [], text: [], bg: [], ss: [] }, foot = [], cur = 'look', inFoot = false, x = sh.querySelector('.sheetX'), title = null, it = null;
 [].slice.call(sh.children).forEach(function (n) {
 if (n === x) return;
 if (n.tagName === 'H3') { title = n; return; }
@@ -3397,9 +3461,9 @@ var ic = document.createElement('div'); ic.className = 'lqIc'; ic.innerHTML = '<
 var pv = document.createElement('div'); pv.className = 'lqPv'; pv.id = 'lqPv'; var L = lastBg || {}; if (L.image) { pv.style.backgroundImage = L.image; pv.style.backgroundSize = L.size; } pv.style.color = L.tone === 'light' ? '#14213a' : (L.tone === 'dark' ? '#fff' : 'var(--txt)');
 var sq = document.getElementById('sq'), tx = (sq && sq.textContent.trim()) || 'The best way to predict your future is to create it.'; pv.innerHTML = '<div class="lqPq">' + esc(clip(tx, 90)) + '</div><small id="lqAu"></small>'; sh.appendChild(pv); lq.pq = pv.querySelector('.lqPq'); var sa = document.getElementById('sa'), au = pv.querySelector('#lqAu'); if (sa && au) au.innerHTML = sa.innerHTML; lq.tx = tx; try { setQuoteText(lq.pq, lq.tx, effAnim()); } catch (_) {}
 var tb = document.createElement('div'); tb.className = 'lqTabs';
-[['look', 'Look'], ['timing', 'Timing'], ['text', 'Text'], ['bg', 'Background']].forEach(function (t) { var b = document.createElement('button'); b.type = 'button'; b.dataset.t = t[0]; b.textContent = t[1]; tb.appendChild(b); });
+[['look', 'Look'], ['timing', 'Timing'], ['text', 'Text'], ['bg', 'Background'], ['ss', 'Screensaver']].forEach(function (t) { var b = document.createElement('button'); b.type = 'button'; b.dataset.t = t[0]; b.textContent = t[1]; tb.appendChild(b); });
 sh.appendChild(tb);
-['look', 'timing', 'text', 'bg'].forEach(function (k) { var d = document.createElement('div'); d.className = 'lqPg'; d.dataset.t = k; g[k].forEach(function (n) { d.appendChild(n); }); sh.appendChild(d); });
+['look', 'timing', 'text', 'bg', 'ss'].forEach(function (k) { var d = document.createElement('div'); d.className = 'lqPg'; d.dataset.t = k; g[k].forEach(function (n) { d.appendChild(n); }); sh.appendChild(d); });
 var ft = document.createElement('div'); ft.className = 'lqFt'; foot.forEach(function (n) { ft.appendChild(n); }); sh.appendChild(ft);
 lqShowTab(); lqApply();
 }
