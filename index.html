@@ -495,6 +495,8 @@ body.wide #sheet .sxDanger{margin-top:4px;border-top:1px solid var(--line);borde
 body.wide #sheetBg.sxDl #sheet:not(.pkW),body.wide #sheetBg.sxCf #sheet{padding:0;display:flex;flex-direction:column;overflow:hidden;width:560px;max-width:92vw}body.wide #sheetBg.sxCf #sheet{width:400px}body.wide #sheetBg.sxDl #sheet.pkW{padding:0;display:flex;flex-direction:column;overflow:hidden}
 body.wide #sheet .sxHd{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);flex:none}body.wide #sheet .sxHd h3{margin:0;flex:1;font-size:var(--f16)}body.wide #sheet .sxHd .sheetX{position:static;float:none;margin:0;flex:none}
 body.wide #sheet .sxBd{padding:16px 18px;overflow-y:auto;flex:1;min-height:0}body.wide #sheet .sxFt{display:flex;gap:8px;justify-content:flex-end;padding:12px 18px;border-top:1px solid var(--line);background:var(--card2);flex:none;margin:0}body.wide #sheet .sxFt .btn{width:auto;flex:none;min-width:90px}
+body.wide #sheet .rlT{margin-top:8px}.rlH,.rlR{display:grid;grid-template-columns:26px minmax(0,1fr) 150px 190px;gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line)}.rlH{color:var(--mut);font-size:var(--f11);letter-spacing:.06em}.rlR{cursor:pointer}.rlR:hover{background:rgba(45,212,191,.08)}.rlW{color:var(--acc);font-size:var(--f12)}.rlCk{width:18px;height:18px;margin:0}
+body.wide #sheetBg.sxDl #sheet:has(.rlT){width:860px}
 </style>
 </head>
 <body>
@@ -608,7 +610,7 @@ body.wide #sheet .sxBd{padding:16px 18px;overflow-y:auto;flex:1;min-height:0}bod
 <script>
 (function () {
 'use strict';
-var VERSION = '0.52.6';
+var VERSION = '0.52.7';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -1831,7 +1833,7 @@ var STOPW = { about: 1, after: 1, again: 1, being: 1, because: 1, before: 1, cou
 function toks(t) { var m = String(t || '').toLowerCase().match(/[\p{L}\p{N}]+/gu) || [], o = []; m.forEach(function (w) { if ((hasRtl(w) ? w.length >= 3 : w.length >= 5) && !STOPW[w]) o.push(w); }); return o; }
 function related(id, n, strict) {
 var q = byId(id); if (!q) return { items: [], because: [] }; n = n || 20;
-var N = S.quotes.length, df = {}, tdf = {}, tk = {}, qt = {}, qw = {}, skip = { unverified: 1 };
+var N = S.quotes.length, df = {}, tdf = {}, tk = {}, qt = {}, qw = {}, skip = { unverified: 1, ai: 1 }; strict = strict !== false;
 (q.tags || []).forEach(function (t) { qt[t] = 1; }); toks(q.text).forEach(function (w) { qw[w] = 1; });
 S.quotes.forEach(function (x) { var seen = {}; toks(x.text).forEach(function (w) { seen[w] = 1; }); tk[x.id] = seen; Object.keys(seen).forEach(function (w) { df[w] = (df[w] || 0) + 1; }); (x.tags || []).forEach(function (t) { tdf[t] = (tdf[t] || 0) + 1; }); });
 var res = [], cnt = {};
@@ -3353,6 +3355,23 @@ var bg = $('#sheetBg'); if (!lxOn() || !bg || !bg.classList.contains('on') || bg
 if (e.key === 'Escape') { closeSheet(); e.preventDefault(); return; }
 if (bg.classList.contains('sxMenu') && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { var rs = $$('#sheet .srow'), i = rs.indexOf(document.activeElement); i = e.key === 'ArrowDown' ? Math.min(rs.length - 1, i + 1) : Math.max(0, i < 0 ? 0 : i - 1); if (rs[i]) rs[i].focus(); e.preventDefault(); }
 });
+var sxRS = relatedSheet;
+relatedSheet = function (id) {
+if (!lxOn()) return sxRS.apply(this, arguments);
+var q = byId(id); if (!q) return; var r = related(id, 20), it = r.items;
+var h = '<h3>More like this</h3><div class="mut" dir="auto">' + esc(clip(q.text, 120)) + (q.tags && q.tags.length ? ' ' + q.tags.filter(function (t) { return t !== 'ai' && t !== 'unverified'; }).slice(0, 4).map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('') : '') + '</div>';
+if (!it.length) h += '<p class="mut" style="padding:14px 0">No close matches yet. Add topics to your quotes to get matches.</p>';
+else h += '<div class="rlT"><div class="rlH"><span></span><span>QUOTE</span><span>AUTHOR</span><span>WHY IT MATCHES</span></div>' + it.map(function (x, i) { return '<div class="rlR" data-i="' + i + '"><input type="checkbox" class="rlCk" aria-label="Tick this quote"><span dir="auto">' + esc(clip(x.q.text, 110)) + '</span><span class="mut" dir="auto">' + esc(x.q.attribution || 'Unknown') + '</span><span class="rlW">' + esc(x.sh.length ? 'topic: ' + x.sh.slice(0, 3).join(', ') : 'words: ' + x.sw.slice(0, 3).join(', ')) + '</span></div>'; }).join('') + '</div>' +
+'<div class="row"><span class="mut" id="rlN" style="flex:1"></span><button class="btn" id="rlList" type="button">Add to list</button><button class="btn go" id="rlPlay" type="button"></button></div>';
+sheet(h, function (sh) {
+function ids() { var t = $$('.rlCk:checked', sh).map(function (c) { return it[+c.closest('.rlR').dataset.i].q.id; }); return t.length ? t : it.map(function (x) { return x.q.id; }); }
+function upd() { var n = $$('.rlCk:checked', sh).length; $('#rlN').textContent = n ? n + ' ticked of ' + it.length : it.length + (it.length === 1 ? ' match' : ' matches'); $('#rlPlay').innerHTML = ic('play') + (n ? ' Play ' + n + ' ticked' : ' Play all ' + it.length); }
+if (!it.length) return; upd();
+$$('.rlR', sh).forEach(function (r) { r.onclick = function (e) { if (e.target.classList.contains('rlCk')) { upd(); return; } closeSheet(); quoteSheet(it[+r.dataset.i].q.id); }; });
+$('#rlPlay').onclick = function () { var a = ids(); closeSheet(); S.set.src = { t: 'ids', ids: a, name: 'Like: ' + clip(q.text, 24) }; save(); stageId = null; hist = []; shownKey = ''; show('stage'); };
+$('#rlList').onclick = function () { var a = ids(); closeSheet(); selAddSheet(a); };
+});
+};
 var lq = { tab: 'look', busy: false, drag: false };
 function lqW() { var w = +S.set.lqW; if (!(w >= 300)) w = 380; return Math.min(w, Math.round(window.innerWidth * 0.7)); }
 function lqRail() { var t = document.getElementById('tabs'); return t ? t.offsetWidth : 86; }
