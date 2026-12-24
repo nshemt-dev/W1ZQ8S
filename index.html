@@ -498,7 +498,7 @@ body.wide #sheet .sxBd{padding:16px 18px;overflow-y:auto;flex:1;min-height:0}bod
 body.wide #sheet .rlT{margin-top:8px}.rlH,.rlR{display:grid;grid-template-columns:26px minmax(0,1fr) 150px 190px;gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line)}.rlH{color:var(--mut);font-size:var(--f11);letter-spacing:.06em}.rlR{cursor:pointer}.rlR:hover{background:rgba(45,212,191,.08)}.rlW{color:var(--acc);font-size:var(--f12)}.rlCk{width:18px;height:18px;margin:0}
 body.wide #sheetBg.sxDl #sheet:has(.rlT){width:860px}
 #ss{position:fixed;inset:0;z-index:9999;background:var(--bg);color:var(--txt);overflow:hidden;cursor:none;display:flex;align-items:center;justify-content:center}
-#ss[data-tone=dark]{color:#fff}#ss[data-tone=light]{color:#14213a}
+#ss[data-tone=dark]{--c0:#f5f0e1;--c1:#2dd4bf;--c2:#818cf8;color:#fff}#ss[data-tone=light]{--c0:#2a2230;--c1:#0d9488;--c2:#5b4bb0;color:#14213a}#ss[data-shift="1"] .wa{animation:hue 24s linear infinite}#ss[data-shift="2"] .wa{animation:hue 10s linear infinite}
 #ssBg{position:absolute;inset:0}
 #ssI{position:relative;width:76%;text-align:center;transition:opacity .7s ease,transform 20s ease-in-out}#ssI.out{opacity:0}
 #ssQ{font-size:clamp(24px,3.6vw,56px);font-weight:700;line-height:1.35;white-space:pre-wrap}
@@ -621,7 +621,7 @@ body.wide #lpSs{display:flex}#lpSs{display:none}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.52.9';
+var VERSION = '0.52.10';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -997,8 +997,9 @@ var s = S.set, h = '<h3>Auto-play and look</h3><div class="mut">Change quote eve
 (bgPic ? '<div class="mut" style="margin-top:8px">Dim the picture so the words stay readable</div><input id="dimR" type="range" min="0" max="80" step="5" value="' + (isNaN(+s.dim) ? 45 : +s.dim) + '"><div class="mut">Blur</div>' + pills('blur', [[0, 'None'], [1, 'Soft'], [2, 'Strong']], s.blur) : '') +
 '<div class="mut">Screensaver: change the quote every</div>' + pills('ssint', [[10, '10 s'], [20, '20 s'], [60, '1 min']], ssInt()) +
 '<div class="mut">Screensaver: also show (tick what you want)</div><div class="chips" style="flex-wrap:wrap">' + [['au', 'Author'], ['wc', 'Word count'], ['note', 'My note, if it has one'], ['top', 'Topics'], ['clk', 'Clock']].map(function (it) { return '<button class="chip" type="button" data-k="ssd" data-v="' + it[0] + '" aria-pressed="' + !!ssSet()[it[0]] + '">' + it[1] + '</button>'; }).join('') + '</div>' +
+'<div class="mut">Screensaver: what stops it</div>' + pills('ssmouse', [['click', 'Click, key or touch'], ['move', 'Also mouse movement']], S.set.ssMouse === 'move' ? 'move' : 'click') +
 '<div class="mut">Screensaver: quotes to show</div>' + pills('sssrc', [['play', 'What plays now'], ['all', 'All my quotes']], S.set.ssSrc === 'all' ? 'all' : 'play') +
-'<div style="margin-top:10px"><button class="btn go" id="ssGo" type="button">Start screensaver</button></div><div class="mut" style="font-size:12px">Full screen. Move the mouse, press a key or touch the screen to stop.</div>' +
+'<div style="margin-top:10px"><button class="btn go" id="ssGo" type="button">Start screensaver</button></div><div class="mut" style="font-size:12px">Full screen. Click, press a key or touch the screen to stop (mouse movement only if you choose it).</div>' +
 '<div class="mut" style="margin-top:12px">Not happy with the look?</div><button class="btn sm" id="psReset" type="button">Reset to the plain original look</button>' +
 '<div style="margin-top:12px"><button class="btn go" id="psDone" type="button">Done</button></div>';
 sheet(h, function (sh) {
@@ -1007,7 +1008,7 @@ var k = b.dataset.k, v = b.dataset.v;
 if (k === 'timer') setTimer(v); else if (k === 'anim') { S.set.anim = v; shownKey = ''; } else if (k === 'speak') S.set.speak = v === '1'; else if (k === 'awake') { S.set.awake = v === '1'; wakeSync(); }
 else if (k === 'motion') { S.set.motion = v === '1'; shownKey = ''; } else if (k === 'size') S.set.size = +v; else if (k === 'tcol') { S.set.tcol = v; shownKey = ''; } else if (k === 'shift') { S.set.shift = +v; shownKey = ''; }
 else if (k === 'wcs') S.set.wcStage = v === '1'; else if (k === 'pat') S.set.pat = v === '1'; else if (k === 'blur') S.set.blur = +v;
-else if (k === 'ssint') S.set.ssInt = +v; else if (k === 'sssrc') S.set.ssSrc = v; else if (k === 'ssd') { var sd = ssSet(); sd[v] = sd[v] ? 0 : 1; }
+else if (k === 'ssint') S.set.ssInt = +v; else if (k === 'ssmouse') S.set.ssMouse = v; else if (k === 'sssrc') S.set.ssSrc = v; else if (k === 'ssd') { var sd = ssSet(); sd[v] = sd[v] ? 0 : 1; }
 else if (k === 'bg') { if (v === 'photo' && !bgPic) { $('#bgFile').click(); return; } S.set.bg = v; }
 save(); applyLook(); if (k === 'anim' || k === 'tcol' || k === 'shift' || k === 'wcs' || k === 'motion') { if (k === 'wcs') shownKey = ''; renderStage(); } draw();
 }; });
@@ -1043,7 +1044,7 @@ var c = a.filter(function (q) { return q.id !== ss.id; }); if (!c.length) c = a;
 function ssClock() { var e = $('#ssC'); if (!e) return; var d = new Date(), h = d.getHours(), m = d.getMinutes(); e.textContent = (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m; }
 function ssFill(q) {
 var d = ssSet(), n = d.note ? notesOf(q.id) : [], w = wordsOf(q.text), bits = [];
-$('#ssQ').textContent = q.text; $('#ssA').textContent = d.au ? (q.attribution || '') : '';
+var sq = $('#ssQ'); sq.dir = 'auto'; setQuoteText(sq, q.text, effAnim()); $('#ssA').textContent = d.au ? (q.attribution || '') : '';
 if (d.wc) bits.push(w + (w === 1 ? ' word' : ' words')); if (d.top && (q.tags || []).length) bits.push(q.tags.join(', '));
 $('#ssD').textContent = bits.join(' \u00b7 '); $('#ssN').textContent = n.length ? clip(n[0].t, 160) : '';
 var i = $('#ssI'); i.style.transform = 'translate(' + (Math.random() * 8 - 4).toFixed(1) + 'vw,' + (Math.random() * 6 - 3).toFixed(1) + 'vh)';
@@ -1061,14 +1062,14 @@ try { wakeSync(); timerSync(); } catch (_) {}
 }
 function ssEv(e) {
 if (!ssOn || Date.now() - ss.t0 < 900) return;
-if (e.type === 'mousemove') { if (Math.abs(e.clientX - ss.x) + Math.abs(e.clientY - ss.y) < 8) { if (!ss.x && !ss.y) { ss.x = e.clientX; ss.y = e.clientY; } return; } }
+if (e.type === 'mousemove' || e.type === 'wheel') { if (S.set.ssMouse !== 'move') return; if (e.type === 'wheel') { e.preventDefault(); ssExit(); return; } if (Math.abs(e.clientX - ss.x) + Math.abs(e.clientY - ss.y) < 8) { if (!ss.x && !ss.y) { ss.x = e.clientX; ss.y = e.clientY; } return; } }
 e.preventDefault(); e.stopPropagation(); ssExit();
 }
 function ssStart() {
 if (ssOn) return; if (!S.quotes.length) { toast('Add some quotes first'); return; }
 var q = ssPickQ(), L = lastBg || {}, d = document.createElement('div'); d.id = 'ss'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Screensaver');
-d.setAttribute('data-tone', L.tone || 'theme');
-d.innerHTML = '<div id="ssBg"></div><div id="ssI"><div id="ssQ" dir="auto"></div><div id="ssA" dir="auto"></div><div id="ssD"></div><div id="ssN" dir="auto"></div></div><div id="ssC"></div><div id="ssH">Move the mouse or touch the screen to exit</div>';
+d.setAttribute('data-tone', L.tone || 'theme'); d.setAttribute('data-shift', String(effShift()));
+d.innerHTML = '<div id="ssBg"></div><div id="ssI"><div id="ssQ" dir="auto"></div><div id="ssA" dir="auto"></div><div id="ssD"></div><div id="ssN" dir="auto"></div></div><div id="ssC"></div><div id="ssH">'+(S.set.ssMouse==='move'?'Move the mouse, click, press a key or touch to exit':'Click, press a key or touch to exit')+'</div>';
 document.body.appendChild(d); var b = $('#ssBg'); if (L.image) { b.style.backgroundImage = L.image; b.style.backgroundSize = L.size; if (L.filter && L.filter !== 'none') { b.style.filter = L.filter; b.style.inset = '-24px'; } }
 ssOn = true; ss.id = q.id; ss.t0 = Date.now(); ss.x = 0; ss.y = 0; ssFill(q); ssClock(); $('#ssC').hidden = !ssSet().clk; document.body.classList.add('ssOn');
 try { var ssx = window.speechSynthesis; if (ssx) ssx.cancel(); } catch (_) {}
