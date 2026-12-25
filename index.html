@@ -621,7 +621,7 @@ body.wide #lpSs{display:flex}#lpSs{display:none}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.52.10';
+var VERSION = '0.52.11';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -728,8 +728,8 @@ function listById(id) { for (var i = 0; i < S.lists.length; i++) if (S.lists[i].
 function listByName(n) { var k = norm(n); for (var i = 0; i < S.lists.length; i++) if (norm(S.lists[i].name) === k) return S.lists[i]; return null; }
 function findText(t, exceptId) { var k = norm(t); for (var i = 0; i < S.quotes.length; i++) if (S.quotes[i].id !== exceptId && norm(S.quotes[i].text) === k) return S.quotes[i]; return null; }
 function parseTags(s) { return String(s || '').split(/[,;\n]/).map(function (x) { return x.trim().toLowerCase().replace(/^#/, ''); }).filter(function (x, i, a) { return x && a.indexOf(x) === i; }); }
-function authors() { var m = {}; S.quotes.forEach(function (q) { var a = q.attribution || 'Unknown'; m[a] = (m[a] || 0) + 1; }); return Object.keys(m).sort(function (a, b) { return a.localeCompare(b); }).map(function (a) { return [a, m[a]]; }); }
-function topics() { var m = {}; S.quotes.forEach(function (q) { (q.tags || []).forEach(function (t) { m[t] = (m[t] || 0) + 1; }); }); return Object.keys(m).sort().map(function (t) { return [t, m[t]]; }); }
+function authors(src) { var m = {}; (src || S.quotes).forEach(function (q) { var a = q.attribution || 'Unknown'; m[a] = (m[a] || 0) + 1; }); return Object.keys(m).sort(function (a, b) { return a.localeCompare(b); }).map(function (a) { return [a, m[a]]; }); }
+function topics(src) { var m = {}; (src || S.quotes).forEach(function (q) { (q.tags || []).forEach(function (t) { m[t] = (m[t] || 0) + 1; }); }); return Object.keys(m).sort().map(function (t) { return [t, m[t]]; }); }
 function plain(q) { return '"' + q.text + '" - ' + (q.attribution || 'Unknown'); }
 var cur = 'stage';
 var prevView = 'stage'; var HINTC = 0; var LFO = false;
@@ -1101,13 +1101,18 @@ a = a.filter(function (q) { return hit[q.id] || norm(q.text + ' ' + q.attributio
 if (rank) a = a.map(function (q, i) { return [rk[q.id] === undefined ? 1e9 : rk[q.id], i, q]; }).sort(function (x, y) { return x[0] - y[0] || x[1] - y[1]; }).map(function (z) { return z[2]; });
 return a;
 }
-function libItems() {
+function keepSel(a, v) { if (v && !a.some(function (x) { return x[0] === v; })) a.push([v, 0]); return a; }
+function libItems() { return libFilt(libBase()); }
+function libBase() {
 var a = S.quotes;
 if (L.filter === 'fav') a = a.filter(function (q) { return q.favorite; });
 if (L.filter === 'notes') a = a.filter(function (q) { return notesOf(q.id).length; });
 if (L.filter === 'tr') a = a.filter(function (q) { return trList(q).length; });
 if (L.filter === 'lists' && L.list) { var l = listById(L.list), ids = {}; (l ? l.ids : []).forEach(function (i) { ids[i] = 1; }); a = a.filter(function (q) { return ids[q.id]; }); }
 else if (L.filter === 'lists') { var any = {}; S.lists.forEach(function (l2) { l2.ids.forEach(function (i) { any[i] = 1; }); }); a = a.filter(function (q) { return any[q.id]; }); }
+return a;
+}
+function libFilt(a) {
 if (L.author) a = a.filter(function (q) { return (q.attribution || 'Unknown') === L.author; });
 if (L.tag) a = a.filter(function (q) { return (q.tags || []).indexOf(L.tag) >= 0; });
 if (L.q) a = qMatch(a, L.q, L.wide, !L.sort);
@@ -1133,8 +1138,8 @@ $('#libAct').hidden = !ax.length; $('#libAct').innerHTML = ax.map(function (c) {
 $$('#libAct [data-x]').forEach(function (b) { b.onclick = function () { var x = b.dataset.x; if (x === 'all' || x === 'author') L.author = ''; if (x === 'all' || x === 'tag') L.tag = ''; if (x === 'all' || x === 'len') { L.min = 0; L.max = 0; } if (x === 'all' || x === 'sort') L.sort = ''; if (x === 'all') { L.q = ''; L.wide = false; $('#libSearch').value = ''; } L.limit = 60; renderLib(); }; }); var sn = libItems().length; $('#libShow').textContent = 'Show ' + sn.toLocaleString('en-US') + (sn === 1 ? ' quote' : ' quotes');
 $('#libLen').textContent = 'Quote length: ' + (L.min || L.max ? lenText(L.min, L.max).replace(' words', '').toLowerCase() : 'any'); $('#libLen').setAttribute('aria-pressed', !!(L.min || L.max)); $('#libSort').value = L.sort;
 if (showFilters) {
-$('#libSel').innerHTML = '<select id="selAuth" aria-label="Author"><option value="">All authors</option>' + authors().map(function (a) { return '<option value="' + esc(a[0]) + '"' + (L.author === a[0] ? ' selected' : '') + '>' + esc(a[0]) + ' (' + a[1] + ')</option>'; }).join('') + '</select>' +
-'<select id="selTag" aria-label="Topic"><option value="">All topics</option>' + topics().map(function (a) { return '<option value="' + esc(a[0]) + '"' + (L.tag === a[0] ? ' selected' : '') + '>' + esc(a[0]) + ' (' + a[1] + ')</option>'; }).join('') + '</select>';
+$('#libSel').innerHTML = '<select id="selAuth" aria-label="Author"><option value="">All authors</option>' + keepSel(authors(libBase()), L.author).map(function (a) { return '<option value="' + esc(a[0]) + '"' + (L.author === a[0] ? ' selected' : '') + '>' + esc(a[0]) + ' (' + a[1] + ')</option>'; }).join('') + '</select>' +
+'<select id="selTag" aria-label="Topic"><option value="">All topics</option>' + keepSel(topics(libBase()), L.tag).map(function (a) { return '<option value="' + esc(a[0]) + '"' + (L.tag === a[0] ? ' selected' : '') + '>' + esc(a[0]) + ' (' + a[1] + ')</option>'; }).join('') + '</select>';
 $('#selAuth').onchange = function (e) { L.author = e.target.value; L.limit = 60; renderLib(); };
 $('#selTag').onchange = function (e) { L.tag = e.target.value; L.limit = 60; renderLib(); };
 }
@@ -3194,7 +3199,7 @@ var plain = L.filter === 'all' && !L.author && !L.min && !L.max && !L.tag, st = 
 function row(k, label, n, on) { return '<button type="button" class="lwf' + (on ? ' on' : '') + '" data-k="' + esc(k) + '"><span>' + esc(clip(label, 26)) + '</span><span class="mut">' + n + '</span></button>'; }
 var h = row('all', 'All quotes', S.quotes.length, plain) + row('fav', 'Favorites', favN, L.filter === 'fav') + row('notes', 'With notes', noteN, L.filter === 'notes') + row('tr', 'Translated', trN, L.filter === 'tr');
 h += lwGrp('Lists', row('l:', 'All lists', S.lists.length, L.filter === 'lists' && !L.list) + (S.lists.length ? S.lists.map(function (l) { return row('l:' + l.id, l.name, l.ids.length, L.filter === 'lists' && L.list === l.id); }).join('') : '<div class="mut lwn">No lists yet</div>') + '<button type="button" class="lwm" data-k="newlist">+ New list</button>');
-var all = authors().sort(function (a, b) { return b[1] - a[1] || a[0].localeCompare(b[0]); }), q = norm(lw.aq), al = q ? all.filter(function (a) { return norm(a[0]).indexOf(q) >= 0; }) : all, shown = lw.amore || q ? al : al.slice(0, 4);
+var all = authors(libBase()).sort(function (a, b) { return b[1] - a[1] || a[0].localeCompare(b[0]); }), q = norm(lw.aq), al = q ? all.filter(function (a) { return norm(a[0]).indexOf(q) >= 0; }) : all, shown = lw.amore || q ? al : al.slice(0, 4);
 h += lwGrp('Authors', '<input type="text" class="lwgs" id="lwAq" placeholder="Find an author..." aria-label="Find an author" value="' + esc(lw.aq) + '">' + shown.map(function (a) { return row('a:' + a[0], a[0], a[1], L.author === a[0]); }).join('') + (!lw.amore && !q && al.length > 4 ? '<button type="button" class="lwm" data-k="amore">Show all ' + al.length + ' authors</button>' : lw.amore ? '<button type="button" class="lwm" data-k="aless">Show fewer</button>' : ''));
 var pre = (L.max === 10 && !L.min) || (L.min === 11 && L.max === 25) || (L.min === 26 && !L.max), cus = (L.min || L.max) && !pre;
 h += lwGrp('Length', row('len:0:10', 'Up to 10 words', '', L.max === 10 && !L.min) + row('len:11:25', '11 to 25 words', '', L.min === 11 && L.max === 25) + row('len:26:0', 'Over 25 words', '', L.min === 26 && !L.max) + '<div class="lwlen' + (cus ? ' on' : '') + '"><span class="mut">Your own</span><input type="number" min="0" id="lwMin" placeholder="from" aria-label="From words" value="' + (cus && L.min ? L.min : '') + '"><span class="mut">to</span><input type="number" min="0" id="lwMax" placeholder="to" aria-label="To words" value="' + (cus && L.max ? L.max : '') + '"><button type="button" class="lwm" id="lwLenGo">Set</button></div>');
