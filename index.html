@@ -508,6 +508,7 @@ body.wide #sheetBg.sxDl #sheet:has(.rlT){width:860px}
 #ssC{position:absolute;right:28px;bottom:20px;font-size:clamp(24px,2.6vw,40px);font-weight:300;opacity:.7}#ssC[hidden]{display:none}
 #ssH{position:absolute;left:0;right:0;bottom:18px;text-align:center;font-size:var(--f13);opacity:.6;transition:opacity 1s}#ssH.off{opacity:0}
 body.wide #lpSs{display:flex}#lpSs{display:none}
+#lfScope{margin:8px 0 4px;padding:8px 12px;border-radius:10px;background:var(--card2);font-size:var(--f14)}#lfScope small{display:block;margin-top:2px;font-size:var(--f12);color:var(--mut)}#lfScope button{background:none;border:0;padding:0;min-height:0;color:var(--acc);text-decoration:underline;font:inherit;cursor:pointer}
 </style>
 </head>
 <body>
@@ -544,7 +545,7 @@ body.wide #lpSs{display:flex}#lpSs{display:none}
       <div class="chips" id="libChips"></div>
       <div class="chips" id="libAct" hidden></div>
     </div>
-    <div id="libFSheet" hidden><div class="lfBox"><b style="font-size:18px">Filter</b>
+    <div id="libFSheet" hidden><div class="lfBox"><b style="font-size:18px">Filter</b><div id="lfScope"></div>
       <div class="sel2" id="libSel"></div>
       <div class="sel2" id="libLenRow"><button class="chip" id="libLen" type="button" aria-pressed="false" style="width:100%">Length: any</button><select id="libSort" aria-label="Sort"><option value="">Sort: as added</option><option value="auth">Author A to Z</option><option value="short">Shortest first</option><option value="long">Longest first</option></select></div>
       <div class="row" style="margin-top:12px"><button class="btn grow" id="libReset" type="button">Reset</button><button class="btn go" id="libShow" type="button" style="flex:2">Show</button></div></div></div>
@@ -621,7 +622,7 @@ body.wide #lpSs{display:flex}#lpSs{display:none}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.52.11';
+var VERSION = '0.52.12';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -1137,6 +1138,7 @@ var ax = []; if (L.author) ax.push(['author', 'Author: ' + clip(L.author, 22)]);
 $('#libAct').hidden = !ax.length; $('#libAct').innerHTML = ax.map(function (c) { return '<button class="chip fon" type="button" data-x="' + c[0] + '" aria-label="Remove filter ' + esc(c[1]) + '">' + esc(c[1]) + ' &#10005;</button>'; }).join('') + (ax.length ? '<button class="fclr" type="button" data-x="all">Clear all</button>' : '');
 $$('#libAct [data-x]').forEach(function (b) { b.onclick = function () { var x = b.dataset.x; if (x === 'all' || x === 'author') L.author = ''; if (x === 'all' || x === 'tag') L.tag = ''; if (x === 'all' || x === 'len') { L.min = 0; L.max = 0; } if (x === 'all' || x === 'sort') L.sort = ''; if (x === 'all') { L.q = ''; L.wide = false; $('#libSearch').value = ''; } L.limit = 60; renderLib(); }; }); var sn = libItems().length; $('#libShow').textContent = 'Show ' + sn.toLocaleString('en-US') + (sn === 1 ? ' quote' : ' quotes');
 $('#libLen').textContent = 'Quote length: ' + (L.min || L.max ? lenText(L.min, L.max).replace(' words', '').toLowerCase() : 'any'); $('#libLen').setAttribute('aria-pressed', !!(L.min || L.max)); $('#libSort').value = L.sort;
+var sc = $('#lfScope'); if (sc) { var nmv = L.filter === 'fav' ? 'Favorites' : L.filter === 'notes' ? 'With notes' : L.filter === 'tr' ? 'Translated' : L.filter === 'lists' ? (L.list && listById(L.list) ? listById(L.list).name : 'All lists') : 'All quotes', bn = libBase().length; sc.innerHTML = '<span class="mut">Filtering inside</span> <b>' + esc(clip(nmv, 24)) + '</b> &middot; ' + bn.toLocaleString('en-US') + ' quotes' + (L.filter !== 'all' ? '<small>Authors and topics below are only those in ' + esc(clip(nmv, 24)) + '. <button type="button" id="lfAll">Show all quotes</button></small>' : ''); var la = $('#lfAll'); if (la) la.onclick = function () { L.filter = 'all'; L.list = ''; L.limit = 60; renderLib(); }; }
 if (showFilters) {
 $('#libSel').innerHTML = '<select id="selAuth" aria-label="Author"><option value="">All authors</option>' + keepSel(authors(libBase()), L.author).map(function (a) { return '<option value="' + esc(a[0]) + '"' + (L.author === a[0] ? ' selected' : '') + '>' + esc(a[0]) + ' (' + a[1] + ')</option>'; }).join('') + '</select>' +
 '<select id="selTag" aria-label="Topic"><option value="">All topics</option>' + keepSel(topics(libBase()), L.tag).map(function (a) { return '<option value="' + esc(a[0]) + '"' + (L.tag === a[0] ? ' selected' : '') + '>' + esc(a[0]) + ' (' + a[1] + ')</option>'; }).join('') + '</select>';
