@@ -509,6 +509,17 @@ body.wide #sheetBg.sxDl #sheet:has(.rlT){width:860px}
 #ssH{position:absolute;left:0;right:0;bottom:18px;text-align:center;font-size:var(--f13);opacity:.6;transition:opacity 1s}#ssH.off{opacity:0}
 body.wide #lpSs{display:flex}#lpSs{display:none}
 #lfScope{margin:8px 0 4px;padding:8px 12px;border-radius:10px;background:var(--card2);font-size:var(--f14)}#lfScope small{display:block;margin-top:2px;font-size:var(--f12);color:var(--mut)}#lfScope button{background:none;border:0;padding:0;min-height:0;color:var(--acc);text-decoration:underline;font:inherit;cursor:pointer}
+
+/* Insights (0.53.0, mockup 95) */
+#gInsights{display:none}body.wide #gInsights.lmShow{display:block}body.wide #v-more #insRow{display:none}
+.ins .insTop{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}.ins .insTitle{margin:0;font-size:var(--f20)}.ins .insSp{flex:1}.insW{display:flex;gap:8px;flex-wrap:wrap}.ins:not(.wide) .insSp{display:none}.ins:not(.wide) .insW{flex-basis:100%}
+.insK{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.insK>div{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px 12px}.insK b{display:block;font-size:var(--f24)}.insK span{color:var(--mut);font-size:var(--f12)}
+.insCols{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.insBox{min-width:0;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px}.insBox .lbl{font-size:var(--f11);letter-spacing:.08em;color:var(--mut);margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+.insRow{display:grid;grid-template-columns:minmax(80px,120px) 1fr 34px;gap:8px;align-items:center;width:100%;background:none;border:0;color:var(--txt);padding:6px 0;min-height:0;text-align:left;font:inherit;cursor:pointer}.insN{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.insB{height:9px;border-radius:5px;background:rgba(255,255,255,.08);display:block}.insB i{display:block;height:100%;border-radius:5px;background:var(--acc)}.insC{color:var(--mut);text-align:right}
+.insMore{background:none;border:0;padding:4px 0;min-height:0;color:var(--acc);font:inherit;cursor:pointer;text-decoration:underline}
+.insNv{display:block;width:100%;background:none;border:0;border-bottom:1px solid var(--line);color:var(--txt);padding:7px 0;min-height:0;text-align:left;font:inherit;cursor:pointer}.insNv span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.insNv small{color:var(--mut)}
+.insFoot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}.insFoot .mut{font-size:var(--f12)}
+body.wide .ins.wide .insK{grid-template-columns:repeat(4,1fr)}body.wide .ins.wide .insCols{grid-template-columns:repeat(3,minmax(0,1fr))}
 </style>
 </head>
 <body>
@@ -571,14 +582,16 @@ body.wide #lpSs{display:flex}#lpSs{display:none}
   <section id="v-more" class="view" hidden>
     <div class="top" style="padding-left:0;padding-right:0"><button class="btn sm backBtn" type="button" aria-label="Back" data-ic="back"></button><h1>More</h1></div>
         <div class="mrow upc"><b>Updates</b><i id="upDot" hidden></i><div class="mut" id="upInfo"></div><div class="row" style="margin-top:8px"><button id="upBtn" class="btn" type="button">Check for updates</button><button id="upDo" class="btn go" type="button" hidden>Update now</button></div><label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="upAuto"> Check when I open the app (once a day)</label></div>
-    <details class="mg" id="gQuotes"><summary>Your quotes<span>Import, Back up, Duplicates, Notes</span></summary>
+    <details class="mg" id="gQuotes"><summary>Your quotes<span>Import, Back up, Duplicates, Notes, Insights</span></summary>
       <div class="mrow"><b>Import quotes</b><div class="mut">From one or several Subtext JSON files. It merges: nothing you have is overwritten.</div><div style="margin-top:8px"><label class="btn" for="impFile" style="margin:0;color:var(--txt)">Choose files</label><input id="impFile" type="file" multiple accept=".json,application/json,text/plain" style="display:none"></div></div>
       <div class="mrow"><b>Back up my quotes</b><div class="mut" id="bkStatus"></div><div class="row" style="margin-top:8px"><button id="exDl" class="btn go" type="button">Download file</button><button id="exSh" class="btn" type="button">Share file</button></div></div>
       <div class="mrow"><b>Find duplicates</b><div class="mut">Finds copies and near-copies of a quote. You review each group and choose which to keep.</div><div style="margin-top:8px"><button id="dupBtn" class="btn" type="button">Find duplicates...</button></div></div>
       <div class="mrow"><b>Clean up</b><div class="mut">Find long passages, quotes already inside a longer one, and very short lines. For one author or everything. You choose what to remove.</div><div style="margin-top:8px"><button id="cleanBtn" class="btn" type="button">Clean up...</button></div></div>
       <div class="mrow"><b>Reflection notes</b><div class="mut" id="notesTxt"></div><div class="row" style="margin-top:8px"><button id="dayBtn" class="btn" type="button">This day</button><button id="notesBtn" class="btn" type="button">All notes</button></div></div>
+      <div class="mrow" id="insRow"><b>Insights</b><div class="mut">What was shown, top authors and topics, quotes never shown. Counted on this device only.</div><div style="margin-top:8px"><button id="insBtn" class="btn" type="button">Open Insights</button></div></div>
       <div class="mrow" id="stRow" hidden><b>Where your quotes live</b><div class="mut" id="stNote"></div></div>
     </details>
+    <div id="gInsights" hidden></div>
     <details class="mg" id="gLook"><summary>Look and feel<span>Theme, Icons, Stage look</span></summary>
       <div class="mrow"><b>Theme</b><div class="seg" style="margin-top:8px" id="themeSeg"><button type="button" data-th="auto">Auto</button><button type="button" data-th="dark">Dark</button><button type="button" data-th="light">Light</button></div></div>
       <div class="mrow"><b>Front screen icons</b><div class="mut">Choose which 5 buttons show under the quote. Translate is on by default; Share is in the quote menu.</div><div style="margin-top:8px"><button id="icBtn" class="btn" type="button">Choose icons</button></div></div>
@@ -622,8 +635,8 @@ body.wide #lpSs{display:flex}#lpSs{display:none}
 <script>
 (function () {
 'use strict';
-var VERSION = '0.52.12';
-var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1' };
+var VERSION = '0.53.0';
+var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1', i: 'sublite_insights_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
 function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
@@ -1973,7 +1986,7 @@ var acc = 0, ids = []; shuf(moodPool()).forEach(function (q) { var d = 4 + words
 }
 function surprisePick(n) { return moodPool().map(function (q) { return { id: q.id, k: (S.seen[q.id] || 0) + Math.random() * 0.9 }; }).sort(function (a, b) { return a.k - b.k; }).slice(0, n || 30).map(function (x) { return x.id; }); }
 var seenT = 0;
-function seenBump(id) { S.seen[id] = (S.seen[id] || 0) + 1; clearTimeout(seenT); seenT = setTimeout(function () { sset(K.sn, S.seen); }, 2500); }
+function seenBump(id) { if (S.set.insOff) return; try { inTally(id); } catch (_) {} S.seen[id] = (S.seen[id] || 0) + 1; clearTimeout(seenT); seenT = setTimeout(function () { sset(K.sn, S.seen); }, 2500); }
 function playIds(ids, name, mood) {
 if (!ids.length) { toast('No quotes matched. Add topics to your quotes or edit this mood.'); return; }
 closeSheet(); S.set.src = { t: 'ids', ids: ids, name: name, mood: mood || '' }; save(); stageId = null; hist = []; shownKey = ''; show('stage'); toast('Playing ' + ids.length + ' quotes: ' + name);
@@ -3496,13 +3509,13 @@ if (t.id === 'lqSwap') { S.set.lqL = !S.set.lqL; save(); lqApply(); } else if (t
 window.addEventListener('resize', function () { if (document.body.classList.contains('sideOn')) lqApply(); });
 window.lqState = function () { return { tab: lq.tab, w: lqW(), left: !!S.set.lqL }; };
 })();
-var LM = [['ov', 'Overview'], ['gQuotes', 'Your quotes'], ['gSearch', 'Search'], ['gSync', 'Sync (advanced)'], ['gApp', 'App'], ['upc', 'Updates'], ['gDanger', 'Danger zone']], lmCur = 'ov', lmUpOpen = false;
+var LM = [['ov', 'Overview'], ['gQuotes', 'Your quotes'], ['gInsights', 'Insights'], ['gSearch', 'Search'], ['gSync', 'Sync (advanced)'], ['gApp', 'App'], ['upc', 'Updates'], ['gDanger', 'Danger zone']], lmCur = 'ov', lmUpOpen = false;
 function lmEl(k) { return k === 'ov' ? $('#lmOv') : k === 'upc' ? $('#v-more .upc') : $('#' + k); }
 function lmShow() {
 var v = $('#v-more'); if (!v || !$('#lmNav')) return; var w = document.body.classList.contains('wide'), cur = lmEl(lmCur);
 [].slice.call(v.children).forEach(function (c) { if (c.id === 'lmNav') return; if (c.id === 'lmBk') { c.hidden = !w || lmCur === 'ov'; return; } var on = !w || c === cur; c.hidden = !on; c.classList.toggle('lmShow', w && on); });
 $$('#lmNav button').forEach(function (b) { b.setAttribute('aria-current', b.dataset.k === lmCur); });
-v.setAttribute('data-lm', lmCur);
+v.setAttribute('data-lm', lmCur); if (w && lmCur === 'gInsights' && window.insPaint) insPaint();
 }
 function lmGo(k) { if (k === 'stage') { var b = $('#stSet'); if (b) b.click(); return; } lmCur = k; lmRender(); lmShow(); }
 function lmTile(k, v, sub, ctl) { return '<div class="lmT"><span class="lmK">' + k + '</span><span class="lmV">' + v + '</span><small>' + sub + '</small>' + ctl + '</div>'; }
@@ -3546,12 +3559,79 @@ var ui = document.getElementById('upInfo'), ud = document.getElementById('upDo')
 if (window.MutationObserver) new MutationObserver(function () { if (!document.body.classList.contains('wide')) lmShow(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 window.lmState = function () { return { cur: lmCur }; }; window.lmGo = lmGo;
 })();
+var INC = null, INT = 0, INW = 30, INMORE = { a: false, t: false };
+function inLoad() { if (INC) return INC; var v = sget(K.i, null); INC = v && typeof v === 'object' && !Array.isArray(v) && v.d && typeof v.d === 'object' ? v : { d: {} }; return INC; }
+function inDay(t) { var d = new Date(t); function z(n) { return (n < 10 ? '0' : '') + n; } return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); }
+function inSave() { clearTimeout(INT); INT = setTimeout(function () { sset(K.i, inLoad()); }, 2500); }
+function inTally(id) {
+if (S.set.insOff) return; var c = inLoad(), k = inDay(Date.now()), day = c.d[k] || (c.d[k] = {}); day[id] = (day[id] || 0) + 1;
+var keep = inDay(Date.now() - 60 * 864e5); Object.keys(c.d).forEach(function (x) { if (x < keep) delete c.d[x]; }); inSave();
+}
+function inPurge() {
+var has = {}; S.quotes.forEach(function (q) { has[q.id] = 1; }); var c = inLoad(), ch = false, sc = false;
+Object.keys(c.d).forEach(function (k) { var day = c.d[k]; Object.keys(day).forEach(function (id) { if (!has[id]) { delete day[id]; ch = true; } }); if (!Object.keys(day).length) { delete c.d[k]; ch = true; } });
+Object.keys(S.seen).forEach(function (id) { if (!has[id]) { delete S.seen[id]; sc = true; } });
+if (ch) sset(K.i, c); if (sc) sset(K.sn, S.seen);
+}
+function inCounts(win) {
+var out = {}, byId = {}; S.quotes.forEach(function (q) { byId[q.id] = q; });
+if (!win) { Object.keys(S.seen).forEach(function (id) { if (byId[id] && S.seen[id] > 0) out[id] = S.seen[id]; }); return out; }
+var from = inDay(Date.now() - (win - 1) * 864e5), d = inLoad().d;
+Object.keys(d).forEach(function (k) { if (k < from) return; Object.keys(d[k]).forEach(function (id) { if (byId[id]) out[id] = (out[id] || 0) + d[k][id]; }); });
+return out;
+}
+function inStats(win) {
+var cn = inCounts(win), ids = Object.keys(cn), byId = {}; S.quotes.forEach(function (q) { byId[q.id] = q; });
+var shown = 0, au = {}, tg = {}, skip = { unverified: 1, ai: 1 };
+ids.forEach(function (id) { var q = byId[id], n = cn[id]; shown += n; var a = q.attribution || 'Unknown'; au[a] = (au[a] || 0) + n; (q.tags || []).forEach(function (t) { if (t && !skip[String(t).toLowerCase()]) tg[t] = (tg[t] || 0) + n; }); });
+function top(o) { return Object.keys(o).map(function (k) { return [k, o[k]]; }).sort(function (a, b) { return b[1] - a[1] || (a[0] < b[0] ? -1 : 1); }); }
+var fav = S.quotes.filter(function (q) { return q.favorite; }).length, N = S.quotes.length;
+var never = S.quotes.filter(function (q) { return !(S.seen[q.id] > 0); });
+return { shown: shown, diff: ids.length, favPct: N ? Math.round(fav * 100 / N) : 0, never: never, authors: top(au), topics: top(tg), N: N };
+}
+function inList(title, rows, key, more, n) {
+var max = rows.length ? rows[0][1] : 1, vis = more ? rows.slice(0, 15) : rows.slice(0, n);
+var h = '<div class="insBox"><div class="lbl">' + title + '</div>';
+if (!rows.length) h += '<div class="mut">Nothing yet. This fills up as quotes are shown.</div>';
+vis.forEach(function (r) { h += '<button type="button" class="insRow" data-' + key + '="' + esc(r[0]) + '"><span class="insN">' + esc(r[0]) + '</span><span class="insB"><i style="width:' + Math.max(4, Math.round(r[1] * 100 / max)) + '%"></i></span><span class="insC">' + r[1] + '</span></button>'; });
+if (rows.length > n) h += '<button type="button" class="insMore" data-more="' + key + '">' + (more ? 'Show less' : 'Show more') + '</button>';
+return h + '</div>';
+}
+function insHtml(wide) {
+var st = inStats(INW), n = wide ? 6 : 5, off = !!S.set.insOff;
+var h = '<div class="insTop"><h2 class="insTitle">Insights</h2><span class="mut">only on this device</span><span class="insSp"></span><span class="insW">' + [[7, '7 days'], [30, '30 days'], [0, 'All time']].map(function (w) { return '<button type="button" class="chip" data-w="' + w[0] + '" aria-pressed="' + (INW === w[0]) + '">' + w[1] + '</button>'; }).join('') + '</span></div>';
+h += '<div class="insK"><div><b>' + st.shown.toLocaleString('en-US') + '</b><span>quotes shown</span></div><div><b>' + st.diff.toLocaleString('en-US') + '</b><span>different quotes</span></div><div><b>' + st.favPct + '%</b><span>favorite rate</span></div><div><b>' + st.never.length.toLocaleString('en-US') + '</b><span>never shown (ever)</span></div></div>';
+var nv = '<div class="insBox"><div class="lbl">NEVER SHOWN' + (st.never.length ? '<button type="button" class="btn go sm insPlay" data-play="1">Play ' + Math.min(30, st.never.length) + '</button>' : '') + '</div>';
+if (!st.never.length) nv += '<div class="mut">Every quote has been shown at least once.</div>';
+st.never.slice(0, wide ? 6 : 5).forEach(function (q) { nv += '<button type="button" class="insNv" data-q="' + esc(q.id) + '"><span>' + esc(q.text) + '</span><small>' + esc(q.attribution || 'Unknown') + '</small></button>'; });
+if (st.never.length > (wide ? 6 : 5)) nv += '<div class="mut" style="margin-top:6px">+ ' + (st.never.length - (wide ? 6 : 5)).toLocaleString('en-US') + ' more</div>';
+nv += '</div>';
+h += '<div class="insCols">' + inList('TOP AUTHORS', st.authors, 'a', INMORE.a, n) + inList('TOP TOPICS', st.topics, 't', INMORE.t, n) + nv + '</div>';
+h += '<div class="insFoot"><button type="button" class="chip" data-cnt="1" aria-pressed="' + (!off) + '">Counting: ' + (off ? 'Off' : 'On') + '</button><button type="button" class="chip" data-clr="1">Clear Insights</button><span class="mut">Clear removes counts only, never quotes. Counting off also pauses the counts Surprise me uses.</span></div>';
+return h;
+}
+function insWire(root, wide, repaint) {
+root.onclick = function (e) {
+var b = e.target.closest ? e.target.closest('button') : null; if (!b || !root.contains(b)) return; var d = b.dataset;
+if (d.w != null) { INW = +d.w; repaint(); }
+else if (d.more) { INMORE[d.more] = !INMORE[d.more]; repaint(); }
+else if (d.a != null || d.t != null) { L.filter = 'all'; L.list = ''; L.min = 0; L.max = 0; L.limit = 60; L.author = d.a != null ? d.a : ''; L.tag = d.t != null ? d.t : ''; L.q = ''; closeSheet(); show('lib'); }
+else if (d.q) { closeSheet(); quoteSheet(d.q); }
+else if (d.play) { var ids = inStats(0).never.map(function (q) { return q.id; }).sort(function () { return Math.random() - 0.5; }).slice(0, 30); closeSheet(); playIds(ids, 'Never shown', ''); }
+else if (d.cnt) { S.set.insOff = !S.set.insOff; save(); repaint(); toast(S.set.insOff ? 'Insights counting is off' : 'Insights counting is on'); }
+else if (d.clr) { var snap = JSON.stringify([INC, S.seen]); INC = { d: {} }; S.seen = {}; sset(K.i, INC); sset(K.sn, S.seen); repaint(); toast('Insights cleared', function () { var r = JSON.parse(snap); INC = r[0]; S.seen = r[1]; sset(K.i, INC); sset(K.sn, S.seen); repaint(); }); }
+};
+}
+function insSheet() { sheet('<div id="insBody" class="ins"></div>', function (sh) { var r = sh.querySelector('#insBody'); function p() { r.innerHTML = insHtml(false); } p(); insWire(r, false, p); }); }
+function insPaint() { var r = $('#gInsights'); if (!r) return; function p() { r.innerHTML = '<div class="ins wide">' + insHtml(true) + '</div>'; } p(); insWire(r, true, p); }
+window.insPaint = insPaint;
+(function () { var b = $('#insBtn'); if (b) b.onclick = insSheet; })();
 function renderAll() { renderBanner(); if (cur === 'stage') renderStage(); if (cur === 'lib') renderLib(); else if (cur === 'more') renderMore(); else if (cur === 'add') renderAdd(); }
 $$('[data-ic]').forEach(function (e) { e.innerHTML = ic(e.dataset.ic); });
 $$('#tabs button').forEach(function (b) { b.onclick = function () { if (b.dataset.v !== 'add' && E.id) clearForm(); show(b.dataset.v); }; });
 $('#sheetBg').addEventListener('click', function (e) { if (e.target.id === 'sheetBg') closeSheet(); });
 if (!window.lpPs) window.lpPs = function () { return 3; };
-load(); mgInit(); try { msInit(); } catch (_) {} try { lpInit(); } catch (_) {} SYNC.prime(); try { driveBoot(); } catch (_) {} tm.left = (S.set.timer || 0) * 1000; applyTheme(); applyLook(); show('home'); try { renderStage(); } catch (_) {} themesLoad();
+load(); try { inPurge(); } catch (_) {} mgInit(); try { msInit(); } catch (_) {} try { lpInit(); } catch (_) {} SYNC.prime(); try { driveBoot(); } catch (_) {} tm.left = (S.set.timer || 0) * 1000; applyTheme(); applyLook(); show('home'); try { renderStage(); } catch (_) {} themesLoad();
 document.addEventListener('visibilitychange', timerSync);
 if (!window.__noWiz) setTimeout(function () { var go = function () { if (FRESH && !S.set.wiz && storageOk && !wizSeen() && standalone()) { wizSeen(1); S.set.wiz = 1; save(); wClose(); } else if (FRESH && !S.set.wiz && storageOk && !wizSeen()) { wizSeen(1); wiz(1); } else wClose(); }; if (inApp() && !appTold()) { appTold(1); wApp(go); } else go(); setTimeout(packCheck, 5000); }, 300);
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.body.classList.contains('disp')) setDisp(false); });
