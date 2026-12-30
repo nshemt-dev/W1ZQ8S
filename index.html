@@ -253,7 +253,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .srHint span{display:inline-block}.srHint.still{text-overflow:ellipsis}
 .hmFab.pulse{animation:hmPulse 7s ease-out infinite}
 @keyframes hmPulse{0%{box-shadow:0 0 0 0 rgba(45,212,191,.75)}10%{box-shadow:0 0 0 14px rgba(45,212,191,0)}100%{box-shadow:0 0 0 14px rgba(45,212,191,0)}}
-#v-home.typing .hmFab.pulse,body.noPulse .hmFab.pulse{animation:none}
+#v-home.typing .hmFab.pulse{animation:none}
 @media (prefers-reduced-motion:reduce){.hmFab.pulse{animation:none;opacity:.85}}
 .qtag{float:inline-end;font-size:var(--f11);border:1px solid var(--acc);color:var(--acc);border-radius:10px;padding:1px 8px;margin-inline-start:8px}.qtag.m{border-color:var(--mut);color:var(--mut)}.qcard mark{background:rgba(45,212,191,.28);color:inherit;border-radius:3px}
 .a .qtag{float:none;margin-inline-start:6px;vertical-align:middle}
@@ -471,7 +471,7 @@ body.wide #v-more:not([hidden]){grid-template-rows:auto 1fr}body.wide #lmBk:not(
 #lpPop{position:fixed;z-index:60;display:flex;align-items:center;gap:10px;padding:6px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:0 8px 24px rgba(0,0,0,.45)}#lpPop button{min-height:0;height:36px;min-width:44px;border-radius:18px;border:1px solid var(--line);background:transparent;color:var(--txt);padding:0 12px;font-size:var(--f14);cursor:pointer}#lpPop button:disabled{opacity:.35;cursor:default}.lwSim small{display:block;font-size:var(--f12)}
 
 body.wide #hmSet{display:none}body.wide #lpTools .lpSp{width:1px;height:22px;background:var(--line);align-self:center;margin:0 2px}
-body.wide .xpTest,.lqNo{display:none!important}
+.lqNo{display:none!important}
 body.wide #v-lib[data-lx=lists] #lwHead,body.wide #v-lib[data-lx=lists] #lwFoot{display:none}
 body.wide .lxOld{display:none}
 body.wide .lxHd{display:flex;align-items:center;gap:12px;margin:6px 0 14px;flex-wrap:wrap}.lxHd h2{margin:0;font-size:var(--f24)}.lxHd .grow{flex:1}
@@ -520,6 +520,8 @@ body.wide #lpSs{display:flex}#lpSs{display:none}
 .insNv{display:block;width:100%;background:none;border:0;border-bottom:1px solid var(--line);color:var(--txt);padding:7px 0;min-height:0;text-align:left;font:inherit;cursor:pointer}.insNv span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.insNv small{color:var(--mut)}
 .insFoot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}.insFoot .mut{font-size:var(--f12)}
 body.wide .ins.wide .insK{grid-template-columns:repeat(4,1fr)}body.wide .ins.wide .insCols{grid-template-columns:repeat(3,minmax(0,1fr))}
+#instBtn[hidden]{display:none}
+.fiPv{display:flex;gap:10px;justify-content:center;padding:12px;margin:0 0 10px;background:var(--card2);border:1px solid var(--line);border-radius:14px}.fiPv span{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center}.fiPv .i{width:22px;height:22px}.fiLbl{font-size:var(--f11);letter-spacing:.08em;color:var(--mut);margin:10px 0 2px}
 </style>
 </head>
 <body>
@@ -635,7 +637,7 @@ body.wide .ins.wide .insK{grid-template-columns:repeat(4,1fr)}body.wide .ins.wid
 <script>
 (function () {
 'use strict';
-var VERSION = '0.53.0';
+var VERSION = '0.54.0';
 var K = { q: 'sublite_quotes_v1', l: 'sublite_lists_v1', s: 'sublite_settings_v1', bg: 'sublite_bgpic_v1', n: 'sublite_notes_v1', m: 'sublite_moods_v1', sn: 'sublite_seen_v1', i: 'sublite_insights_v1' };
 var bgPic = '';
 function $(s, r) { return (r || document).querySelector(s); }
@@ -2077,12 +2079,17 @@ function fiSheet() {
 var w = fiList();
 function draw(sh) {
 var rest = FI.map(function (f) { return f[0]; }).filter(function (k) { return w.indexOf(k) < 0; });
-var h = '<h3>Front screen icons</h3><div class="mut">Choose up to 5. More (the dots) is always shown. Left-off items stay in the More menu.</div>';
+var wd = wideNow(), h = '<h3>Front screen icons</h3><div class="mut">Choose up to 5. More (the dots) is always shown. Left-off items stay in the More menu.</div>';
+if (wd) { // laptop (0.54.0, mockup 96): same title as the Look tab label, a live preview, Shown / Not shown groups
+var IN = { fav: 'heart', play: 'play', listen: 'speaker', tr: 'globe', share: 'share', next: 'shuffle' };
+h = '<h3>Buttons under the quote</h3><div class="fiPv" aria-label="Preview">' + w.map(function (k) { return '<span>' + ic(IN[k]) + '</span>'; }).join('') + '<span>' + ic('dots') + '</span></div><div class="mut">Choose up to 5. The dots (More) always show. Items left off stay in the More menu.</div><div class="fiLbl">SHOWN</div>';
+}
 w.forEach(function (k, i) {
 h += '<div class="srow"><button class="chip" type="button" data-t="' + k + '" aria-pressed="true" aria-label="Hide ' + fiName(k) + '">&#10003;</button><span class="grow">' + fiName(k) + '</span>' +
 '<button class="chip" type="button" data-u="' + i + '" aria-label="Move up"' + (i ? '' : ' disabled') + '>&uarr;</button><button class="chip" type="button" data-d="' + i + '" aria-label="Move down"' + (i < w.length - 1 ? '' : ' disabled') + '>&darr;</button></div>';
 });
-rest.forEach(function (k) { h += '<div class="srow"><button class="chip" type="button" data-t="' + k + '" aria-pressed="false" aria-label="Show ' + fiName(k) + '">&nbsp;</button><span class="grow mut">' + fiName(k) + '</span></div>'; });
+if (wd) h += '<div class="fiLbl">NOT SHOWN</div>';
+rest.forEach(function (k) { h += '<div class="srow"><button class="chip" type="button" data-t="' + k + '" aria-pressed="false" aria-label="Show ' + fiName(k) + '">&nbsp;</button><span class="grow' + (wd ? '' : ' mut') + '">' + fiName(k) + '</span></div>'; });
 h += '<div class="srow"><span class="grow mut">More (dots)</span><span class="mut">always on</span></div>';
 h += '<div class="row" style="margin-top:10px"><button class="btn go grow" id="fiDone" type="button"' + (w.length >= 1 ? '' : ' disabled') + '>' + w.length + ' of 5 chosen' + (w.length >= 1 ? ' - Done' : '') + '</button><button class="btn" id="fiReset" type="button">Reset</button></div>';
 sh.innerHTML = h; bind(sh);
@@ -2529,7 +2536,7 @@ $('#wFile').onchange = function () { var fl = Array.prototype.slice.call(this.fi
 var ios = isIos(), body, bt = WB('wNext', 'Next', !deferred);
 if (deferred) { body = '<p>Install it like an app. It then opens full screen and works offline.</p>'; bt = WB('wInst', 'Install', 1) + bt; }
 else if (ios) body = '<p>In Safari tap the <b>Share</b> button, then <b>Add to Home Screen</b>. Subtext then opens full screen and works offline.</p><p class="mut">Open the new icon afterwards: your quotes live in the installed app.</p>';
-else body = '<p>In Chrome open the menu (three dots) and choose <b>Install app</b> or <b>Add to Home screen</b>.</p>';
+else body = wideNow() ? '<p>' + INST_WIDE + '</p>' : '<p>In Chrome open the menu (three dots) and choose <b>Install app</b> or <b>Add to Home screen</b>.</p>';
 wDraw('2 / 3', 'Install the app', body, bt, 'Skip');
 wBind({ wNext: function () { wiz(3); }, wSkip: function () { wiz(3); }, wInst: function () { if (deferred) { deferred.prompt(); deferred = null; } wiz(3); } });
 } else {
@@ -2539,7 +2546,7 @@ wBind({ wGo: wDone });
 }
 function instBan() {
 if (!S.set.wiz || standalone() || inApp() || Date.now() < (S.set.instX || 0)) return '';
-if (deferred) return '<div class="banner"><span class="grow">Install Subtext on your phone. One tap, works offline.</span><button class="btn sm go" id="ibGo" type="button">Install</button><button class="btn sm" id="ibX" type="button" aria-label="Hide">&times;</button></div>';
+if (deferred) return '<div class="banner"><span class="grow">' + (wideNow() ? 'Install Subtext on this computer. One click, works offline.' : 'Install Subtext on your phone. One tap, works offline.') + '</span><button class="btn sm go" id="ibGo" type="button">Install</button><button class="btn sm" id="ibX" type="button" aria-label="Hide">&times;</button></div>';
 if (isIos()) return '<div class="banner"><span class="grow">Install: tap Share, then Add to Home Screen.</span><button class="btn sm" id="ibX" type="button" aria-label="Hide">&times;</button></div>';
 return '';
 }
@@ -2577,7 +2584,7 @@ if (m === 'play' || m === 'both') { if (!$('#hmLogo').firstChild) $('#hmLogo').i
 if (m === 'play') { S.set.tpn = (S.set.tpn || 0) + 1; $('#hmTap').hidden = S.set.tpn > 5; if (S.set.tpn <= 6) save(); }
 }
 window.setHm = setHm;
-function fabPulse() { document.body.classList.toggle('noPulse', !!(S.set.xp && S.set.xp.pulse)); var on = (S.set.fabUse || 0) < 3; $('#hmFabPlay').classList.toggle('pulse', on); $('#hmFabSearch').classList.toggle('pulse', on); }
+function fabPulse() { var on = (S.set.fabUse || 0) < 3; $('#hmFabPlay').classList.toggle('pulse', on); $('#hmFabSearch').classList.toggle('pulse', on); }
 function fabUsed() { S.set.fabUse = (S.set.fabUse || 0) + 1; save(); fabPulse(); }
 window.fabPulse = fabPulse; $('#hmFabPlay').onclick = function () { fabUsed(); setHm('play'); }; $('#hmFabSearch').onclick = function () { fabUsed(); setHm('search'); }; fabPulse();
 $('#hmShow').onclick = function () { if ($('#v-home').dataset.hm === 'play') playAll(); else setHm('play'); };
@@ -2608,7 +2615,7 @@ function exBag() { var b = S.set.exB, n = EXPOOL.length; if (!b || !b.o || b.o.l
 function exCur() { var b = exBag(); return EXPOOL[b.o[b.p]]; }
 function exAdv() { var b = exBag(); b.p++; setTimeout(save, 0); }
 function hintShow() { var h = $('#srHint'), t = exCur(), s = document.createElement('span'); s.textContent = t; h.innerHTML = ''; h.appendChild(s); h.style.direction = hasRtl(t) ? 'rtl' : ''; h.classList.remove('out'); }
-function hintStill() { if (S.set.xp && S.set.xp.hint) return true; try { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } }
+function hintStill() { try { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } }
 function hintCycle() {
 var h = $('#srHint'), s = h.firstChild, over = s ? s.offsetWidth - h.clientWidth : 0, rtl = h.style.direction === 'rtl';
 h.classList.toggle('still', over > 4 && hintStill());
@@ -2842,7 +2849,7 @@ d += '<button class="btn" type="button" data-sm="cancel">Cancel</button>';
 else d = (big ? 'Most accurate. Download 38 MB, then it reads your quotes once (about 40 seconds for 3,000).' : 'Lighter and instant. Download 3 MB. Rougher results on big libraries.') + '<div class="row" style="margin-top:6px"><button class="btn' + (big ? ' go' : '') + '" type="button" data-sm="get:' + id + '"' + (SMT.busy ? ' disabled' : '') + '>Download ' + SMN[id] + '</button></div>';
 h += '<div class="smOpt' + (use ? ' use' : '') + '"><b>' + SMN[id] + '</b>' + (use ? '<span class="smTag">in use</span>' : big && !i.best ? '<span class="smTag">recommended</span>' : '') + '<div class="mut sm2">' + d + '</div></div>';
 });
-var xp = S.set.xp || {}, dt = $('#smDet') ? $('#smDet').textContent : ''; box.innerHTML = h + '<div class="xpTest"><div class="mut sm2" style="margin-top:8px">Testing: switch off one thing at a time to find what makes typing in the Home bar jump.</div><button class="btn sm" type="button" data-sm="xp:pulse">Corner pulse: ' + (xp.pulse ? 'OFF' : 'on') + '</button> <button class="btn sm" type="button" data-sm="xp:hint">Running hint: ' + (xp.hint ? 'OFF' : 'on') + '</button><br><button class="btn sm" type="button" data-sm="info" style="margin-top:6px">Details</button><pre id="smDet" class="mut" style="font-size:11px;white-space:pre-wrap;word-break:break-all"></pre></div>'; $('#smDet').textContent = dt; var o = $('#smOffer'); if (o && (SMT.use || SMT.busy)) o.remove();
+var dt = $('#smDet') ? $('#smDet').textContent : ''; box.innerHTML = h + '<div class="mut sm2" style="margin-top:8px"><button class="btn sm" type="button" data-sm="info">Smart search details</button></div><pre id="smDet" class="mut" style="font-size:11px;white-space:pre-wrap;word-break:break-all"></pre>'; $('#smDet').textContent = dt; var o = $('#smOffer'); if (o && (SMT.use || SMT.busy)) o.remove();
 }
 function smartOffer() {
 var i = smInst(); if (SMT.use || i.best || i.basic || S.set.smOffer || S.quotes.length <= 50 || $('#smOffer') || $('#v-home').hidden) return;
@@ -2865,7 +2872,7 @@ if (u === 'best' || u === 'basic') { if (i[u]) smartLoad(u).then(function () { S
 else if (!i.best && !i.basic) smartAdopt();
 smartRender();
 }
-$('#smBox').addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('[data-sm]') : null; if (!b) return; var a = b.dataset.sm.split(':'); if (a[0] === 'get') smartGet(a[1]); else if (a[0] === 'use') smartUse(a[1]); else if (a[0] === 'del') smartDel(a[1]); else if (a[0] === 'info') smDetails(); else if (a[0] === 'xp') { var x = S.set.xp || (S.set.xp = {}); x[a[1]] = x[a[1]] ? 0 : 1; save(); if (window.fabPulse) window.fabPulse(); smartRender(); } else smartCancel(); });
+$('#smBox').addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('[data-sm]') : null; if (!b) return; var a = b.dataset.sm.split(':'); if (a[0] === 'get') smartGet(a[1]); else if (a[0] === 'use') smartUse(a[1]); else if (a[0] === 'del') smartDel(a[1]); else if (a[0] === 'info') smDetails(); else smartCancel(); });
 var smRM = renderMore; renderMore = function () { smRM(); smartRender(); };
 setTimeout(smartBoot, 1200); setTimeout(smartOffer, 6000);
 function lbBind(box, ta, done, clr, rec) {
@@ -3010,6 +3017,8 @@ window.addEventListener('appinstalled', function () { deferred = null; renderMor
 function standalone() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
 function isIos() { return /iphone|ipad|ipod/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
 function applyTheme() { var t = S.set.theme; if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t); else document.documentElement.removeAttribute('data-theme'); var m = $('meta[name=theme-color]'); if (m) m.content = (t === 'light') ? '#f4f6fb' : '#0b0f19'; }
+function wideNow() { return document.body.classList.contains('wide'); }
+var INST_WIDE = 'Click the install icon at the right end of the address bar, or open the browser menu (three dots) and choose Install Subtext or Install page as app. It then opens in its own window and works offline.';
 function renderMore() {
 try { renderSync(); } catch (_) {} try { renderGoogle(); } catch (_) {}
 var d = daysSince(S.set.lastExport);
@@ -3019,9 +3028,9 @@ var it = $('#instTxt'), ib = $('#instBtn');
 if (standalone()) { it.textContent = 'Installed. It works offline.'; ib.hidden = true; }
 else if (deferred) { it.textContent = 'Install it like an app. It then works offline.'; ib.hidden = false; }
 else if (isIos()) { it.textContent = 'In Safari tap the Share button, then Add to Home Screen. It then works offline. (Use Safari, other iPhone browsers cannot install it.)'; ib.hidden = true; }
-else { it.textContent = 'In Chrome open the menu (three dots) and choose Install app or Add to Home screen.'; ib.hidden = true; }
+else { it.textContent = wideNow() ? INST_WIDE : 'In Chrome open the menu (three dots) and choose Install app or Add to Home screen.'; ib.hidden = true; }
 try { renderNotesInfo(); } catch (_) {} try { renderStarter(); renderShare(); } catch (_) {}
-$('#aboutTxt').textContent = 'Subtext ' + VERSION + '. Your quotes stay on this phone. ' + S.quotes.length + ' quotes, ' + S.lists.length + ' list(s).';
+$('#aboutTxt').textContent = 'Subtext ' + VERSION + '. Your quotes stay on this ' + (wideNow() ? 'device' : 'phone') + '. ' + S.quotes.length + ' quotes, ' + S.lists.length + ' list(s).';
 }
 $$('#themeSeg button').forEach(function (b) { b.onclick = function () { S.set.theme = b.dataset.th; save(); applyTheme(); renderMore(); }; });
 $('#rstBtn').onclick = resetLook;
